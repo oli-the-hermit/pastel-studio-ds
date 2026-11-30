@@ -1618,6 +1618,7 @@ async function buildMore() {
   }
 
   startRow();
+  if (!exists('VideoCaption')) await section('VideoCaption', await makeVideoCaption(), 'surface/bg');
   if (!exists('VideoPlayer')) await section('VideoPlayer', await makeVideoPlayer(), 'surface/bg');
   if (!exists('AlbumPage')) {
     const c = comp('VERTICAL', 'AlbumPage'); c.resize(960, 100); c.primaryAxisSizingMode = 'AUTO'; c.counterAxisSizingMode = 'FIXED';
@@ -1654,11 +1655,11 @@ const FAMILIES = [
   { name: 'Inputs', about: 'Where people type and adjust values.', sections: ['TextInput', 'TextArea', 'Field', 'PasswordField', 'SearchField', 'Select', 'Combobox', 'Slider', 'Form parts', 'Subform'] },
   { name: 'Selection', about: 'Choosing on or off, one of a few, or a colour.', sections: ['Checkbox', 'Switch', 'SegmentedControl', 'FilterChips', 'Tabs', 'Appearance'] },
   { name: 'Navigation', about: 'Moving around an app: the drawer, the top bar, addresses and trees.', sections: ['NavItem', 'Drawer', 'TopBar', 'MenuBar', 'AddressBar', 'TreeView', 'AccountMenu'] },
-  { name: 'Menus & pickers', about: 'Floating lists to pick from.', sections: ['Menu', 'ListPicker', 'Popover'] },
+  { name: 'Menus & pickers', about: 'Floating lists to pick from.', sections: ['Menu', 'Player menus', 'ListPicker', 'Popover'] },
   { name: 'Containers & layout', about: 'Cards, dialogs, rows and the window itself.', sections: ['Card', 'Modal', 'ListRow', 'DetailsPane', 'StatusCount', 'StatusBar', 'Toolbar', 'EmptyState', 'SortableList', 'AppShell', 'CrashScreen'] },
   { name: 'Feedback & status', about: 'What the app tells people: notices, progress, status.', sections: ['Toast', 'Tooltip', 'StatusChip', 'Spinner', 'ProgressBar', 'TransferCard', 'UpdateCard', 'Tour'] },
   { name: 'Files', about: 'Files and folders: tiles, icons, the views and the file dialog.', sections: ['MediaTile', 'MediaTile captions', 'MediaGrid', 'FileIcon', 'FileView', 'File list, tiles and icons', 'FileDialog'] },
-  { name: 'Media', about: 'Players, the controls over a video, and the viewer.', sections: ['PlayerControl', 'Transport', 'Like and volume', 'CoverArt', 'CoverArt mosaic', 'TitleTile', 'EpisodeCard', 'MediaRow', 'TitleHeader', 'HeroBanner', 'MediaControls', 'VideoPlayer', 'MediaViewer'] },
+  { name: 'Media', about: 'Players, the controls over a video, and the viewer.', sections: ['PlayerControl', 'Transport', 'Like and volume', 'CoverArt', 'CoverArt mosaic', 'TitleTile', 'EpisodeCard', 'MediaRow', 'TitleHeader', 'HeroBanner', 'MediaControls', 'VideoCaption', 'VideoPlayer', 'MediaViewer'] },
   { name: 'Music', about: 'Tracks, the queue, albums and the now-playing bar.', sections: ['TrackInfo', 'TrackList', 'Queue', 'QueuePanel', 'NowPlayingBar', 'AlbumHeader', 'AlbumPage', 'PipPlayer'] },
 ];
 // The big pieces, made of the small ones: on the Blocks page of the three-page file
@@ -2294,6 +2295,14 @@ async function makeMediaViewer() {
   return [set];
 }
 
+async function makeVideoCaption() {
+  const c = comp('VERTICAL', 'VideoCaption'); c.counterAxisAlignItems = 'CENTER'; await pad(c, 'space/6', 'space/14', 'space/6', 'space/14'); await radius(c, 'radius/md'); c.fills = [await paint('media/overlay')];
+  const t = await text('The bridge is out.\nWe take the coast road.', 'xl/SemiBold', 'media/on-overlay', 'Text'); t.textAlignHorizontal = 'CENTER'; c.appendChild(t);
+  t.componentPropertyReferences = { characters: c.addComponentProperty('Text', 'TEXT', t.characters) };
+  c.description = 'What is being said: a pill of the dock’s colour (media/overlay, radius md, padding 6/14), semibold, centred, up to 720 wide. A line break starts a new line. The text goes from sm to xl with the player’s width (2.4% of it): this is the size on a wide player.';
+  return [c];
+}
+
 async function makeVideoPlayer() {
   const vs = [];
   for (const state of ['Controls shown', 'Controls hidden', 'Loading', 'Failed']) {
@@ -2307,6 +2316,14 @@ async function makeVideoPlayer() {
       const acts = auto('HORIZONTAL', 'Actions'); await bindNum(acts, 'itemSpacing', 'space/8'); e.appendChild(acts);
       for (const [label, ic] of [['Open in default app', 'External'], ['Try again', 'Refresh']]) { const b = variantOf('Button', 'Style=Secondary, Size=sm').createInstance(); prop(b, 'Label', label); prop(b, 'Show icon', true); prop(b, 'Icon', icon(ic).id); b.name = label; acts.appendChild(b); }
     } else c.appendChild(await iconInst('Gallery', 'media/on-overlay-2', 64, 'Picture (give the player an image fill)'));
+    // Captions, centred: above the controls while they show, 24 from the edge while they don't
+    if (state.startsWith('Controls')) {
+      const area = auto('HORIZONTAL', 'Captions'); area.primaryAxisAlignItems = 'CENTER'; area.counterAxisAlignItems = 'MAX'; c.appendChild(area);
+      area.layoutPositioning = 'ABSOLUTE'; area.resize(912, 120); area.primaryAxisSizingMode = 'FIXED'; area.counterAxisSizingMode = 'FIXED';
+      const above = state === 'Controls shown' ? find('MediaControls').height + 12 + 16 : 24;
+      area.x = 24; area.y = 540 - above - 120; area.constraints = { horizontal: 'STRETCH', vertical: 'MAX' }; area.visible = false;
+      const cap = find('VideoCaption').createInstance(); cap.name = 'Caption'; area.appendChild(cap);
+    }
     if (state === 'Controls shown') {
       const head = auto('HORIZONTAL', 'Header'); head.counterAxisAlignItems = 'CENTER'; await bindNum(head, 'itemSpacing', 'space/8'); c.appendChild(head);
       head.layoutPositioning = 'ABSOLUTE'; head.x = 12; head.y = 12;
@@ -2321,7 +2338,9 @@ async function makeVideoPlayer() {
     vs.push(c);
   }
   const set = figma.combineAsVariants(vs, page); set.name = 'VideoPlayer';
-  set.description = 'The picture and its controls (VideoPlayer, controls="overlay"): the picture edge to edge on media/backdrop, a header (Back and a pill with an overline and the title) and the MediaControls dock, each 12 from the edges. Controls hidden: what it shows after 2.6 s without the pointer moving while playing. Loading: a large Spinner on the backdrop until the first frame. Failed: why it can’t be played, and what to do.';
+  set.description = 'The picture and its controls (VideoPlayer, controls="overlay"): the picture edge to edge on media/backdrop, a header (Back and a pill with an overline and the title) and the MediaControls dock, each 12 from the edges. Controls hidden: what it shows after 2.6 s without the pointer moving while playing. Show captions: a VideoCaption over the lower edge, above the controls. Loading: a large Spinner on the backdrop until the first frame. Failed: why it can’t be played, and what to do.';
+  const sc = set.addComponentProperty('Show captions', 'BOOLEAN', false);
+  for (const c of set.children) refs(c, 'Captions', { visible: sc });
   const shown = set.children[0];
   shown.findOne(n => n.name === 'Title').componentPropertyReferences = { characters: set.addComponentProperty('Title', 'TEXT', 'The Long Way Round') };
   shown.findOne(n => n.name === 'Overline').componentPropertyReferences = { characters: set.addComponentProperty('Overline', 'TEXT', 'SEASON 1 · EPISODE 3'), visible: set.addComponentProperty('Show overline', 'BOOLEAN', true) };
@@ -2336,6 +2355,13 @@ async function addLaterVariants() {
     const base = set.children.find(c => c.name === from); if (!base) return;
     const below = Math.max(...set.children.map(c => c.y + c.height));
     const c = base.clone(); c.name = name; set.appendChild(c); c.x = base.x; c.y = below + 8;
+    // A copy made outside its set may lose what ties its layers to the set's properties
+    const tie = (from, to) => {
+      const r = from.componentPropertyReferences;
+      if (r && Object.keys(r).length && from !== base && !to.componentPropertyReferences) try { to.componentPropertyReferences = r; } catch (err) { console.log(`[Figma library] ${setName}, ${to.name}: ${err.message}`); }
+      if (from.type !== 'INSTANCE' && from.children) from.children.forEach((x, k) => { if (to.children[k]) tie(x, to.children[k]); });
+    };
+    tie(base, c);
     await change(c);
     set.resizeWithoutConstraints(set.width, c.y + c.height + 24);
     log.push(`+ ${setName}: ${name}`);
@@ -2347,6 +2373,52 @@ async function addLaterVariants() {
   };
   await add('TrackRow', 'State=Default', 'State=Unavailable', dim);
   await add('QueueItem', 'Playing=False', 'Playing=Unavailable', dim);
+  // A row that shows but can't be chosen (a track the player can't show), and a submenu's Back row
+  const menuRow = color => async c => {
+    for (const n of c.findAll(x => x.type === 'TEXT' && x.name === 'Label')) n.fills = [await paint(color)];
+    const i = c.findOne(x => x.name === 'Icon'); if (i) await recolor(i, color);
+  };
+  await add('MenuItem', 'Kind=Default', 'Kind=Disabled', menuRow('text/3'));
+  await add('MenuItem', 'Kind=Default', 'Kind=Back', async c => {
+    await menuRow('text/2')(c);
+    const l = c.findOne(x => x.type === 'TEXT' && x.name === 'Label'); if (l) await l.setTextStyleIdAsync((await figma.getLocalTextStylesAsync()).find(x => x.name === 'md/SemiBold').id);
+  });
+  // Work that isn't counted in bytes: the percent and the time left, and no file name
+  await add('TransferRow', 'State=Running', 'State=Without sizes', async c => {
+    const f = c.findOne(x => x.type === 'TEXT' && x.name === 'Facts'); if (f) f.characters = '42% · 2 min left';
+    const cur = c.findOne(x => x.name === 'Current'); if (cur) cur.visible = false;
+  });
+}
+
+// A player's settings, over the video: the subtitles it has, one it can't show, and loading a file
+async function buildPlayerMenus() {
+  startRow();
+  if (exists('Player menus')) return;
+  const elev = (await figma.getLocalEffectStylesAsync()).find(s => s.name === 'elevation/overlay');
+  const m = comp('VERTICAL', 'PlayerMenu (subtitles)'); m.resize(280, 100); m.counterAxisSizingMode = 'FIXED'; m.primaryAxisSizingMode = 'AUTO';
+  await pad(m, 'space/6', 'space/6', 'space/6', 'space/6'); await radius(m, 'radius/lg'); m.fills = [await paint('media/overlay')]; if (elev) await m.setEffectStyleIdAsync(elev.id);
+  const row = async (kind, label, o) => {
+    const it = variantOf('MenuItem', `Kind=${kind}`).createInstance(); m.appendChild(it); fill(it); it.name = label; prop(it, 'Label', label);
+    if (o.icon) prop(it, 'Icon', icon(o.icon).id);
+    const l = it.findOne(n => n.type === 'TEXT' && n.name === 'Label'); l.fills = [await paint(o.color || 'media/on-overlay')];
+    // A choice has its check where an icon would be; one that isn't chosen keeps the room
+    const i = it.findOne(n => n.name === 'Icon'); if (!o.icon) i.opacity = 0; else await recolor(i, o.mark || 'media/on-overlay-2');
+    const end = it.findOne(n => n.name === 'Check'); if (end) end.visible = false;
+  };
+  const line = async () => {
+    const dw = auto('VERTICAL', 'Divider'); m.appendChild(dw); fill(dw); await pad(dw, 'space/6', 'space/4', 'space/6', 'space/4');
+    const r = figma.createRectangle(); r.name = 'Line'; r.resize(200, 1); r.fills = [await paint('media/overlay-hover')]; dw.appendChild(r); fill(r);
+  };
+  await row('Back', 'Subtitles', { icon: 'ChevronLeft', color: 'media/on-overlay-2' });
+  await line();
+  await row('Default', 'Off', {});
+  await row('Checked', 'English', { icon: 'Check', mark: 'accent/accent' });
+  await row('Default', 'clip.es.srt', {});
+  await row('Disabled', 'French (pictures)', { color: 'media/on-overlay-2' });
+  await line();
+  await row('Default', 'Load a subtitle file…', {});
+  m.description = 'A group of a player’s settings, over the video (media/overlay, whatever the theme): Back, the choices with a check on the one that is on, then rows of its own. A choice the player can’t show is there, in media/on-overlay-2, and can’t be picked.';
+  await section('Player menus', [m], 'surface/bg');
 }
 
 // ══ 9. Titles: a music or video library's tiles, rows and pages ══
@@ -2497,7 +2569,7 @@ const UPDATES = [
   { name: 'Field', version: '2', make: makeField, why: 'a status and a tool at the label’s far end' },
   { name: 'TopBar', version: '2', make: () => makeTopBar(), why: 'a status, beside the title or at the end' },
   { name: 'MediaViewer', version: '2', make: makeMediaViewer, why: 'a rounded stage, tools in groups, a see-through zoom box, videos' },
-  { name: 'VideoPlayer', version: '2', make: makeVideoPlayer, why: 'what a video that can’t play says' },
+  { name: 'VideoPlayer', version: '3', make: makeVideoPlayer, why: 'what a video that can’t play says, and captions' },
 ];
 const updated = [];
 const versionOf = n => n.getSharedPluginData('pastelstudio', 'version');
@@ -2660,6 +2732,7 @@ async function main(update = figma.command === 'update', components = figma.comm
   await buildTitles();
   if (components) await updateComponents();
   await addLaterVariants();
+  await buildPlayerMenus();
   await buildSample();
   progress('Writing the cover and the foundations…');
   await buildCover(); await buildGettingStarted(); await buildColorPage(); await buildTypePage(); await buildSpacingPage(); await buildElevationPage();

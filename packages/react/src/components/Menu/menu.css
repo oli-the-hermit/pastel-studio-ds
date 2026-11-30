@@ -67,3 +67,6 @@
 .ps-menu--overlay .ps-menu-item { color: var(--ps-media-on-overlay); }
 .ps-menu--overlay :is(.ps-menu-item-icon, .ps-menu-item-hint, .ps-menu-item-more, .ps-menu-item--back) { color: var(--ps-media-on-overlay-2); }
 .ps-menu--overlay :is(.ps-menu-item.is-checked .ps-menu-item-icon, .ps-menu-item-check) { color: var(--ps-accent); }
+/* Dimmed like the dock's buttons that are off; the theme's own disabled color is meant for its surfaces. */
+.ps-menu--overlay .ps-menu-item:disabled,
+.ps-menu--overlay .ps-menu-item:disabled .ps-menu-item-icon { color: var(--ps-media-on-overlay-2); }
