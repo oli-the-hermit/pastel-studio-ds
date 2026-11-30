@@ -30,6 +30,11 @@ The other commands build one part:
 - **Library and Blocks:** the first and third pages. Run it before an app's mockups.
 - **Mockups: Pastel Studio Pro / Pastel Media Pro / Pastel Espresso:** that app's components and
   screens.
+- **Update the components from the code:** adds what is missing, then makes again each component that changed
+  in the code (the `UPDATES` list in `tools/figma-library/code.js`) and puts it where the old one was. Every use of
+  the old one in the file takes the new one, with its texts, switches, icons, size, hidden layers and accent. The old
+  one is kept in **Replaced components** on Blocks: look at it or delete it. A version of the file is saved first.
+  Running it again changes nothing. A component changed by hand in Figma is replaced too: its edits are in the kept one.
 - **Update the tokens from the code:** rewrites the variables', text styles' and shadow's values
   after the tokens changed in the code.
 

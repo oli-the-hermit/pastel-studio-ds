@@ -78,6 +78,11 @@ README says how to run it, and how to check a change without Figma.
      is there. A section that already exists is skipped, matched by its name. A variable or style
      that exists keeps its value, so colours tuned in Figma are safe. To rebuild a component,
      delete its section and run it again.
+   - **Update the components from the code.** adds what is missing, then makes again each component that changed
+     in the code (the `UPDATES` list in `tools/figma-library/code.js`) and puts it where the old one was. Every use of
+     the old one in the file takes the new one, with its texts, switches, icons, size, hidden layers and accent. The old
+     one is kept in **Replaced components** on Blocks: look at it or delete it. A version of the file is saved first.
+     Running it again changes nothing. A component changed by hand in Figma is replaced too: its edits are in the kept one.
    - **Update the tokens from the code.** It rewrites the variables', text styles' and shadow's
      values from this repo, after the tokens changed. It doesn't touch the components, which follow
      the variables.

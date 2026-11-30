@@ -55,12 +55,13 @@ const runner = `
   const done = [];
   try {
     if (cmd === 'update') { await main(true); if (note) note.cancel(); figma.closePlugin('Tokens updated from the code.'); return; }
-    if (cmd === 'all' || cmd === 'library') {
-      await main(false);
+    if (cmd === 'all' || cmd === 'library' || cmd === 'components') {
+      await main(false, cmd === 'components');
       const sections = log.filter(l => l.startsWith('+ ') && !/variable|text style|collection|effect style|page /.test(l)).length;
       const tokens = log.filter(l => /variable|text style|effect style/.test(l)).length;
       const what = [sections && sections + ' sections', tokens && tokens + ' tokens and styles'].filter(Boolean).join(' and ');
       done.push(what ? 'added ' + what + ' to the library' : 'the library is all there');
+      if (cmd === 'components') done.push(updated.length ? 'updated ' + updated.map(u => u.name + (u.instances ? ' (' + u.instances + ' uses)' : '')).join(', ') + '; the ones before are in “' + REPLACED + '” on Blocks, to look at or delete' : 'every component is up to date');
       if (skippedIcons.length) done.push('skipped icons Figma could not read: ' + skippedIcons.join(', '));
     }
     for (const [key, name, run] of APP_RUNS) {

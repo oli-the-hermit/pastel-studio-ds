@@ -62,8 +62,12 @@ function find(name) {
   if (!n) throw new Error(`Component "${name}" not found: run "Pastel Studio DS: Figma library" first`);
   return n;
 }
+// A name that leaves newer properties out takes the first variant that has the ones it says
+const variantValues = name => Object.fromEntries(name.split(',').map(x => x.split('=').map(t => t.trim())));
+function holds(name, asked) { const have = variantValues(name); return Object.entries(variantValues(asked)).every(([k, val]) => have[k] === val); }
 function variantOf(setName, variantName) {
-  const vnt = find(setName).children.find(c => c.name === variantName);
+  const all = find(setName).children;
+  const vnt = all.find(c => c.name === variantName) || all.find(c => holds(c.name, variantName));
   if (!vnt) throw new Error(`Variant "${variantName}" of ${setName} not found`);
   return vnt;
 }
@@ -76,7 +80,8 @@ function prop(inst, prefix, value) {
 // An instance of a component (or one of its variants) with its properties set. An "Icon"
 // property takes an icon's name.
 function use(setName, variantName, props) {
-  const i = (variantName ? variantOf(setName, variantName) : find(setName)).createInstance();
+  const whole = find(setName);
+  const i = (variantName ? variantOf(setName, variantName) : whole.type === 'COMPONENT_SET' ? whole.children[0] : whole).createInstance();
   for (const [k, val] of Object.entries(props || {})) prop(i, k, k === 'Icon' ? icon(val).id : val);
   return i;
 }

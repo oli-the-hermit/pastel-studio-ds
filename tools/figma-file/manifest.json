@@ -14,6 +14,7 @@
     { "name": "Mockups: Pastel Media Pro", "command": "media" },
     { "name": "Mockups: Pastel Espresso", "command": "espresso" },
     { "separator": true },
+    { "name": "Update the components from the code", "command": "components" },
     { "name": "Update the tokens from the code", "command": "update" }
   ]
 }

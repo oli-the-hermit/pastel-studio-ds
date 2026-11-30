@@ -2,7 +2,9 @@
 // "Build everything", then again (the second run must add nothing). It fails on anything the
 // plugin stops on. With --preview=<folder> it also draws every screen and block as SVG there,
 // with an index.html to look through them.
-//   node tools/figma-file/smoke.mjs [--only=library|pro|media|espresso] [--preview=<folder>] [--code=<file>]
+// With --from=<an older code.js> the file is built by that one first, then this one's "Update the
+// components" runs twice (the second must change nothing, and nothing may use what was put aside).
+//   node tools/figma-file/smoke.mjs [--from=<file>] [--only=library|pro|media|espresso] [--preview=<folder>] [--code=<file>]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +18,29 @@ const only = opt('only');
 newFile();
 const steps = only && only !== 'library' ? ['library', only, only] : only ? ['library', 'library'] : ['all', 'all'];
 let failed = false;
-for (const [i, cmd] of steps.entries()) {
+if (opt('from')) {
+  const built = await run(readFileSync(resolve(opt('from')), 'utf8'), 'all'); console.log(`the older one: all → ${built.msg}`);
+  const uses = () => figma.root.children.flatMap(p => p.findAllWithCriteria({ types: ['INSTANCE'] })).length;
+  const topBefore = new Map(figma.root.children.flatMap(p => p.findAllWithCriteria({ types: ['INSTANCE'] })).filter(i => !i._inInstance).map(i => [i.id, i.mainComponent]));
+  const words = () => new Map(figma.root.children.filter(p => p.name === 'Mockups').flatMap(p => p.children).flatMap(s => s.children).filter(f => f.type === 'FRAME').map(f => [`${f.parent.name} / ${f.name}`, f.findAll(n => n.type === 'TEXT' && n.visible).map(n => n.characters)]));
+  const before = words();
+  for (let k = 0; k < 2; k++) {
+    const { msg, errors } = await run(code, 'components'); console.log(`components → ${msg}`);
+    if (/^Stopped/.test(msg)) { for (const e of errors) console.error(e && e.stack ? e.stack.split('\n').slice(0, 6).join('\n') : e); process.exit(1); }
+    if (k === 1 && /added|updated/.test(msg)) { failed = true; console.error('The second update changed something.'); }
+  }
+  const aside = figma.root.children.flatMap(p => p.children).find(n => n.name === 'Replaced components');
+  const under = n => { for (let x = n; x; x = x.parent) if (x === aside) return true; return false; };
+  const left = figma.root.children.flatMap(p => p.findAllWithCriteria({ types: ['INSTANCE'] })).filter(i => !i._inInstance && !under(i) && under(i.mainComponent));   // in Figma a use inside a use follows its component; the stand-in doesn't
+  if (left.length) { failed = true; console.error(`${left.length} uses of what was put aside: ${[...new Set(left.map(i => `${i.name} in ${i.parent.name}`))].slice(0, 8).join('; ')}`); }
+  const gone = [...topBefore.keys()].filter(id => !figma.root.children.some(p => p.findOne(n => n.id === id)));
+  console.log(`${uses()} instances; ${gone.length} of the ones before are gone`);
+  const after = words(); let lost = 0;
+  for (const [name, list] of before) { const now = after.get(name) || []; const miss = list.filter(w => !now.includes(w)); if (miss.length) { lost += miss.length; console.log(`  ${name}: no longer says ${[...new Set(miss)].map(w => `“${w}”`).join(', ')}`); } }
+  console.log(lost ? `${lost} words of the screens are gone (see above: they should be the components' own)` : 'every word of the screens is still there');
+  for (const p of figma.root.children) { const b = p.children; for (let i = 0; i < b.length; i++) for (let j = 0; j < i; j++) if (b[i].x < b[j].x + b[j].width && b[j].x < b[i].x + b[i].width && b[i].y < b[j].y + b[j].height && b[j].y < b[i].y + b[i].height) { failed = true; console.error(`On ${p.name}, “${b[i].name}” lies over “${b[j].name}”`); } }
+}
+for (const [i, cmd] of (opt('from') ? [] : steps).entries()) {
   const { msg, errors } = await run(code, cmd);
   console.log(`${cmd} → ${msg}`);
   if (/^Stopped/.test(msg)) { failed = true; for (const e of errors) console.error(e && e.stack ? e.stack.split('\n').slice(0, 6).join('\n') : e); break; }

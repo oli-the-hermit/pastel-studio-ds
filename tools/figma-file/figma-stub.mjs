@@ -51,6 +51,9 @@ class N {
   findAllWithCriteria({ types }) { return this._all().filter(n => types.includes(n.type)); }
   findChild(f) { return this.children.find(f) || null; }
   async loadAsync() {}
+  getSharedPluginData(ns, key) { return (this._shared && this._shared[`${ns}/${key}`]) || ''; }
+  setSharedPluginData(ns, key, value) { this._shared = { ...this._shared, [`${ns}/${key}`]: String(value) }; }
+  async getMainComponentAsync() { if (this.type !== 'INSTANCE') throw new Error(`getMainComponentAsync on a ${this.type}`); return this.mainComponent; }
   // ── Geometry ──
   get x() { return this._x; }
   set x(v) { num(v, `x of "${this.name}"`); if (this._inInstance) throw new Error(`Cannot move "${this.name}": it is inside an instance`); this._x = v; }
@@ -183,7 +186,7 @@ function defsOf(c) {
   }
   return Object.assign(out, c._defs);
 }
-const SKIP = new Set(['id', 'type', 'parent', 'children', '_defs', 'description', 'removed', '_bound', '_values', 'mainComponent', '_inInstance']);
+const SKIP = new Set(['id', 'type', 'parent', 'children', '_defs', 'description', 'removed', '_bound', '_values', 'mainComponent', '_inInstance', '_shared']);
 function cloneInto(src, asInstance, inside) {
   const n = new N(asInstance ? 'INSTANCE' : src.type);
   for (const [k, val] of Object.entries(src)) {
@@ -367,6 +370,7 @@ export const figma = {
     for (const n of nodes) { if (n.parent) n.parent.children.splice(n.parent.children.indexOf(n), 1); n.parent = g; g.children.push(n); n._x -= x0; n._y -= y0; }
     return g;
   },
+  async saveVersionHistoryAsync(title) { if (!title) throw new Error('A version needs a title'); return { id: `v${nextId++}` }; },
   notify() { return { cancel() {} }; },
   closePlugin(msg) { if (closed) closed(msg || ''); },
   async loadFontAsync(f) { if (f.family !== 'Geist') throw new Error(`Font ${f.family}`); },
