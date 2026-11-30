@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { cssDurationMs } from '../../lib/css';
 import { cx } from '../../lib/cx';
 import { useBlockingOverlay } from '../../lib/overlays';
-import { usePortalContainer } from '../../lib/portal';
+import { floatingRoot, usePortalContainer } from '../../lib/portal';
 import { keepTop, maxColumns, menuColumns, placeAtPoint, placeBeside, VIEWPORT_MARGIN } from '../../lib/position';
 import { deepElementFromPoint, eventIsInside } from '../../lib/shadowDom';
 
@@ -326,7 +326,7 @@ export function Popover({
       {children}
     </div>,
     // A PortalProvider's container, unless the anchor is in another window (Picture-in-Picture).
-    portalContainer && portalContainer.ownerDocument === getDoc() ? portalContainer : getDoc().body
+    floatingRoot(portalContainer, getDoc())
   );
 }
 
