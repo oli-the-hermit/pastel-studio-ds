@@ -55,6 +55,35 @@ describe('TitleHeader', () => {
     expect(part(container, 'rating-source')).toBeNull();
   });
 
+  it('shows the rating as five stars on a line of its own when it has them', () => {
+    const { container, rerender } = render(
+      <TitleHeader title="a" facts={['2001']} rating={{ value: '6.3', source: 'TMDB', label: 'TMDB rating 6.3 out of 10', stars: 3.15 }} />
+    );
+    const score = screen.getByRole('img', { name: 'TMDB rating 6.3 out of 10' });
+    expect(score.className).toBe('ps-title-header-score');
+    expect(score.textContent).toBe('TMDB 6.3');
+    expect(part(container, 'facts')?.textContent).toBe('2001');
+    expect(container.querySelector('.ps-chip')).toBeNull();
+    const rows = () => container.querySelectorAll<HTMLElement>('.ps-title-header-stars-row');
+    expect(Array.from(rows(), (r) => r.querySelectorAll('svg').length)).toEqual([5, 5]);
+    expect(parseFloat(rows()[1].style.width)).toBeCloseTo(63);
+    // Never outside the five
+    rerender(<TitleHeader title="a" rating={{ value: '12', stars: 6 }} />);
+    expect(rows()[1].style.width).toBe('100%');
+    rerender(<TitleHeader title="a" rating={{ value: '0', stars: 0 }} />);
+    expect(rows()[1].style.width).toBe('0%');
+  });
+
+  it('puts the tools in a named dock, after the text', () => {
+    const { container, rerender } = render(<TitleHeader title="a" actions={<button type="button">Play</button>} tools={<button type="button">Details</button>} toolsLabel="About this title" />);
+    const dock = screen.getByRole('group', { name: 'About this title' });
+    expect(dock.className).toBe('ps-title-header-tools');
+    expect(header(container).lastElementChild).toBe(dock);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Play', 'Details']);
+    rerender(<TitleHeader title="a" />);
+    expect(part(container, 'tools')).toBeNull();
+  });
+
   it('puts the backdrop behind as decoration, and is as without one when it fails', () => {
     const { container, rerender } = render(<TitleHeader title="a" backdrop="wide.jpg" />);
     expect(header(container).className).toBe('ps-title-header is-backdropped');

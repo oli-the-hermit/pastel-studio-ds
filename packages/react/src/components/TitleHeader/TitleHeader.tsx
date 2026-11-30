@@ -1,4 +1,5 @@
 import React, { forwardRef, useState } from 'react';
+import { IconStar } from '../../icons';
 import { cx } from '../../lib/cx';
 import { Chip } from '../Chip';
 
@@ -11,9 +12,11 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
   facts?: string[];
   /**
    * A score as a chip beside the facts: `value` "7.8" after `source` "IMDb". `label` is what a
-   * screen reader says in place of the two: "IMDb rating 7.8 out of 10".
+   * screen reader says in place of the two: "IMDb rating 7.8 out of 10". With `stars` (0 to 5,
+   * fractions too) it is a line of its own instead: five stars filled that far, then the value
+   * and the source.
    */
-  rating?: { value: string; source?: string; label?: string };
+  rating?: { value: string; source?: string; label?: string; stars?: number };
   /** The overview: the whole text, at a readable measure. */
   summary?: string;
   /**
@@ -28,6 +31,13 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
   icon?: React.ReactNode;
   /** Its buttons: Play, Resume, Start over. */
   actions?: React.ReactNode;
+  /**
+   * What can be done about the title itself, in a dock at the top right corner: a few
+   * `IconButton`s with `surface="overlay"` (details, find it online, edit).
+   */
+  tools?: React.ReactNode;
+  /** What the dock of tools is, to a screen reader: "About this title". */
+  toolsLabel?: string;
   /** The level of the title on the page (default 2). */
   headingLevel?: 1 | 2 | 3;
   /** A last line under the actions: a quiet link, a note. */
@@ -35,6 +45,21 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
 }
 
 const NONE: ReadonlySet<string> = new Set();
+const STARS = [0, 1, 2, 3, 4];
+
+/** Five stars, filled as far as the score goes: the same five twice, the filled ones cut off at it. */
+function Stars({ of }: { of: number }) {
+  const row = STARS.map((n) => <IconStar key={n} size={18} />);
+  return (
+    <span className="ps-title-header-stars" aria-hidden="true">
+      <span className="ps-title-header-stars-row">{row}</span>
+      <span className="ps-title-header-stars-row ps-title-header-stars-row--filled" style={{ width: `${(Math.min(5, Math.max(0, of)) / 5) * 100}%` }}>
+        {row}
+      </span>
+    </span>
+  );
+}
+
 const given = (node: React.ReactNode) => node !== undefined && node !== null && node !== false && node !== '';
 
 /**
@@ -42,7 +67,7 @@ const given = (node: React.ReactNode) => node !== undefined && node !== null && 
  * rating, the overview and the buttons, over a wide picture that fades into the page.
  */
 export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
-  ({ title, overline, facts, rating, summary, backdrop, poster, icon, actions, headingLevel = 2, className, children, ...rest }, ref) => {
+  ({ title, overline, facts, rating, summary, backdrop, poster, icon, actions, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
     // A picture that failed is not asked for again; another address is.
     const [failed, setFailed] = useState(NONE);
     const fail = (address: string) => setFailed((now) => (now.has(address) ? now : new Set(now).add(address)));
@@ -50,6 +75,15 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
     const beside = poster && !failed.has(poster) ? poster : undefined;
     const hasPoster = beside !== undefined || given(icon);
     const Title = `h${headingLevel}` as const;
+    const score = rating && (
+      <>
+        {rating.source && <span className="ps-title-header-rating-source">{rating.source}</span>}
+        {/* The space keeps the two apart when they are read; a flex container draws none of it. */}
+        {rating.source && ' '}
+        <span className="ps-title-header-rating-value">{rating.value}</span>
+      </>
+    );
+    const chip = rating && rating.stars === undefined;
     return (
       <header ref={ref} className={cx('ps-title-header', hasPoster && 'ps-title-header--poster', behind && 'is-backdropped', className)} {...rest}>
         {behind && (
@@ -66,17 +100,20 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
           <div className="ps-title-header-text">
             {overline && <p className="ps-title-header-overline">{overline}</p>}
             <Title className="ps-title-header-title">{title}</Title>
-            {(!!facts?.length || rating) && (
+            {(!!facts?.length || chip) && (
               <div className="ps-title-header-facts">
                 {!!facts?.length && <span>{facts.join(' · ')}</span>}
-                {rating && (
+                {chip && (
                   <Chip className="ps-title-header-rating" role={rating.label ? 'img' : undefined} aria-label={rating.label}>
-                    {rating.source && <span className="ps-title-header-rating-source">{rating.source}</span>}
-                    {/* The space keeps the two apart when they are read; a flex container draws none of it. */}
-                    {rating.source && ' '}
-                    <span className="ps-title-header-rating-value">{rating.value}</span>
+                    {score}
                   </Chip>
                 )}
+              </div>
+            )}
+            {rating?.stars !== undefined && (
+              <div className="ps-title-header-score" role={rating.label ? 'img' : undefined} aria-label={rating.label}>
+                <Stars of={rating.stars} />
+                {score}
               </div>
             )}
             {summary && <p className="ps-title-header-summary">{summary}</p>}
@@ -84,6 +121,11 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
             {given(children) && <div className="ps-title-header-note">{children}</div>}
           </div>
         </div>
+        {given(tools) && (
+          <div className="ps-title-header-tools" role="group" aria-label={toolsLabel}>
+            {tools}
+          </div>
+        )}
       </header>
     );
   }

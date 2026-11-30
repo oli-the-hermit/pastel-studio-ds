@@ -14,6 +14,15 @@ describe('ListRow', () => {
     expect(onClick).toHaveBeenCalled();
   });
 
+  it('shows a picture in the icon’s place, and the icon until there is one', () => {
+    const { container, rerender } = render(<ListRow icon={<svg data-testid="icon" />} title="Harbour at dusk" picture="poster.jpg" />);
+    expect(container.querySelector('.ps-list-row-picture img')?.getAttribute('src')).toBe('poster.jpg');
+    expect(container.querySelector('.ps-list-row-icon')).toBeNull();
+    expect(screen.queryByTestId('icon')).toBeNull();
+    rerender(<ListRow icon={<svg data-testid="icon" />} title="Harbour at dusk" picture={null} />);
+    expect(screen.getByTestId('icon').parentElement?.className).toBe('ps-list-row-picture');
+  });
+
   it('marks a row that leaves the app', () => {
     const { container } = render(<ListRow icon={<svg />} title="Report a problem" external />);
     expect(container.querySelectorAll('.ps-list-row-trail svg')).toHaveLength(1);

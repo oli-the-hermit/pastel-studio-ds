@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, IconFileVideo, IconPlay, IconRefresh, TextButton, TitleHeader } from '@pastel-studio/react';
+import { Button, IconButton, IconFileVideo, IconInfo, IconPlay, IconRefresh, IconSearch, IconSettings, TextButton, TitleHeader } from '@pastel-studio/react';
 import { covers } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
 
@@ -59,6 +59,22 @@ export const demo: ComponentDemo = {
       </>
     ),
     'With a rating': frame(<TitleHeader overline="Series" title="A walk in the dunes" facts={['2024', '2 seasons']} rating={{ value: '92%', source: 'Critics', label: 'Critics score 92 percent' }} headingLevel={3} />),
+    'With stars': frame(<TitleHeader {...film} rating={{ ...film.rating, stars: 3.9 }} headingLevel={3} actions={play} />),
+    'With tools': frame(
+      <TitleHeader
+        {...film}
+        headingLevel={3}
+        actions={play}
+        toolsLabel="About this title"
+        tools={
+          <>
+            <IconButton surface="overlay" label="Details"><IconInfo size={18} /></IconButton>
+            <IconButton surface="overlay" label="Find online"><IconSearch size={18} /></IconButton>
+            <IconButton surface="overlay" label="Edit"><IconSettings size={18} /></IconButton>
+          </>
+        }
+      />
+    ),
     'Long text': frame(
       <TitleHeader
         {...film}

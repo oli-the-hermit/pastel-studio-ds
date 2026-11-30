@@ -21,6 +21,7 @@
     { "fg": "--ps-warning", "on": ["--ps-warning-container"], "rule": "text", "use": "Warning text in its container" },
     { "fg": "--ps-success", "on": "surfaces", "rule": "text", "use": "Success text and icons" },
     { "fg": "--ps-success", "on": ["--ps-success-container"], "rule": "text", "use": "Success text in its container" },
+    { "fg": "--ps-rating", "on": "surfaces", "rule": "text", "use": "A score and its stars" },
     { "fg": "--ps-live", "on": "surfaces", "rule": "ui", "use": "\"Now\" markers" },
     { "fg": "--ps-on-live", "on": ["--ps-live"], "rule": "text", "use": "Counters on live badges" },
     { "fg": "--ps-focus-ring", "on": "surfaces", "rule": "ui", "use": "Focus ring" },

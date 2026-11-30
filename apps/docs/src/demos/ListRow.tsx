@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { IconBug, IconInfo, IconKeyboard, ListRow } from '@pastel-studio/react';
+import { covers } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
 
 const list = (node: React.ReactNode) => <div className="docs-demo-form">{node}</div>;
@@ -23,6 +24,7 @@ export const demo: ComponentDemo = {
   },
   variants: {
     'With description': list(<ListRow icon={<IconKeyboard size={20} />} title="Keyboard shortcuts" description="Every key the app knows" />),
+    'With a picture': list(<ListRow icon={<IconInfo size={20} />} picture={covers.midnight} title="Harbour at dusk (2001)" description="The ferry is late again." />),
     'Title only': list(<ListRow icon={<IconInfo size={20} />} title="About" />),
   },
   dos: [
