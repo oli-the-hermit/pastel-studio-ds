@@ -8,6 +8,7 @@
   "networkAccess": { "allowedDomains": ["none"] },
   "menu": [
     { "name": "Build what's missing", "command": "build" },
+    { "name": "Update the components from the code", "command": "components" },
     { "name": "Update the tokens from the code", "command": "update" }
   ]
 }

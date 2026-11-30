@@ -49,7 +49,10 @@ It runs inside the Figma desktop app, with no network access and no account limi
     - Combobox (field and search), its open list and ComboboxOption.
     - Tooltip.
     - TransferRow (running, asking, failed with Retry, done), the TransferCard and the TransferIndicator.
-12. **A sample Files screen** made of those components, on a `Mockups` page.
+12. **What the screens needed:** TextArea and FormHint, Toolbar, Popover, the tile with its caption over the
+    thumbnail (and as a drop target), QueuePanel with its rows, and three blocks: MediaGrid, VideoPlayer (controls
+    shown, hidden, loading) and AlbumPage.
+13. **A sample Files screen** made of those components, on a `Mockups` page.
 
 **How the file is laid out**, like a design kit in three pages (the free plan's limit):
 - **Library:** the cover and Getting started, then a section per topic: Foundations (colour roles and the palette, the type ramp, spacing and radius, elevation, icons), then one per family of components (Actions, Inputs, Selection, Navigation, Menus & pickers, Containers & layout, Feedback & status, Files, Media, Music), each with a heading.
@@ -59,6 +62,10 @@ It runs inside the Figma desktop app, with no network access and no account limi
 Sections can be shown and hidden from the layers panel. A section is found by its name anywhere in the file, so moving one never rebuilds it. Pages from an earlier, one-page-per-topic version are folded into Library.
 
 Only the dark theme is built: Figma's free plan allows one mode per collection.
+
+**The whole-file plugin** (`tools/figma-file`) runs this same code with another layout, for a new file: Library,
+**Mockups** (each app's screens) and **Blocks** (the big composed pieces, and each app's own components). Its
+README says how to run it, and how to check a change without Figma.
 
 ## Run it
 
@@ -71,6 +78,11 @@ Only the dark theme is built: Figma's free plan allows one mode per collection.
      is there. A section that already exists is skipped, matched by its name. A variable or style
      that exists keeps its value, so colours tuned in Figma are safe. To rebuild a component,
      delete its section and run it again.
+   - **Update the components from the code.** adds what is missing, then makes again each component that changed
+     in the code (the `UPDATES` list in `tools/figma-library/code.js`) and puts it where the old one was. Every use of
+     the old one in the file takes the new one, with its texts, switches, icons, size, hidden layers and accent. The old
+     one is kept in **Replaced components** on Blocks: look at it or delete it. A version of the file is saved first.
+     Running it again changes nothing. A component changed by hand in Figma is replaced too: its edits are in the kept one.
    - **Update the tokens from the code.** It rewrites the variables', text styles' and shadow's
      values from this repo, after the tokens changed. It doesn't touch the components, which follow
      the variables.
