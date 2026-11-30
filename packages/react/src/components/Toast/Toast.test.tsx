@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { act, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Toast, ToastRegion } from './Toast';
 import { useToasts } from './useToasts';
@@ -66,6 +66,39 @@ describe('useToasts', () => {
     expect(result.current.toasts.every((t) => t.leaving)).toBe(true);
     act(() => vi.runOnlyPendingTimers());
     expect(result.current.toasts).toEqual([]);
+  });
+
+  it('keeps a toast with an action longer, and dismisses one early', () => {
+    const { result } = renderHook(() => useToasts());
+    const onClick = vi.fn();
+    act(() => result.current.showToast('No recovery code yet', 'info', { action: { label: 'Create code', onClick } }));
+    act(() => result.current.showToast('Saved'));
+    act(() => vi.advanceTimersByTime(3500));
+    expect(result.current.toasts.map((t) => [t.message, !!t.leaving])).toEqual([['No recovery code yet', false], ['Saved', true]]);
+    act(() => vi.advanceTimersByTime(4500));
+    expect(result.current.toasts[0].leaving).toBe(true);
+
+    act(() => result.current.showToast('Moved'));
+    const id = result.current.toasts[result.current.toasts.length - 1].id;
+    act(() => result.current.dismissToast(id));
+    expect(result.current.toasts.find((t) => t.id === id)?.leaving).toBe(true);
+  });
+
+  it('runs the action and dismisses, and closes from the close button', () => {
+    const onClick = vi.fn();
+    const onDismiss = vi.fn();
+    render(
+      <ToastRegion
+        toasts={[{ id: 'a', message: 'No recovery code yet', tone: 'info', action: { label: 'Create code', onClick } }, { id: 'b', message: 'Saved', tone: 'success' }]}
+        onDismiss={onDismiss}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Create code' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onDismiss).toHaveBeenLastCalledWith('a');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[1]);
+    expect(onDismiss).toHaveBeenLastCalledWith('b');
+    expect(screen.getByText('Saved').parentElement?.classList.contains('is-actionable')).toBe(true);
   });
 
   it('stops its timers when the component goes away', () => {
