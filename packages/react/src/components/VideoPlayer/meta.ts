@@ -8,6 +8,7 @@ export const meta: ComponentMeta = {
   states: [
     { name: 'Paused', description: 'The big play button over the picture; the controls stay in view.' },
     { name: 'Playing', description: 'Pause in place of play. With overlay controls, the controls and the header slide away after a moment without activity; a move or a key brings them back.' },
+    { name: 'Failed', description: '`media.error`, or `error` for your own words: the reason over the picture, with `errorActions` under it.' },
   ],
   variants: [
     { name: 'Filled', description: 'The default: a card, the picture as a rounded tile and the controls under it.' },
@@ -24,11 +25,12 @@ export const meta: ComponentMeta = {
     { keys: 'C', action: 'Captions on or off.' },
     { keys: '0–9', action: 'Jump to 0% to 90%.' },
   ],
-  labels: ['videoPlayer', 'back'],
+  labels: ['videoPlayer', 'back', 'videoError'],
   aria: [
     'The player takes focus and is named by its title, so its shortcuts work after a click or Tab.',
     'Keys meant for a focused control (Space on a button, arrows on a slider) stay with that control.',
     'The controls never hide while a menu is open.',
+    'Inside something with a full screen of its own (MediaViewer), pass `fullscreen` so there is one full screen, not two.',
   ],
   related: ['MediaControls', 'VideoSurface', 'PipPlayer'],
 };

@@ -34,12 +34,21 @@ export interface VideoPlayerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   onNext?: () => void;
   hasNext?: boolean;
   pip?: ToggleAction;
+  /**
+   * Full screen kept by whatever holds the player (a MediaViewer: `useMediaViewer()?.fullscreen`).
+   * The button, F and a double click use it, and the player has no full screen of its own.
+   */
+  fullscreen?: ToggleAction;
+  /** Why the video can't be shown. Left out, it says so when `media.error` is set. */
+  error?: React.ReactNode;
+  /** What can be done about it: a button or two under the reason. */
+  errorActions?: React.ReactNode;
   theater?: ToggleAction;
   /** A back button in the overlay header, to leave the film. */
   onBack?: () => void;
   /** Hides the overlay controls after a moment without activity while playing (default true). */
   autoHide?: boolean;
-  labels?: MediaControlsProps['labels'] & LabelOverrides<'back' | 'videoPlayer'>;
+  labels?: MediaControlsProps['labels'] & LabelOverrides<'back' | 'videoPlayer' | 'videoError'>;
 }
 
 /**
@@ -64,6 +73,9 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
       onNext,
       hasNext,
       pip,
+      fullscreen,
+      error,
+      errorActions,
       theater,
       onBack,
       autoHide = true,
@@ -81,7 +93,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
     // Filling, the picture's edge comes from the video itself once it is known: a file's stored
     // size can be wrong (a phone clip filmed upright), and the element's never is.
     const ratio = fills && media.width > 0 && media.height > 0 ? media.width / media.height : aspectRatio;
-    const [idle, wake] = useIdle(overlay && autoHide && media.playing);
+    const [idle, wake, wakeOnMove] = useIdle(overlay && autoHide && media.playing);
 
     useEffect(() => {
       const doc = rootRef.current?.ownerDocument;
@@ -92,6 +104,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
     }, []);
 
     const toggleFullscreen = () => {
+      if (fullscreen) return fullscreen.onToggle();
       const el = rootRef.current;
       if (!el) return;
       if (el.ownerDocument.fullscreenElement) void el.ownerDocument.exitFullscreen();
@@ -100,6 +113,8 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
 
     const onKeyDown = (e: React.KeyboardEvent) => {
       wake();
+      // Ctrl, Alt and Cmd combinations belong to the app around the player.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const onControl = (e.target as HTMLElement).closest('button, [role="slider"], input');
       const k = e.key.toLowerCase();
       const act = (fn: () => void) => {
@@ -121,6 +136,8 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
       else if (/^[0-9]$/.test(k)) act(() => media.seek((Number(k) / 10) * media.duration));
     };
 
+    const problem = error ?? (media.error ? labels.videoError : undefined);
+
     return (
       <div
         ref={(el) => {
@@ -131,7 +148,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
         className={cx('ps-video-player', overlay && 'ps-video-player--overlay', fill && 'ps-video-player--fill', isFullscreen && 'is-fullscreen', idle && 'is-idle', !media.playing && 'is-paused', className)}
         tabIndex={0}
         aria-label={title ?? labels.videoPlayer}
-        onPointerMove={wake}
+        onPointerMove={wakeOnMove}
         onPointerDown={wake}
         onKeyDown={onKeyDown}
         onFocus={wake}
@@ -143,6 +160,8 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
           playing={media.playing}
           waiting={media.waiting}
           ended={media.ended}
+          error={problem}
+          errorActions={errorActions}
           caption={captions?.active ? captions.text : undefined}
           onPlay={media.play}
           onReplay={() => {
@@ -150,7 +169,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
             media.play();
           }}
           onClick={(e) => {
-            if ((e.target as HTMLElement).closest('.ps-video-surface-media')) media.toggle();
+            if ((e.target as HTMLElement).closest('.ps-video-surface-media') && !problem) media.toggle();
           }}
           onDoubleClick={toggleFullscreen}
           className="ps-video-player-surface"
@@ -188,7 +207,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
           hasNext={hasNext}
           pip={pip}
           theater={theater}
-          fullscreen={{ active: isFullscreen, onToggle: toggleFullscreen }}
+          fullscreen={{ active: fullscreen ? fullscreen.active : isFullscreen, onToggle: toggleFullscreen }}
           labels={ownLabels}
         />
       </div>

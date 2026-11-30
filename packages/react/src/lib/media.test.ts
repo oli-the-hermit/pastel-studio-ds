@@ -38,4 +38,35 @@ describe('useMediaElement', () => {
     act(() => result.current.setVolume(0));
     expect(el.muted).toBe(true);
   });
+
+  it('says why the media failed, and forgets it with a new source', () => {
+    const el = document.createElement('video');
+    let error: { code: number } | null = { code: 4 };
+    Object.defineProperty(el, 'error', { get: () => error });
+    const ref = { current: el };
+    const { result } = renderHook(() => useMediaElement(ref));
+    act(() => void el.dispatchEvent(new Event('error')));
+    expect(result.current.error).toBe('unsupported');
+    // A download the app stopped itself is not a failure.
+    error = { code: 1 };
+    act(() => void el.dispatchEvent(new Event('error')));
+    expect(result.current.error).toBeUndefined();
+    error = { code: 2 };
+    act(() => void el.dispatchEvent(new Event('error')));
+    expect(result.current.error).toBe('network');
+    error = null;
+    act(() => void el.dispatchEvent(new Event('loadstart')));
+    expect(result.current.error).toBeUndefined();
+  });
+
+  it('leaves no unhandled rejection behind when the source can\'t play', async () => {
+    const el = document.createElement('video');
+    el.play = vi.fn(() => Promise.reject(new Error('not supported')));
+    const ref = { current: el };
+    const { result } = renderHook(() => useMediaElement(ref));
+    act(() => result.current.play());
+    act(() => result.current.toggle());
+    await Promise.resolve();
+    expect(el.play).toHaveBeenCalledTimes(2);
+  });
 });

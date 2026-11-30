@@ -59,6 +59,39 @@ describe('VideoPlayer', () => {
     expect(container.querySelector<HTMLElement>('.ps-video-surface')!.style.getPropertyValue('--ps-video-surface-ratio')).toBe(String(1080 / 1920));
   });
 
+  it('says a video failed, in its own words or the caller\'s, with what can be done, and drops the play layer', () => {
+    const m = media({ error: 'unsupported' });
+    const { container, rerender } = render(<VideoPlayer media={m} title="Tidal Lines" errorActions={<button type="button">Open</button>}><canvas /></VideoPlayer>);
+    expect(screen.getByRole('alert').textContent).toContain('can\'t be played here');
+    expect(screen.getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(container.querySelector('.ps-video-surface-center')).toBeNull();
+    fireEvent.click(container.querySelector('canvas')!);
+    expect(m.toggle).not.toHaveBeenCalled();
+    rerender(<VideoPlayer media={media()} title="Tidal Lines" error="No picture."><canvas /></VideoPlayer>);
+    expect(screen.getByRole('alert').textContent).toBe('No picture.');
+  });
+
+  it('uses the full screen it is given for F, its button and a double click', () => {
+    const onToggle = vi.fn();
+    const { container } = render(<VideoPlayer media={media()} title="Tidal Lines" fullscreen={{ active: true, onToggle }}><canvas /></VideoPlayer>);
+    fireEvent.keyDown(screen.getByLabelText('Tidal Lines'), { key: 'f' });
+    fireEvent.doubleClick(container.querySelector('canvas')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Exit full screen' }));
+    expect(onToggle).toHaveBeenCalledTimes(3);
+  });
+
+  it('leaves Ctrl, Alt and Cmd combinations to the app', () => {
+    const m = media();
+    render(<VideoPlayer media={m} title="Tidal Lines"><canvas /></VideoPlayer>);
+    const player = screen.getByLabelText('Tidal Lines');
+    fireEvent.keyDown(player, { key: '0', ctrlKey: true });
+    fireEvent.keyDown(player, { key: 'ArrowLeft', altKey: true });
+    fireEvent.keyDown(player, { key: 'm', metaKey: true });
+    expect(m.seek).not.toHaveBeenCalled();
+    expect(m.skip).not.toHaveBeenCalled();
+    expect(m.toggleMute).not.toHaveBeenCalled();
+  });
+
   it('leaves the arrows to a focused control', () => {
     const m = media();
     render(<VideoPlayer media={m} title="Tidal Lines"><canvas /></VideoPlayer>);
@@ -80,6 +113,31 @@ describe('VideoPlayer', () => {
     fireEvent.pointerMove(player);
     expect(player.className).not.toContain('is-idle');
   });
+
+  it('keeps the chrome hidden when a pointer move did not move, and shows it for a real move, a press or a key', () => {
+    vi.useFakeTimers();
+    render(<VideoPlayer media={media({ playing: true })} controls="overlay" title="Tidal Lines"><canvas /></VideoPlayer>);
+    const player = screen.getByLabelText('Tidal Lines');
+    const idle = () => player.classList.contains('is-idle');
+    fireEvent.pointerMove(player, { screenX: 640, screenY: 360 });
+    // A web view sends moves over an embedded video while the pointer rests: the count goes on.
+    act(() => vi.advanceTimersByTime(2000));
+    fireEvent.pointerMove(player, { screenX: 640, screenY: 360 });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(idle()).toBe(true);
+    fireEvent.pointerMove(player, { screenX: 640, screenY: 360 });
+    expect(idle()).toBe(true);
+    fireEvent.pointerMove(player, { screenX: 640, screenY: 361 });
+    expect(idle()).toBe(false);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(idle()).toBe(true);
+    fireEvent.pointerDown(player, { screenX: 640, screenY: 361 });
+    expect(idle()).toBe(false);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(idle()).toBe(true);
+    fireEvent.keyDown(player, { key: 'Shift' });
+    expect(idle()).toBe(false);
+  });
 });
 
 describe('PipPlayer', () => {
@@ -98,5 +156,25 @@ describe('PipPlayer', () => {
     expect(container.querySelector('.ps-pip-player-chrome')?.hasAttribute('data-drag-region')).toBe(true);
     expect(container.querySelector('.ps-pip-player-spacer')?.hasAttribute('data-drag-region')).toBe(true);
     expect(container.querySelector('[data-tauri-drag-region]')).toBeNull();
+  });
+
+  it('hides its chrome while playing untouched, whatever moves arrive from a pointer at rest', () => {
+    vi.useFakeTimers();
+    render(<PipPlayer media={media({ playing: true })} title="Tidal Lines"><canvas /></PipPlayer>);
+    const player = screen.getByLabelText('Tidal Lines');
+    const idle = () => player.classList.contains('is-idle');
+    fireEvent.pointerMove(player, { screenX: 80, screenY: 60 });
+    act(() => vi.advanceTimersByTime(2000));
+    fireEvent.pointerMove(player, { screenX: 80, screenY: 60 });
+    act(() => vi.advanceTimersByTime(500));
+    expect(idle()).toBe(true);
+    fireEvent.pointerMove(player, { screenX: 80, screenY: 60 });
+    expect(idle()).toBe(true);
+    fireEvent.pointerMove(player, { screenX: 82, screenY: 60 });
+    expect(idle()).toBe(false);
+    act(() => vi.advanceTimersByTime(2500));
+    expect(idle()).toBe(true);
+    fireEvent.keyDown(player, { key: 'Shift' });
+    expect(idle()).toBe(false);
   });
 });

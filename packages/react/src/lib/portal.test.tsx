@@ -37,6 +37,36 @@ describe('PortalProvider', () => {
     layer.remove();
   });
 
+  it('renders every layer inside what is in full screen, and goes back when that ends', () => {
+    const stage = document.createElement('div');
+    document.body.append(stage);
+    let full: Element | null = null;
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => full });
+    try {
+      const ui = () => (
+        <>
+          <AnchoredPopover />
+          <ToastRegion toasts={[{ id: '1', message: 'Saved', tone: 'success' }]} />
+        </>
+      );
+      const { rerender } = render(ui());
+      expect(stage.contains(screen.getByText('Saved'))).toBe(false);
+      full = stage;
+      act(() => void document.dispatchEvent(new Event('fullscreenchange')));
+      rerender(ui());
+      expect(stage.contains(screen.getByText('Panel'))).toBe(true);
+      expect(stage.contains(screen.getByText('Saved'))).toBe(true);
+      full = null;
+      act(() => void document.dispatchEvent(new Event('fullscreenchange')));
+      rerender(ui());
+      expect(stage.contains(screen.getByText('Panel'))).toBe(false);
+      expect(stage.contains(screen.getByText('Saved'))).toBe(false);
+    } finally {
+      delete (document as { fullscreenElement?: unknown }).fullscreenElement;
+      stage.remove();
+    }
+  });
+
   it('leaves modals and toasts in place without a provider', () => {
     const { container } = render(
       <>
