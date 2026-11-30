@@ -52,6 +52,37 @@ describe('MediaControls', () => {
     expect(onSpeed).toHaveBeenCalledWith(1.5);
   });
 
+  it('settings: a choice that is off stays off, and rows may follow the choices', async () => {
+    const onChange = vi.fn();
+    const onLoad = vi.fn();
+    const user = userEvent.setup();
+    const captions = {
+      value: 'off',
+      options: [{ value: 'off', label: 'Off' }, { value: 'en', label: 'English' }, { value: 'pgs', label: 'French (pictures)', disabled: true }],
+      onChange,
+      more: [{ key: 'load', label: 'Load a file', onSelect: onLoad }],
+    };
+    render(<MediaControls media={media()} settings={buildMediaSettings({ captions })} />);
+    const open = async () => {
+      await user.click(screen.getByRole('button', { name: 'Settings' }));
+      await user.click(screen.getByRole('menuitem', { name: /Subtitles/ }));
+    };
+    await open();
+    expect(screen.getByRole('menuitemradio', { name: 'French (pictures)' })).toHaveProperty('disabled', true);
+    await user.click(screen.getByRole('menuitemradio', { name: 'French (pictures)' }));
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('menuitem', { name: 'Load a file' }));
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    await open();
+    await user.click(screen.getByRole('menuitemradio', { name: 'English' }));
+    expect(onChange).toHaveBeenCalledWith('en');
+  });
+
+  it('settings: no divider without rows after the choices', () => {
+    const [captions] = buildMediaSettings({ captions: { value: 'off', options: [{ value: 'off', label: 'Off' }], onChange: () => {}, more: [] } });
+    expect('items' in captions && captions.items).toHaveLength(1);
+  });
+
   it('finds the chapter at a time', () => {
     expect(chapterAt(chapters, 10)?.title).toBe('Low tide');
     expect(chapterAt(chapters, 60)?.title).toBe('The turn');
