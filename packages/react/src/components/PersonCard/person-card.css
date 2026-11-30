@@ -1,0 +1,43 @@
+/* ── PersonCard: someone of a title's cast ──────────────────────
+   A round portrait over a name and a part, centered. Every card is as wide as
+   --ps-person-card-width, so they line up in a row. */
+.ps-person-card {
+  --ps-person-card-width: 128px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ps-space-2);
+  width: var(--ps-person-card-width);
+  padding: var(--ps-space-6);
+  border-radius: var(--ps-radius-xl);
+  text-align: center;
+  transition: background var(--ps-transition);
+}
+.ps-person-card:hover:not(:disabled) { background: var(--ps-surface-1); }
+.ps-person-card-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin-bottom: var(--ps-space-6);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--ps-radius-round);
+  background: var(--ps-surface-2);
+  color: var(--ps-text-3);
+  font-size: var(--ps-font-size-2xl);
+  font-weight: var(--ps-font-weight-semibold);
+}
+/* Portraits are tall with the face near the top: that is the part to keep. */
+.ps-person-card-face > img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.ps-person-card-name,
+.ps-person-card-part {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ps-person-card-name { color: var(--ps-text-1); font-size: var(--ps-font-size-sm); font-weight: var(--ps-font-weight-semibold); }
+.ps-person-card-part { color: var(--ps-text-2); font-size: var(--ps-font-size-xs); }

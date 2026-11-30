@@ -477,3 +477,9 @@ is a breaking change.
   technology and kept out of scroll anchoring. Without a layout a long list draws its first 48 rows. Tab, Enter,
   Alt + ↑ / ↓, dragging, `currentId` and the row menus work as in a short list. For Pastel Media Pro's song library
   of thousands of songs, and its queue.
+- `TitleHeader`: a larger poster set in from the edges and more room between the lines. `rating.stars` (0 to 5) puts the score
+  on a line of its own with five ochre stars (`--ps-rating`, new, the same in every accent); `tools` and `toolsLabel` add a
+  dock of icon buttons at the top right corner; `logo` shows the title as it is drawn in place of its name in type.
+- `ListRow`: `picture` puts a 2:3 poster in place of the icon.
+- `PersonCard`: someone of a title's cast as a button, for a `MediaRow`: a round portrait (`image`, or initials) over the `name`
+  and the `part` they play. For Pastel Media Pro's title pages.

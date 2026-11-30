@@ -102,6 +102,9 @@
   letter-spacing: var(--ps-tracking-tighter);
   overflow-wrap: anywhere;
 }
+/* A title as it is drawn: wide ones and tall ones take about the same room. */
+.ps-title-header-title.is-drawn { line-height: 0; }
+.ps-title-header-title > img { max-width: min(100%, 420px); max-height: 128px; object-fit: contain; object-position: left bottom; }
 .ps-title-header-facts {
   display: flex;
   flex-wrap: wrap;

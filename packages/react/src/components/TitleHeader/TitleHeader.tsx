@@ -6,6 +6,11 @@ import { Chip } from '../Chip';
 export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   /** The title's name: the header's heading. */
   title: string;
+  /**
+   * The title as it is drawn, see-through, in place of its name in type (which stays the heading's text). Only one
+   * that shows on the page's surface: a white one needs the dark theme. When it fails to load, the name.
+   */
+  logo?: string;
   /** A short line above the title, in capitals: the kind of title, e.g. "Film", "Series". */
   overline?: string;
   /** Short facts under the title, joined with a middle dot: "2001", "1 h 52 min", "Drama, Mystery". */
@@ -67,11 +72,12 @@ const given = (node: React.ReactNode) => node !== undefined && node !== null && 
  * rating, the overview and the buttons, over a wide picture that fades into the page.
  */
 export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
-  ({ title, overline, facts, rating, summary, backdrop, poster, icon, actions, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
+  ({ title, logo, overline, facts, rating, summary, backdrop, poster, icon, actions, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
     // A picture that failed is not asked for again; another address is.
     const [failed, setFailed] = useState(NONE);
     const fail = (address: string) => setFailed((now) => (now.has(address) ? now : new Set(now).add(address)));
     const behind = backdrop && !failed.has(backdrop) ? backdrop : undefined;
+    const drawn = logo && !failed.has(logo) ? logo : undefined;
     const beside = poster && !failed.has(poster) ? poster : undefined;
     const hasPoster = beside !== undefined || given(icon);
     const Title = `h${headingLevel}` as const;
@@ -99,7 +105,9 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
           )}
           <div className="ps-title-header-text">
             {overline && <p className="ps-title-header-overline">{overline}</p>}
-            <Title className="ps-title-header-title">{title}</Title>
+            <Title className={cx('ps-title-header-title', drawn && 'is-drawn')}>
+              {drawn ? <img src={drawn} alt={title} draggable={false} onError={() => fail(drawn)} /> : title}
+            </Title>
             {(!!facts?.length || chip) && (
               <div className="ps-title-header-facts">
                 {!!facts?.length && <span>{facts.join(' · ')}</span>}

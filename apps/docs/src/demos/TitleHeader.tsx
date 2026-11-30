@@ -14,6 +14,11 @@ const film = {
   icon: <IconFileVideo />,
 };
 
+/** A title drawn by hand, as an SVG that shows on both themes. */
+const wordmark =
+  'data:image/svg+xml,' +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 90"><text x="0" y="66" font-family="Georgia, serif" font-size="58" font-style="italic" fill="#8A8F2A">Harbour at dusk</text></svg>');
+
 const longSummary =
   'Wind in the rigging, the engine room of the night ferry, gulls over the fish market at five in the morning, rain on a tin roof, the bell buoy off the point and a choir rehearsing in the boat shed. Over four winters a sound recordist follows the people who keep a small harbour working, from the pilot who has brought ships in for forty years to the two sisters who took over the chandlery, and asks what is left of a place when the boats stop coming. The film has no narrator: what is said is said by the people in it, and most of the time nobody says anything at all.';
 
@@ -59,6 +64,7 @@ export const demo: ComponentDemo = {
       </>
     ),
     'With a rating': frame(<TitleHeader overline="Series" title="A walk in the dunes" facts={['2024', '2 seasons']} rating={{ value: '92%', source: 'Critics', label: 'Critics score 92 percent' }} headingLevel={3} />),
+    'With a logo': frame(<TitleHeader {...film} logo={wordmark} headingLevel={3} actions={play} />),
     'With stars': frame(<TitleHeader {...film} rating={{ ...film.rating, stars: 3.9 }} headingLevel={3} actions={play} />),
     'With tools': frame(
       <TitleHeader

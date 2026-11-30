@@ -19,6 +19,19 @@ describe('TitleHeader', () => {
     }
   });
 
+  it('shows the title as it is drawn, named by it, and its name in type when that fails', () => {
+    const { rerender } = render(<TitleHeader title="Harbour at dusk" logo="logo.png" />);
+    const heading = () => screen.getByRole('heading', { name: 'Harbour at dusk' });
+    const img = heading().querySelector('img')!;
+    expect(img.getAttribute('src')).toBe('logo.png');
+    expect(heading().className).toBe('ps-title-header-title is-drawn');
+    fireEvent.error(img);
+    expect(heading().textContent).toBe('Harbour at dusk');
+    expect(heading().className).toBe('ps-title-header-title');
+    rerender(<TitleHeader title="Harbour at dusk" />);
+    expect(heading().querySelector('img')).toBeNull();
+  });
+
   it('shows only what it is given', () => {
     const { container } = render(<TitleHeader title="Harbour at dusk" />);
     expect(part(container, 'text')?.children).toHaveLength(1);

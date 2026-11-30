@@ -10,6 +10,7 @@ export const meta: ComponentMeta = {
     { name: 'Without a backdrop', description: 'No `backdrop`, or one that fails to load: the same poster and text with nothing behind, and no empty band above them.' },
     { name: 'No poster', description: 'Without `poster`, or when it fails to load, `icon` sits in its place on a quiet surface. With neither, the text starts at the left edge.' },
     { name: 'With a rating', description: '`rating` is a chip beside the facts: the source, then the score in the primary text color.' },
+    { name: 'With a logo', description: '`logo` shows the title as it is drawn in place of its name in type; the heading is still named by `title`. One that fails to load gives way to the name.' },
     { name: 'With stars', description: '`rating.stars` (0 to 5) puts the score on a line of its own: five ochre stars filled that far, the score, then its source.' },
     { name: 'With tools', description: '`tools` sit in a dock at the top right corner, over the picture: what can be done about the title itself.' },
     { name: 'Long text', description: 'A long title wraps. The overview is shown whole, on lines no longer than the text\'s measure.' },
@@ -29,5 +30,5 @@ export const meta: ComponentMeta = {
     'The stars are decorative: the score beside them says the same. The dock of tools is a group, named by `toolsLabel`.',
     'It has no words of its own: the overline, the facts and the buttons arrive translated.',
   ],
-  related: ['HeroBanner', 'EpisodeCard', 'MediaRow', 'TitleTile', 'AlbumHeader'],
+  related: ['PersonCard', 'HeroBanner', 'EpisodeCard', 'MediaRow', 'TitleTile', 'AlbumHeader'],
 };
