@@ -55,6 +55,7 @@ export * from './components/PlayerControl';
 export * from './components/Slider';
 export * from './components/SortableList';
 export * from './components/Equalizer';
+export * from './components/EqualizerBands';
 export * from './components/Spinner';
 export * from './components/CoverArt';
 export * from './components/TrackInfo';

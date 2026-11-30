@@ -18,6 +18,8 @@ export const meta: ComponentMeta = {
     { name: 'Knob on hover', description: '`knob="hover"`: a thin bar that grows a knob when the pointer or the keyboard reaches it.' },
     { name: 'No knob', description: '`knob="none"`: a plain bar, like a mini player\'s timer.' },
     { name: 'On video', description: '`surface="overlay"` on the dock over video: a light track and buffer the picture shows through, no halo.' },
+    { name: 'Vertical', description: '`orientation="vertical"`: standing up, the minimum at the bottom, as tall as its box.' },
+    { name: 'From the middle', description: '`origin` starts the fill at a value inside the range, for one that goes either way (a gain above or below 0).' },
     { name: 'Retinted', description: 'Set `--ps-slider-fill` (and `-track`, `-buffer`, `-halo`) on its class for another phase.' },
   ],
   keyboard: [

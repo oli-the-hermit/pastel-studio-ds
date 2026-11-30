@@ -732,6 +732,7 @@
   .docs-pip-tile.is-small { width: min(300px, 100%); height: 170px; }
   .docs-pip-tile.is-medium { width: min(480px, 100%); height: 270px; }
   .docs-slider-break { --ps-slider-fill: var(--ps-live); }
+  .docs-slider-tall { height: 120px; }
   .docs-toast-region { --ps-toast-region-top: calc(var(--docs-topbar-height) + var(--ps-space-4)); }
 
   .docs-guidance { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ps-space-16); margin: var(--ps-space-16) 0; }

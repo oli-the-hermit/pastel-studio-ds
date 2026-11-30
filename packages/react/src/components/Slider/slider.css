@@ -66,6 +66,15 @@
 .ps-slider--knob-none .ps-slider-thumb { width: var(--ps-slider-height); height: var(--ps-slider-height); background: transparent; box-shadow: none; }
 .ps-slider--sm.ps-slider--knob-none .ps-slider-thumb { width: var(--ps-slider-height-sm); height: var(--ps-slider-height-sm); }
 
+/* Standing up: the minimum at the bottom, as tall as the box it is in. */
+.ps-slider--vertical { flex-direction: column; width: var(--ps-slider-hit); height: 100%; min-height: 0; }
+.ps-slider--vertical .ps-slider-track { flex-direction: column-reverse; width: var(--ps-slider-height); height: 100%; }
+.ps-slider--vertical.ps-slider--sm .ps-slider-track { width: var(--ps-slider-height-sm); height: 100%; }
+.ps-slider--vertical .ps-slider-segment { width: 100%; height: auto; }
+.ps-slider--vertical :is(.ps-slider-buffer, .ps-slider-fill) { inset: auto 0 0; }
+.ps-slider--vertical .ps-slider-thumb { top: auto; left: 50%; transform: translate(-50%, 50%); }
+.ps-slider--vertical .ps-slider-preview { bottom: auto; left: calc(100% + var(--ps-space-6)); transform: translateY(50%); }
+
 /* Read only: progress, like a running timer. As tall as its track; it follows a 1s tick smoothly. */
 .ps-slider.is-read-only { height: auto; cursor: default; }
 .ps-slider.is-read-only .ps-slider-fill { transition: width var(--ps-dur-progress) linear; }
