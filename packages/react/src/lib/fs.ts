@@ -30,7 +30,7 @@ const EXT: Record<string, FileCategory> = {};
 const add = (c: FileCategory, list: string) => list.split(' ').forEach((e) => (EXT[e] = c));
 add('image', 'png jpg jpeg gif webp avif svg bmp tif tiff heic psd exr hdr');
 add('video', 'mp4 mov mkv webm avi m4v');
-add('audio', 'mp3 wav flac ogg m4a aac aif aiff');
+add('audio', 'mp3 wav flac ogg m4a aac aif aiff oga opus m4b wma ape wv mka mp2 ac3');
 add('text', 'txt md log csv ini cfg');
 add('document', 'doc docx odt rtf pages');
 add('pdf', 'pdf');

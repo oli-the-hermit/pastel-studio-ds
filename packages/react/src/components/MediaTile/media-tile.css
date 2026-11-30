@@ -150,8 +150,8 @@
 :focus-visible > .ps-media-tile--overlay-caption .ps-media-tile-caption { opacity: 1; }
 /* The corner marks under the caption step aside for it. */
 .ps-media-tile--overlay-caption:is(:hover, :focus-within) :is(.ps-media-tile-duration, .ps-media-tile-source) { opacity: 0; }
-/* A folder has no picture to keep clear: its name stays. */
-.ps-media-tile--overlay-caption.ps-media-tile--folder .ps-media-tile-caption { opacity: 1; }
+/* A folder has no picture to keep clear: its name stays. So does one the picture doesn't tell apart. */
+.ps-media-tile--overlay-caption:is(.ps-media-tile--folder, .ps-media-tile--caption-shown) .ps-media-tile-caption { opacity: 1; }
 /* A drop target shows its name on the tint, so it's clear where the drop goes. */
 .ps-media-tile--overlay-caption.is-drop-target .ps-media-tile-caption { background: var(--ps-accent-container); opacity: 1; }
 .ps-media-tile--overlay-caption.is-drop-target .ps-media-tile-name { color: var(--ps-accent-text); }
