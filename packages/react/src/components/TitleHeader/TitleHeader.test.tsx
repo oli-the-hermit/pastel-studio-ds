@@ -87,6 +87,15 @@ describe('TitleHeader', () => {
     expect(rows()[1].style.width).toBe('0%');
   });
 
+  it('puts a second column beside the text, after it', () => {
+    const { container, rerender } = render(<TitleHeader title="a" poster="p.jpg" aside={<p>Directed by Mara Lind</p>} />);
+    const body = part(container, 'body')!;
+    expect(Array.from(body.children, (el) => el.className)).toEqual(['ps-title-header-poster', 'ps-title-header-text', 'ps-title-header-aside']);
+    expect(header(container).className).toBe('ps-title-header ps-title-header--poster ps-title-header--aside');
+    rerender(<TitleHeader title="a" poster="p.jpg" />);
+    expect(part(container, 'aside')).toBeNull();
+  });
+
   it('puts the tools in a named dock, after the text', () => {
     const { container, rerender } = render(<TitleHeader title="a" actions={<button type="button">Play</button>} tools={<button type="button">Details</button>} toolsLabel="About this title" />);
     const dock = screen.getByRole('group', { name: 'About this title' });

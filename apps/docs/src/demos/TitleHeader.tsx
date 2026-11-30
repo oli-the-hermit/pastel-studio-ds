@@ -81,6 +81,9 @@ export const demo: ComponentDemo = {
         }
       />
     ),
+    'With a second column': frame(
+      <TitleHeader {...film} headingLevel={3} actions={play} aside={<><p>Directed by Mara Lind</p><p>Written by Tomas Ek</p></>} />
+    ),
     'Long text': frame(
       <TitleHeader
         {...film}
