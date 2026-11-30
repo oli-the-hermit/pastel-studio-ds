@@ -39,6 +39,8 @@ export interface TransferRowProps {
   current?: string;
   doneBytes?: number;
   totalBytes?: number;
+  /** How far it is, 0 to 1, for work that isn't counted in bytes (converting a video): in place of the bytes. */
+  progress?: number;
   bytesPerSecond?: number;
   secondsLeft?: number;
   /** How it ended, for a finished row: "Done", "Stopped after 12 of 48". */
@@ -78,7 +80,7 @@ const conflictKey = (c?: TransferConflict) =>
  * for the rest". Finished, it says how it went and lists what went wrong.
  */
 export function TransferRow({
-  title, state, current, doneBytes = 0, totalBytes = 0, bytesPerSecond, secondsLeft, result, errors = [], conflict,
+  title, state, current, doneBytes = 0, totalBytes = 0, progress, bytesPerSecond, secondsLeft, result, errors = [], conflict,
   onStop, onResolve, onDismiss, onRetry, labels: ownLabels,
 }: TransferRowProps) {
   const labels = useLabels(ownLabels);
@@ -111,14 +113,14 @@ export function TransferRow({
     setWasRetryable(canRetry);
     if (canRetry) setShowErrors(true);
   }
-  const percent = totalBytes > 0 ? Math.min(100, (doneBytes / totalBytes) * 100) : 0;
+  const percent = progress !== undefined ? Math.min(100, Math.max(0, progress * 100)) : totalBytes > 0 ? Math.min(100, (doneBytes / totalBytes) * 100) : 0;
   const status = state === 'done' ? 'completed' : state === 'failed' ? 'failed' : state === 'queued' || state === 'sizing' ? 'starting' : 'processing';
 
   const facts: string[] = [];
   if (state === 'queued') facts.push(labels.transferWaiting);
   else if (state === 'sizing') facts.push(labels.transferCounting);
-  else if (!over && totalBytes > 0) {
-    facts.push(fill(labels.transferBytesOf, { done: formatBytes(doneBytes), total: formatBytes(totalBytes) }));
+  else if (!over && (totalBytes > 0 || progress !== undefined)) {
+    if (progress === undefined) facts.push(fill(labels.transferBytesOf, { done: formatBytes(doneBytes), total: formatBytes(totalBytes) }));
     facts.push(`${Math.floor(percent)}%`);
     if (state === 'running' && secondsLeft !== undefined && secondsLeft > 0) facts.push(fill(labels.transferTimeLeft, { time: formatTimeLeft(secondsLeft) }));
     if (state === 'running' && bytesPerSecond) facts.push(fill(labels.transferSpeed, { speed: formatBytes(bytesPerSecond) }));

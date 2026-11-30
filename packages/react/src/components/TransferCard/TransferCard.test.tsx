@@ -29,6 +29,12 @@ describe('TransferRow', () => {
     expect(onStop).toHaveBeenCalled();
   });
 
+  it('shows the percent and the time left for work that is not counted in bytes', () => {
+    render(<TransferRow title="Converting clip.avi" state="running" progress={0.42} secondsLeft={170} onStop={() => {}} />);
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('42');
+    expect(screen.getByText('42% · 3 min left')).toBeTruthy();
+  });
+
   it('waits in line, or counts, with a sweeping bar', () => {
     const { rerender } = render(<TransferRow title="Moving 3 files to Raw" state="queued" />);
     expect(screen.getByText('Waiting…')).toBeTruthy();
