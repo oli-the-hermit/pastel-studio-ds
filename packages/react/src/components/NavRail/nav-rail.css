@@ -121,7 +121,8 @@
 .ps-nav-rail--sections .ps-nav-rail-items { margin-block: 0; }
 .ps-nav-rail-sections {
   display: flex;
-  flex: 1 1 auto;
+  /* In a short window the rail scrolls as a whole; made to fit, the sections would run under the footer. */
+  flex: 1 0 auto;
   flex-direction: column;
   align-items: center;
   gap: var(--ps-space-12);
@@ -198,7 +199,7 @@
 .ps-nav-rail--expanded .ps-nav-rail-head { padding-inline: var(--ps-space-8); }
 /* Expanded, a side-panel toggle is an accent icon, like the player's volume button. */
 .ps-nav-rail--expanded .ps-nav-rail-toggle { color: var(--ps-accent-text); }
-.ps-nav-rail--expanded .ps-nav-rail-sections { align-items: stretch; overflow-y: auto; }
+.ps-nav-rail--expanded .ps-nav-rail-sections { flex-shrink: 1; align-items: stretch; overflow-y: auto; }
 .ps-nav-rail--expanded .ps-nav-rail-items { gap: var(--ps-space-10); }
 .ps-nav-rail--expanded .ps-nav-rail-item {
   position: relative;
