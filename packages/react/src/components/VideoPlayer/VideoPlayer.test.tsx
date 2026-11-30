@@ -35,6 +35,23 @@ describe('VideoPlayer', () => {
     expect(m.seek).toHaveBeenCalledWith(30);
   });
 
+  it('shows what the app puts over the picture, dark in both themes', () => {
+    const { container, rerender } = render(
+      <VideoPlayer media={media()} title="Tidal Lines" controls="overlay" tools={<button type="button">Episodes</button>} corner={<button type="button">Skip intro</button>} panel={<p>Season 1</p>} ending={<p>More like this</p>}>
+        <canvas />
+      </VideoPlayer>
+    );
+    expect(screen.getByRole('button', { name: 'Episodes' }).closest('.ps-video-player-controls')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Skip intro' }).parentElement!.dataset.theme).toBe('dark');
+    expect(container.querySelector('.ps-video-player-panel')!.textContent).toBe('Season 1');
+    expect(screen.queryByText('More like this')).toBeNull();
+    rerender(<VideoPlayer media={media({ ended: true })} title="Tidal Lines" ending={<p>More like this</p>}><canvas /></VideoPlayer>);
+    expect(screen.getByText('More like this')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Play again' })).toBeNull();
+    rerender(<VideoPlayer media={media({ ended: true })} title="Tidal Lines"><canvas /></VideoPlayer>);
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeTruthy();
+  });
+
   it('sizes itself from the aspect ratio by default', () => {
     const { container } = render(<VideoPlayer media={media()} title="Tidal Lines" aspectRatio={9 / 16}><canvas /></VideoPlayer>);
     const surface = container.querySelector<HTMLElement>('.ps-video-surface')!;

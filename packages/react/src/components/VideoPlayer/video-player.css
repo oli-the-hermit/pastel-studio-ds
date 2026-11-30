@@ -56,6 +56,40 @@
 }
 .ps-video-player-title { overflow: hidden; font-size: var(--ps-font-size-md); font-weight: var(--ps-font-weight-bold); white-space: nowrap; text-overflow: ellipsis; }
 
+/* What the app puts over the picture, above the dock: dark in both themes, as the dock is. */
+.ps-video-player { --ps-video-player-dock: calc(var(--ps-space-12) * 2 + var(--ps-player-control-size-sm) + var(--ps-slider-hit) + var(--ps-space-16)); }
+.ps-video-player-corner {
+  position: absolute;
+  right: var(--ps-space-24);
+  bottom: calc(var(--ps-video-player-dock) + var(--ps-space-12));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ps-space-12);
+  width: min(100% - var(--ps-space-24) * 2, 420px);
+  pointer-events: none;
+}
+.ps-video-player-corner > * { pointer-events: auto; }
+.ps-video-player-panel {
+  position: absolute;
+  top: var(--ps-space-12);
+  right: var(--ps-space-12);
+  bottom: var(--ps-video-player-dock);
+  display: flex;
+  flex-direction: column;
+  width: min(100% - var(--ps-space-24), 360px);
+  overflow: hidden;
+  border-radius: var(--ps-radius-2xl);
+  background: var(--ps-media-overlay);
+  color: var(--ps-text-1);
+  animation: ps-video-player-panel-in var(--ps-dur-3) var(--ps-ease-emphasized);
+}
+.ps-video-player-ending { position: absolute; inset: 0; overflow: auto; background: var(--ps-media-overlay); color: var(--ps-text-1); }
+@keyframes ps-video-player-panel-in {
+  from { opacity: 0; transform: translateX(var(--ps-space-24)); }
+  to { opacity: 1; transform: none; }
+}
+
 /* Idle while playing: the chrome slides away; the captions drop back down. */
 .ps-video-player--overlay .ps-video-player-controls,
 .ps-video-player-header { transition: opacity var(--ps-dur-3) var(--ps-ease-standard), transform var(--ps-dur-3) var(--ps-ease-emphasized); }

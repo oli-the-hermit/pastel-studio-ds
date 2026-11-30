@@ -113,6 +113,7 @@ export * from './components/HeroBanner';
 export * from './components/TitleHeader';
 export * from './components/EpisodeCard';
 export * from './components/PersonCard';
+export * from './components/UpNextCard';
 export * from './components/ListPicker';
 export * from './components/ListRow';
 export * from './theme';
