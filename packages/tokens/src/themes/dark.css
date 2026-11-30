@@ -46,6 +46,7 @@
   --ps-warning-container:   var(--ps-amber-23);
   --ps-success:             var(--ps-green-79);
   --ps-success-container:   var(--ps-green-22);
+  --ps-rating:              var(--ps-amber-78);  /* a score's stars: ochre, whatever the accent */
   --ps-live:                var(--ps-coral-64);  /* "now" markers and counters */
   --ps-on-live:             var(--ps-coral-10);  /* dark ink, like --ps-on-danger */
 

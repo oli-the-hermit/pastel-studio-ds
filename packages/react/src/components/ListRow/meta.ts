@@ -10,6 +10,7 @@ export const meta: ComponentMeta = {
   ],
   variants: [
     { name: 'With description', description: 'A title and one line saying what is there.' },
+    { name: 'With a picture', description: '`picture` puts a 2:3 poster in place of the icon; `null` keeps the place, with the icon in it, until there is one.' },
     { name: 'Title only', description: 'Without `description` the row keeps its height.' },
   ],
   keyboard: [

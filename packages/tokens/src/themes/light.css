@@ -39,6 +39,7 @@
   --ps-warning-container:   var(--ps-amber-94);
   --ps-success:             var(--ps-green-44);
   --ps-success-container:   var(--ps-green-93);
+  --ps-rating:              var(--ps-amber-42);  /* a score's stars: ochre, whatever the accent */
   --ps-live:                var(--ps-coral-49);
   --ps-on-live:             var(--ps-white);
 
