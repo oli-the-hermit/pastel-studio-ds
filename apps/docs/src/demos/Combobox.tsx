@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Combobox, Field, IconButton, IconClock, IconFolder, IconFolderOpen, type ComboboxOption } from '@pastel-studio/react';
+import { Combobox, Field, IconButton, IconClock, IconFolder, IconFolderOpen, IconUser, type ComboboxOption } from '@pastel-studio/react';
 import { StaticPopover } from '../blocks/StaticOverlay';
+import { covers } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
 
 const noop = () => {};
@@ -67,7 +68,11 @@ function open(value: string, options: ComboboxOption[], active = -1) {
           {options[0]?.group && <div className="ps-combobox-group">{options[0].group}</div>}
           {options.map((o, i) => (
             <div key={o.id} role="option" aria-selected={i === active} className={i === active ? 'ps-combobox-option is-active' : 'ps-combobox-option'}>
-              {o.icon && <span className="ps-combobox-option-icon">{o.icon}</span>}
+              {o.picture !== undefined ? (
+                <span className="ps-combobox-option-picture">{o.picture ? <img src={o.picture} alt="" /> : o.icon}</span>
+              ) : (
+                o.icon && <span className="ps-combobox-option-icon">{o.icon}</span>
+              )}
               <span className="ps-combobox-option-text">
                 <span className="ps-combobox-option-label">{o.label}</span>
                 {o.detail && <span className="ps-combobox-option-detail">{o.detail}</span>}
@@ -86,6 +91,11 @@ export const demo: ComponentDemo = {
     Empty: <Combobox value="" onChange={noop} placeholder="e.g. D:\Photos\2026" />,
     Recent: open('', recent.items.map((o) => ({ ...o, group: 'Recent' }))),
     Suggesting: open('D:\\Photos\\20', complete('D:\\Photos\\20'), 1),
+    'With pictures': open('mid', [
+      { id: 'f1', label: 'Midnight Ferry', detail: '1982', picture: covers.midnight, group: 'Films' },
+      { id: 'f2', label: 'Tidal Lines', detail: '2003', picture: covers.tidal, group: 'Films' },
+      { id: 'p1', label: 'Mara Lind', detail: '3 titles', picture: null, icon: <IconUser size={16} />, group: 'Films' },
+    ], 0),
     Disabled: <Combobox value="" onChange={noop} placeholder="e.g. D:\Photos\2026" disabled />,
   },
   variants: {

@@ -14,6 +14,7 @@ export const meta: ComponentMeta = {
   variants: [
     { name: 'md', description: 'The default, over a list or a grid.' },
     { name: 'lg', description: '`size="lg"`: taller, with larger text, where the chips are the page\'s main control.' },
+    { name: 'tabs', description: '`variant="tabs"`: plain words, the chosen one underlined. The parts of a page (its categories), over chips that filter them.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves into the group, to the chosen chip, and out again.' },

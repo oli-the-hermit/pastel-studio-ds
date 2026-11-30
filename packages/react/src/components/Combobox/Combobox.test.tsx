@@ -217,4 +217,20 @@ describe('Combobox', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(input().value).toBe('');
   });
+
+  it('shows a portrait in the icon\'s place, and keeps the place until there is one', async () => {
+    const suggestions = [
+      { id: 'a', label: 'Midnight Ferry', picture: 'poster.jpg', icon: <i data-testid="film" /> },
+      { id: 'b', label: 'Mara Lind', picture: null, icon: <i data-testid="person" /> },
+      { id: 'c', label: 'Plain', icon: <i data-testid="plain" /> },
+    ];
+    render(<Combobox value="m" onChange={() => {}} suggestions={suggestions} ariaLabel="Search" />);
+    await userEvent.click(screen.getByRole('combobox'));
+    const [film, person, plain] = screen.getAllByRole('option');
+    expect(film.querySelector('.ps-combobox-option-picture img')?.getAttribute('src')).toBe('poster.jpg');
+    expect(screen.queryByTestId('film')).toBeNull();
+    expect(person.querySelector('.ps-combobox-option-picture')?.contains(screen.getByTestId('person'))).toBe(true);
+    expect(plain.querySelector('.ps-combobox-option-picture')).toBeNull();
+    expect(film.textContent).toBe('Midnight Ferry');
+  });
 });

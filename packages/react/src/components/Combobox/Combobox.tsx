@@ -13,6 +13,11 @@ export interface ComboboxOption {
   /** A second, quieter line: a folder's path, a count. */
   detail?: string;
   icon?: React.ReactNode;
+  /**
+   * The address of a portrait in the icon's place: a poster, a face. While it is `null` the place is kept, with the
+   * icon in it, so the list doesn't move when it comes.
+   */
+  picture?: string | null;
   group?: string;
   /** The text the field takes when it is picked or completed. Defaults to `label`. */
   value?: string;
@@ -283,7 +288,13 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
                     onMouseEnter={() => setActive(index)}
                     onClick={() => pick(option)}
                   >
-                    {option.icon && <span className="ps-combobox-option-icon">{option.icon}</span>}
+                    {option.picture !== undefined ? (
+                      <span className="ps-combobox-option-picture" aria-hidden="true">
+                        {option.picture ? <img src={option.picture} alt="" draggable={false} /> : option.icon}
+                      </span>
+                    ) : (
+                      option.icon && <span className="ps-combobox-option-icon">{option.icon}</span>
+                    )}
                     <span className="ps-combobox-option-text">
                       <span className="ps-combobox-option-label">{option.label}</span>
                       {option.detail && <span className="ps-combobox-option-detail">{option.detail}</span>}

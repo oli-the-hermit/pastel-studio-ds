@@ -39,6 +39,7 @@ export const demo: ComponentDemo = {
   variants: {
     md: <FilterChips ariaLabel="Show" options={kinds} value="albums" onChange={noop} />,
     lg: <FilterChips ariaLabel="Show" options={kinds} value="albums" onChange={noop} size="lg" />,
+    tabs: <FilterChips ariaLabel="Genre" options={genres} value="jazz" onChange={noop} variant="tabs" />,
   },
   dos: [
     'Use it to filter what the list or grid under it shows, with one filter always on.',

@@ -82,4 +82,10 @@ describe('FilterChips', () => {
     expect(group.className).toBe('ps-filter-chips ps-filter-chips--lg mine');
     expect(group.dataset.id).toBe('7');
   });
+
+  it('looks like tabs and stays a group of choices', () => {
+    render(<FilterChips ariaLabel="Show" options={options} value="albums" onChange={() => {}} variant="tabs" />);
+    expect(screen.getByRole('radiogroup').className).toBe('ps-filter-chips ps-filter-chips--tabs');
+    expect(chip(/Albums/).getAttribute('aria-checked')).toBe('true');
+  });
 });

@@ -17,6 +17,8 @@ export interface FilterChipsProps<T extends string> extends Omit<React.HTMLAttri
   ariaLabel: string;
   /** `md` (default) over a list or a grid, `lg` where the chips are the page's main control. */
   size?: 'md' | 'lg';
+  /** `chips` (default) raised chips; `tabs` plain words, the chosen one underlined: the parts of a page, over its filters. */
+  variant?: 'chips' | 'tabs';
 }
 
 /**
@@ -30,6 +32,7 @@ export const FilterChips = <T extends string>({
   onChange,
   ariaLabel,
   size = 'md',
+  variant = 'chips',
   className,
   ...rest
 }: FilterChipsProps<T>): React.ReactElement => {
@@ -47,7 +50,7 @@ export const FilterChips = <T extends string>({
   };
 
   return (
-    <div className={cx('ps-filter-chips', size === 'lg' && 'ps-filter-chips--lg', className)} role="radiogroup" aria-label={ariaLabel} {...rest}>
+    <div className={cx('ps-filter-chips', size === 'lg' && 'ps-filter-chips--lg', variant === 'tabs' && 'ps-filter-chips--tabs', className)} role="radiogroup" aria-label={ariaLabel} {...rest}>
       {options.map((o, i) => {
         const checked = i === selected;
         return (
