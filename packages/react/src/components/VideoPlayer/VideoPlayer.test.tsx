@@ -59,6 +59,39 @@ describe('VideoPlayer', () => {
     expect(container.querySelector<HTMLElement>('.ps-video-surface')!.style.getPropertyValue('--ps-video-surface-ratio')).toBe(String(1080 / 1920));
   });
 
+  it('says a video failed, in its own words or the caller\'s, with what can be done, and drops the play layer', () => {
+    const m = media({ error: 'unsupported' });
+    const { container, rerender } = render(<VideoPlayer media={m} title="Tidal Lines" errorActions={<button type="button">Open</button>}><canvas /></VideoPlayer>);
+    expect(screen.getByRole('alert').textContent).toContain('can\'t be played here');
+    expect(screen.getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(container.querySelector('.ps-video-surface-center')).toBeNull();
+    fireEvent.click(container.querySelector('canvas')!);
+    expect(m.toggle).not.toHaveBeenCalled();
+    rerender(<VideoPlayer media={media()} title="Tidal Lines" error="No picture."><canvas /></VideoPlayer>);
+    expect(screen.getByRole('alert').textContent).toBe('No picture.');
+  });
+
+  it('uses the full screen it is given for F, its button and a double click', () => {
+    const onToggle = vi.fn();
+    const { container } = render(<VideoPlayer media={media()} title="Tidal Lines" fullscreen={{ active: true, onToggle }}><canvas /></VideoPlayer>);
+    fireEvent.keyDown(screen.getByLabelText('Tidal Lines'), { key: 'f' });
+    fireEvent.doubleClick(container.querySelector('canvas')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Exit full screen' }));
+    expect(onToggle).toHaveBeenCalledTimes(3);
+  });
+
+  it('leaves Ctrl, Alt and Cmd combinations to the app', () => {
+    const m = media();
+    render(<VideoPlayer media={m} title="Tidal Lines"><canvas /></VideoPlayer>);
+    const player = screen.getByLabelText('Tidal Lines');
+    fireEvent.keyDown(player, { key: '0', ctrlKey: true });
+    fireEvent.keyDown(player, { key: 'ArrowLeft', altKey: true });
+    fireEvent.keyDown(player, { key: 'm', metaKey: true });
+    expect(m.seek).not.toHaveBeenCalled();
+    expect(m.skip).not.toHaveBeenCalled();
+    expect(m.toggleMute).not.toHaveBeenCalled();
+  });
+
   it('leaves the arrows to a focused control', () => {
     const m = media();
     render(<VideoPlayer media={m} title="Tidal Lines"><canvas /></VideoPlayer>);

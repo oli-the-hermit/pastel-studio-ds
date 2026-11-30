@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { buildMediaSettings, INITIAL_MEDIA_STATE, speedChoices, useLabels, VideoPlayer, type MediaController } from '@pastel-studio/react';
+import { buildMediaSettings, Button, INITIAL_MEDIA_STATE, speedChoices, useLabels, VideoPlayer, type MediaController } from '@pastel-studio/react';
 import { SimulatedVideo } from '../sim/SimulatedVideo';
 import { useSimulatedPlayback } from '../sim/useSimulatedPlayback';
 import type { ComponentDemo } from './types';
@@ -41,6 +41,7 @@ export const demo: ComponentDemo = {
   states: {
     Paused: <div className="docs-gallery-span"><VideoPlayer media={still()} title="Tidal Lines"><SimulatedVideo time={52} /></VideoPlayer></div>,
     Playing: <div className="docs-gallery-span"><VideoPlayer media={still({ playing: true })} controls="overlay" title="Tidal Lines"><SimulatedVideo time={52} /></VideoPlayer></div>,
+    Failed: <div className="docs-gallery-span"><VideoPlayer media={still({ error: 'unsupported' })} controls="overlay" title="Tidal Lines" errorActions={<Button size="sm">Open in default app</Button>}>{null}</VideoPlayer></div>,
   },
   variants: {
     Filled: <div className="docs-gallery-span"><VideoPlayer media={still()} variant="movie" title="Tidal Lines" chapters={chapters}><SimulatedVideo time={52} /></VideoPlayer></div>,

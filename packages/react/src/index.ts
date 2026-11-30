@@ -15,7 +15,7 @@ export { buildNavTree, entryIdOf, isGroupRow } from './lib/navTree';
 export type { NavTreeOptions } from './lib/navTree';
 export type { Album, Track } from './lib/types';
 export { INITIAL_MEDIA_STATE, useMediaElement } from './lib/media';
-export type { MediaController, MediaState } from './lib/media';
+export type { MediaController, MediaErrorKind, MediaState } from './lib/media';
 export { buildMediaSettings, speedChoices } from './lib/mediaSettings';
 export type { Choice, ChoiceSetting, MediaSettingsConfig, ToggleSetting } from './lib/mediaSettings';
 export { isBlockingOverlayOpen, useBlockingOverlay } from './lib/overlays';

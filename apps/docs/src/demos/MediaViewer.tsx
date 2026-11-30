@@ -86,7 +86,7 @@ export const demo: ComponentDemo = {
     'With panel': still(1, { panel: <Facts photo={photos[1]} />, panelOpen: true, onPanelOpenChange: noop }),
     Video: (
       <ModalStage height={420}>
-        <MediaViewer open title="Clip.mp4" onClose={noop}>
+        <MediaViewer open title="Clip.mp4" onClose={noop} zoomable media="video" naturalSize={{ width: 1920, height: 1080 }}>
           <VideoPlayer media={paused} controls="overlay" title="Clip.mp4" fill><SimulatedVideo time={52} /></VideoPlayer>
         </MediaViewer>
       </ModalStage>

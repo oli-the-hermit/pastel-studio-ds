@@ -16,6 +16,8 @@ export interface ZoomPanOptions {
   max?: number;
   /** One wheel notch or zoom button multiplies the scale by this. Default 1.25. */
   step?: number;
+  /** Whether the main button pans (default true). Off where a click means something else; the middle button always pans. */
+  primaryPans?: boolean;
   /** Anything that means "new content": the view goes back to fitted when it changes. */
   resetKey?: unknown;
 }
@@ -30,6 +32,8 @@ export interface ZoomPan {
   dragging: boolean;
   /** Pixels of content per pixel of screen at the current scale, when the content's size is known: 1 is actual size. */
   pixelRatio: number | undefined;
+  /** The scale that is actual size, when the content's size is known. */
+  actual: number | undefined;
   zoomBy: (factor: number, point?: { x: number; y: number }) => void;
   /** Sets the scale, keeping `point` (client coordinates) where it is on screen. */
   zoomTo: (scale: number, point?: { x: number; y: number }) => void;
@@ -37,7 +41,7 @@ export interface ZoomPan {
   reset: () => void;
   /** Fitted ↔ actual size (or twice fitted when the content is smaller than the stage), around `point`. */
   toggle: (point?: { x: number; y: number }) => void;
-  /** Pointer handlers for the stage: drag to pan while zoomed. */
+  /** Pointer handlers for the stage: drag (main or middle button) to pan while zoomed. */
   panHandlers: Pick<React.HTMLAttributes<HTMLElement>, 'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel'>;
 }
 
@@ -48,7 +52,7 @@ const FITTED: ZoomPanState = { scale: 1, x: 0, y: 0 };
  * to a stage (an image with `object-fit: contain`). The content is moved with a transform, so it
  * stays sharp to the screen and nothing reflows.
  */
-export function useZoomPan({ content, min = 1, max = 12, step = 1.25, resetKey }: ZoomPanOptions = {}): ZoomPan {
+export function useZoomPan({ content, min = 1, max = 12, step = 1.25, primaryPans = true, resetKey }: ZoomPanOptions = {}): ZoomPan {
   const [stage, setStage] = useState<HTMLElement | null>(null);
   const [box, setBox] = useState({ width: 0, height: 0, left: 0, top: 0 });
   const [state, setState] = useState<ZoomPanState>(FITTED);
@@ -133,7 +137,7 @@ export function useZoomPan({ content, min = 1, max = 12, step = 1.25, resetKey }
   const zoomed = state.scale > 1.001;
   const panHandlers: ZoomPan['panHandlers'] = {
     onPointerDown: (e) => {
-      if (!zoomed || e.button !== 0) return;
+      if (!zoomed || drag.current || !(e.button === 1 || (e.button === 0 && primaryPans))) return;
       drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: state };
       e.currentTarget.setPointerCapture?.(e.pointerId);
       setDragging(true);
@@ -161,6 +165,7 @@ export function useZoomPan({ content, min = 1, max = 12, step = 1.25, resetKey }
     zoomed,
     dragging,
     pixelRatio: fit ? fit * state.scale : undefined,
+    actual,
     zoomBy,
     zoomTo,
     reset,

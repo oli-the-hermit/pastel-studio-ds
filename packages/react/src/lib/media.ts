@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+/** Why nothing plays: the file couldn't be read, its data is damaged, or the format isn't one this player knows. */
+export type MediaErrorKind = 'network' | 'decode' | 'unsupported';
+
 /** What a player shows. Times in seconds; volume 0–1; `buffered` is the end of the loaded range. */
 export interface MediaState {
   playing: boolean;
@@ -15,6 +18,8 @@ export interface MediaState {
   /** The picture's own size in pixels, as the element reports it (rotation applied). 0 for audio and until it is known. */
   width: number;
   height: number;
+  /** Set when the media failed; a new source clears it. */
+  error?: MediaErrorKind;
 }
 
 /**
@@ -48,7 +53,13 @@ export const INITIAL_MEDIA_STATE: MediaState = {
   height: 0,
 };
 
-const EVENTS = ['play', 'pause', 'timeupdate', 'durationchange', 'progress', 'volumechange', 'ratechange', 'waiting', 'playing', 'ended', 'loadedmetadata', 'seeked', 'resize'];
+const EVENTS = ['play', 'pause', 'timeupdate', 'durationchange', 'progress', 'volumechange', 'ratechange', 'waiting', 'playing', 'ended', 'loadedmetadata', 'seeked', 'resize', 'error', 'emptied', 'loadstart'];
+
+// MediaError's codes; 1 (the app stopped the download itself) is not a failure.
+const ERROR_KINDS: Record<number, MediaErrorKind> = { 2: 'network', 3: 'decode', 4: 'unsupported' };
+
+// A source that can't play rejects play(): the element's own error says so, the promise needn't too.
+const start = (el: HTMLMediaElement | null) => void el?.play()?.catch(() => {});
 
 /** A MediaController bound to an `<audio>` or `<video>` element. */
 export function useMediaElement(ref: React.RefObject<HTMLMediaElement>): MediaController {
@@ -70,6 +81,7 @@ export function useMediaElement(ref: React.RefObject<HTMLMediaElement>): MediaCo
         ended: el.ended,
         width: 'videoWidth' in el ? (el as HTMLVideoElement).videoWidth : 0,
         height: 'videoHeight' in el ? (el as HTMLVideoElement).videoHeight : 0,
+        error: el.error ? ERROR_KINDS[el.error.code] : undefined,
       });
     EVENTS.forEach((e) => el.addEventListener(e, sync));
     sync();
@@ -79,12 +91,12 @@ export function useMediaElement(ref: React.RefObject<HTMLMediaElement>): MediaCo
   const el = () => ref.current;
   return {
     ...s,
-    play: () => void el()?.play(),
+    play: () => start(el()),
     pause: () => el()?.pause(),
     toggle: () => {
       const m = el();
       if (!m) return;
-      if (m.paused || m.ended) void m.play();
+      if (m.paused || m.ended) start(m);
       else m.pause();
     },
     seek: (t) => {

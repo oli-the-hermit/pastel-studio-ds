@@ -3,7 +3,10 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { isBlockingOverlayOpen } from '../../lib/overlays';
 import { useIdle } from '../../lib/useIdle';
+import { INITIAL_MEDIA_STATE } from '../../lib/media';
+import { VideoPlayer } from '../VideoPlayer';
 import { MediaViewer, type MediaViewerProps } from './MediaViewer';
+import { useMediaViewer } from './mediaViewerContext';
 
 function setup(props: Partial<MediaViewerProps> = {}) {
   const handlers = { onClose: vi.fn(), onPrevious: vi.fn(), onNext: vi.fn(), onPanelOpenChange: vi.fn() };
@@ -128,6 +131,78 @@ describe('MediaViewer', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('with a video', () => {
+    const toggle = vi.fn();
+    const seek = vi.fn();
+    const noop = () => {};
+    const media = { ...INITIAL_MEDIA_STATE, duration: 100, play: noop, pause: noop, toggle, seek, skip: noop, setVolume: noop, toggleMute: noop, setRate: noop };
+    function Clip() {
+      const viewer = useMediaViewer()!;
+      return <VideoPlayer media={media} controls="overlay" title="Clip" fill fullscreen={viewer.fullscreen}><canvas /></VideoPlayer>;
+    }
+    function setupVideo() {
+      toggle.mockClear();
+      seek.mockClear();
+      const utils = setup({ media: 'video', children: <Clip /> });
+      const canvas = utils.container.querySelector<HTMLElement>('.ps-media-viewer-canvas')!;
+      return { ...utils, canvas, picture: utils.container.querySelector('canvas')!, stage: utils.container.querySelector<HTMLElement>('.ps-media-viewer-stage')! };
+    }
+    const zoomOf = (el: HTMLElement) => el.style.getPropertyValue('--ps-media-viewer-zoom');
+
+    it('zooms the picture and not the controls, with Ctrl keys, and leaves plain 0 to the player', () => {
+      const { canvas } = setupVideo();
+      const player = screen.getByLabelText('Clip');
+      const pressed = fireEvent.keyDown(player, { key: '=', ctrlKey: true });
+      // Cancelled, so a browser doesn't zoom the page.
+      expect(pressed).toBe(false);
+      expect(canvas.style.transform).toBe('');
+      expect(zoomOf(canvas)).toContain('scale(1.25)');
+      fireEvent.keyDown(player, { key: '0' });
+      expect(zoomOf(canvas)).toContain('scale(1.25)');
+      expect(seek).toHaveBeenCalledWith(0);
+      fireEvent.keyDown(player, { key: '0', ctrlKey: true });
+      expect(zoomOf(canvas)).toContain('scale(1)');
+      expect(seek).toHaveBeenCalledTimes(1);
+    });
+
+    it('pans with the middle button, and with a drag only while the Hand tool is on', () => {
+      const { dialog, picture, stage } = setupVideo();
+      fireEvent.keyDown(dialog, { key: '=', ctrlKey: true });
+      const dragging = () => stage.classList.contains('is-dragging');
+      fireEvent.pointerDown(picture, { button: 0 });
+      expect(dragging()).toBe(false);
+      fireEvent.pointerDown(picture, { button: 1 });
+      expect(dragging()).toBe(true);
+      fireEvent.pointerUp(stage);
+      fireEvent.click(screen.getByRole('button', { name: 'Hand tool' }));
+      fireEvent.pointerDown(picture, { button: 0 });
+      expect(dragging()).toBe(true);
+      fireEvent.pointerUp(stage);
+      // Never from a control.
+      fireEvent.pointerDown(screen.getByRole('slider', { name: 'Seek' }), { button: 0 });
+      expect(dragging()).toBe(false);
+    });
+
+    it('plays with a click, but not while the Hand tool is on', () => {
+      const { picture } = setupVideo();
+      fireEvent.click(picture);
+      expect(toggle).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Hand tool' }));
+      fireEvent.click(picture);
+      expect(toggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('has one full screen: the player\'s F and double click use the viewer\'s, once', () => {
+      const { dialog, picture } = setupVideo();
+      const request = vi.fn(() => Promise.resolve());
+      dialog.requestFullscreen = request;
+      fireEvent.keyDown(screen.getByLabelText('Clip'), { key: 'f' });
+      expect(request).toHaveBeenCalledTimes(1);
+      fireEvent.doubleClick(picture);
+      expect(request).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('leaves zoom out for anything that is not zoomable', () => {

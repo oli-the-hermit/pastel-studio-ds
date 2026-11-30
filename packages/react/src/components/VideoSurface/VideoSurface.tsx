@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import { IconPlay, IconReset } from '../../icons';
+import { IconPlay, IconReset, IconWarning } from '../../icons';
 import { useLabels, type LabelOverrides } from '../../labels';
 import { cx } from '../../lib/cx';
 import { PlayerControl } from '../PlayerControl';
@@ -26,15 +26,19 @@ export interface VideoSurfaceProps extends Omit<React.HTMLAttributes<HTMLDivElem
   onPlay?: () => void;
   /** Shows a "Play again" button when it has ended. */
   onReplay?: () => void;
+  /** Why the video can't be shown: takes the place of the play, buffering and ended layers. */
+  error?: React.ReactNode;
+  /** What can be done about it, under the reason (a button or two). */
+  errorActions?: React.ReactNode;
   labels?: LabelOverrides<'play' | 'playAgain' | 'buffering'>;
 }
 
 /**
  * The picture area of a video player: the letterbox, the media, the captions, and the layers for
- * paused, buffering and ended. Captions sit in a pill of the dock color, never in a band.
+ * paused, buffering, ended and failed. Captions sit in a pill of the dock color, never in a band.
  */
 export const VideoSurface = forwardRef<HTMLDivElement, VideoSurfaceProps>(
-  ({ children, aspectRatio, fill = false, playing, waiting, ended, caption, showCenterPlay = true, onPlay, onReplay, labels: ownLabels, className, style, ...rest }, ref) => {
+  ({ children, aspectRatio, fill = false, playing, waiting, ended, caption, showCenterPlay = true, onPlay, onReplay, error, errorActions, labels: ownLabels, className, style, ...rest }, ref) => {
     const labels = useLabels(ownLabels);
     const fills = fill || !aspectRatio;
     const framed = fill && !!aspectRatio;
@@ -56,12 +60,20 @@ export const VideoSurface = forwardRef<HTMLDivElement, VideoSurfaceProps>(
             <span>{caption}</span>
           </div>
         )}
-        {waiting && playing && (
+        {waiting && playing && !error && (
           <div className="ps-video-surface-layer">
             <Spinner size="lg" labels={{ loading: labels.buffering }} />
           </div>
         )}
-        {ended && onReplay ? (
+        {error ? (
+          <div className="ps-video-surface-layer">
+            <div className="ps-video-surface-error" role="alert">
+              <IconWarning size={28} />
+              <p className="ps-video-surface-error-text">{error}</p>
+              {errorActions && <div className="ps-video-surface-error-actions">{errorActions}</div>}
+            </div>
+          </div>
+        ) : ended && onReplay ? (
           <div className="ps-video-surface-layer">
             <PlayerControl variant="primary" label={labels.playAgain} onClick={onReplay} className="ps-video-surface-center">
               <IconReset size={26} />
