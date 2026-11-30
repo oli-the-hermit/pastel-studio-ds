@@ -67,6 +67,7 @@
   font-weight: var(--ps-font-weight-semibold);
   line-height: var(--ps-leading-snug);
   text-align: center;
+  white-space: pre-line;
 }
 
 @keyframes ps-video-surface-pop {

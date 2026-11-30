@@ -19,7 +19,7 @@ export interface VideoSurfaceProps extends Omit<React.HTMLAttributes<HTMLDivElem
   /** Buffering: shows the spinner while playing. */
   waiting?: boolean;
   ended?: boolean;
-  /** The current caption line. */
+  /** The current caption; a line break in it starts a new line. */
   caption?: string;
   /** The big play button in the middle while paused (default true). */
   showCenterPlay?: boolean;

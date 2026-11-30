@@ -26,7 +26,7 @@ export const demo: ComponentDemo = {
     Buffering: frame(<VideoSurface aspectRatio={16 / 9} playing waiting>{poster}</VideoSurface>),
     Ended: frame(<VideoSurface aspectRatio={16 / 9} playing={false} ended onReplay={noop}>{poster}</VideoSurface>),
     Failed: frame(<VideoSurface aspectRatio={16 / 9} playing={false} onPlay={noop} error="This video can't be played here." errorActions={<Button size="sm">Open in default app</Button>} />),
-    Captions: frame(<VideoSurface aspectRatio={16 / 9} playing caption="The tide comes in twice a day.">{poster}</VideoSurface>),
+    Captions: frame(<VideoSurface aspectRatio={16 / 9} playing caption={'The tide comes in twice a day.\nTwelve hours and twenty-five minutes apart.'}>{poster}</VideoSurface>),
   },
   variants: {
     Fill: <div className="docs-video-frame is-fill"><VideoSurface playing={false} onPlay={noop}>{poster}</VideoSurface></div>,

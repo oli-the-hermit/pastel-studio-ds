@@ -6,6 +6,8 @@ import { tidyMenuItems, type MenuItem } from '../components/Menu';
 export interface Choice<T extends string | number> {
   value: T;
   label: string;
+  /** Shown, but can't be chosen (a track the player can't show). */
+  disabled?: boolean;
 }
 
 /** A group of choices: a submenu of radio rows, showing its current choice as the hint. */
@@ -13,6 +15,8 @@ export interface ChoiceSetting<T extends string | number> {
   value: T;
   options: Choice<T>[];
   onChange: (value: T) => void;
+  /** Rows after the choices, e.g. "Load a subtitle file…". */
+  more?: MenuItem[];
 }
 
 export interface ToggleSetting {
@@ -54,7 +58,11 @@ function choice<T extends string | number>(key: string, label: string, icon: Rea
     label,
     icon,
     hint: s.options.find((o) => o.value === s.value)?.label,
-    items: s.options.map((o) => ({ key: String(o.value), label: o.label, checked: o.value === s.value, radio: true, onSelect: () => s.onChange(o.value) })),
+    items: tidyMenuItems([
+      ...s.options.map((o) => ({ key: String(o.value), label: o.label, checked: o.value === s.value, radio: true, disabled: o.disabled, onSelect: () => s.onChange(o.value) })),
+      s.more !== undefined && { key: 'more', divider: true as const },
+      ...(s.more ?? []),
+    ]),
   };
 }
 
