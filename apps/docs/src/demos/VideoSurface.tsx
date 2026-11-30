@@ -1,5 +1,5 @@
 import React from 'react';
-import { VideoSurface } from '@pastel-studio/react';
+import { Button, VideoSurface } from '@pastel-studio/react';
 import { covers } from '@pastel-studio/catalog/fixtures';
 import { useSimulatedPlayback } from '../sim/useSimulatedPlayback';
 import type { ComponentDemo } from './types';
@@ -25,6 +25,7 @@ export const demo: ComponentDemo = {
     Playing: frame(<VideoSurface aspectRatio={16 / 9} playing>{poster}</VideoSurface>),
     Buffering: frame(<VideoSurface aspectRatio={16 / 9} playing waiting>{poster}</VideoSurface>),
     Ended: frame(<VideoSurface aspectRatio={16 / 9} playing={false} ended onReplay={noop}>{poster}</VideoSurface>),
+    Failed: frame(<VideoSurface aspectRatio={16 / 9} playing={false} onPlay={noop} error="This video can't be played here." errorActions={<Button size="sm">Open in default app</Button>} />),
     Captions: frame(<VideoSurface aspectRatio={16 / 9} playing caption="The tide comes in twice a day.">{poster}</VideoSurface>),
   },
   variants: {

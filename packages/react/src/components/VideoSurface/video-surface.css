@@ -33,6 +33,19 @@
 .ps-video-surface .ps-spinner { --ps-spinner-track: var(--ps-media-overlay-track); }
 .ps-video-surface-center { animation: ps-video-surface-pop var(--ps-dur-3) var(--ps-ease-emphasized); }
 
+/* Failed: why, and what to do about it, in the middle of the dark surface. */
+.ps-video-surface-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ps-space-12);
+  max-width: min(90%, 420px);
+  color: var(--ps-media-on-overlay);
+  text-align: center;
+}
+.ps-video-surface-error-text { font-size: var(--ps-font-size-md); line-height: var(--ps-leading-snug); }
+.ps-video-surface-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ps-space-8); }
+
 /* Captions: a pill of the dock color, centered above the controls. */
 .ps-video-surface-caption {
   position: absolute;

@@ -83,8 +83,9 @@
   background: var(--ps-media-backdrop);
   touch-action: none;
 }
-.ps-media-viewer-stage.is-zoomable { cursor: zoom-in; }
-.ps-media-viewer-stage.is-zoomed { cursor: grab; }
+.ps-media-viewer-stage.is-zoomable:not(.is-video) { cursor: zoom-in; }
+.ps-media-viewer-stage.is-zoomed:not(.is-video),
+.ps-media-viewer-stage.is-hand { cursor: grab; }
 .ps-media-viewer-stage.is-dragging { cursor: grabbing; }
 
 .ps-media-viewer-canvas {
@@ -95,6 +96,15 @@
   transition: transform var(--ps-dur-2) var(--ps-ease-standard);
 }
 .ps-media-viewer-stage.is-dragging .ps-media-viewer-canvas { transition: none; }
+/* A video: the picture and its hairline zoom, under the player's controls. */
+.ps-media-viewer-canvas { --ps-media-viewer-zoom: none; }
+.ps-media-viewer-canvas .ps-video-surface-media,
+.ps-media-viewer-canvas .ps-video-surface-frame {
+  transform: var(--ps-media-viewer-zoom);
+  transition: transform var(--ps-dur-2) var(--ps-ease-standard);
+}
+.ps-media-viewer-stage.is-dragging .ps-video-surface-media,
+.ps-media-viewer-stage.is-dragging .ps-video-surface-frame { transition: none; }
 /* The media fills the stage and keeps its proportions: as large as it can be, never cropped. */
 .ps-media-viewer-canvas > * { width: 100%; height: 100%; min-width: 0; min-height: 0; }
 .ps-media-viewer-canvas > img,
@@ -132,6 +142,9 @@
   cursor: default;
   transition: opacity var(--ps-dur-3) var(--ps-ease-standard);
 }
+/* A video's dock takes the bottom of the stage: the zoom box goes to the top, beside the title. */
+.ps-media-viewer-stage.is-video .ps-media-viewer-zoom { top: var(--ps-space-12); bottom: auto; }
+.ps-media-viewer-stage.is-video.is-zoomable .ps-video-player-header { right: calc(var(--ps-icon-button-size-sm) * 4.75 + var(--ps-space-24) * 2); }
 .ps-media-viewer.is-idle .ps-media-viewer-zoom:not(:hover, :has(:focus-visible)) { opacity: 0; pointer-events: none; }
 .ps-media-viewer-percent {
   min-width: calc(var(--ps-icon-button-size-sm) * 1.75);

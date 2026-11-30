@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef,
 import { createPortal } from 'react-dom';
 import { cx } from '../../lib/cx';
 import { mergeRefs } from '../../lib/mergeRefs';
-import { usePortalContainer } from '../../lib/portal';
+import { floatingRoot, usePortalContainer } from '../../lib/portal';
 import { placeBeside } from '../../lib/position';
 
 /** What a tooltip says: a name, the key that does the same, and one line about what it does. */
@@ -193,7 +193,7 @@ function TooltipBubble({ anchor, content, id, descriptionId }: BubbleProps) {
         </span>
       )}
     </div>,
-    container && container.ownerDocument === doc ? container : doc.body
+    floatingRoot(container, doc)
   );
 }
 

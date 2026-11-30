@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const PortalContext = createContext<HTMLElement | null>(null);
@@ -25,8 +25,35 @@ export function usePortalContainer(): HTMLElement | null {
   return useContext(PortalContext);
 }
 
-/** Renders into the PortalProvider's container when there is one, otherwise in place. */
+/**
+ * Where a floating layer of `doc` renders: the container when it is in that document, else the
+ * body. In full screen only what is inside the full-screen element is drawn, so a layer goes there.
+ */
+export function floatingRoot(container: HTMLElement | null, doc: Document): Element {
+  const home = container && container.ownerDocument === doc ? container : doc.body;
+  const full = doc.fullscreenElement;
+  return full && !full.contains(home) ? full : home;
+}
+
+/** The element in full screen, or null. */
+function useFullscreenElement(): Element | null {
+  const [full, setFull] = useState<Element | null>(() => document.fullscreenElement ?? null);
+  useEffect(() => {
+    const sync = () => setFull(document.fullscreenElement ?? null);
+    sync();
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  return full;
+}
+
+/**
+ * Renders into the PortalProvider's container when there is one, otherwise in place. While
+ * something is in full screen, inside that, or it wouldn't be drawn at all.
+ */
 export function InPortal({ children }: { children: React.ReactNode }) {
   const container = usePortalContainer();
-  return container ? createPortal(children, container) : <>{children}</>;
+  const full = useFullscreenElement();
+  const target = full && !(container && full.contains(container)) ? full : container;
+  return target ? createPortal(children, target) : <>{children}</>;
 }
