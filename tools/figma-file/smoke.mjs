@@ -24,11 +24,26 @@ if (opt('from')) {
   const topBefore = new Map(figma.root.children.flatMap(p => p.findAllWithCriteria({ types: ['INSTANCE'] })).filter(i => !i._inInstance).map(i => [i.id, i.mainComponent]));
   const words = () => new Map(figma.root.children.filter(p => p.name === 'Mockups').flatMap(p => p.children).flatMap(s => s.children).filter(f => f.type === 'FRAME').map(f => [`${f.parent.name} / ${f.name}`, f.findAll(n => n.type === 'TEXT' && n.visible).map(n => n.characters)]));
   const before = words();
+  // A use keeps the layers hidden on it, its size, and the colours pointed at an app's own accent
+  const names = new Map((await figma.variables.getLocalVariablesAsync()).map(x => [x.id, x.name]));
+  const colours = i => new Set([i, ...i.findAll(() => true)].filter(n => n.visible).flatMap(n => [...(Array.isArray(n.fills) ? n.fills : []), ...(Array.isArray(n.strokes) ? n.strokes : [])]).map(p => p && p.boundVariables && p.boundVariables.color && names.get(p.boundVariables.color.id)).filter(Boolean));
+  const own = i => ({ hidden: i.findAll(n => !n.visible && !(n.componentPropertyReferences && n.componentPropertyReferences.visible)).map(n => n.name), size: `${i.layoutSizingHorizontal} ${i.layoutSizingVertical} ${i.layoutSizingHorizontal === 'FIXED' ? Math.round(i.width) : ''}`, colours: [...colours(i)].filter(n => /^(media|espresso)\//.test(n) && !/^media\/(on-|overlay|track|buffer|backdrop)/.test(n)) });
+  const kept = figma.root.children.flatMap(p => p.findAllWithCriteria({ types: ['INSTANCE'] })).filter(i => !i._inInstance).map(i => [i, i.mainComponent, own(i)]);
   for (let k = 0; k < 2; k++) {
     const { msg, errors } = await run(code, 'components'); console.log(`components → ${msg}`);
     if (/^Stopped/.test(msg)) { for (const e of errors) console.error(e && e.stack ? e.stack.split('\n').slice(0, 6).join('\n') : e); process.exit(1); }
     if (k === 1 && /added|updated/.test(msg)) { failed = true; console.error('The second update changed something.'); }
   }
+  let checked = 0;
+  for (const [i, was, b] of kept) {
+    if (i.mainComponent === was) continue;
+    checked++; const a = own(i), where = `${i.name} in ${i.parent.name}`;
+    const miss = b.hidden.filter(n => !a.hidden.includes(n)), gone = b.colours.filter(n => !a.colours.includes(n));
+    if (miss.length) { failed = true; console.error(`${where}: shows again ${miss.join(', ')}`); }
+    if (gone.length) { failed = true; console.error(`${where}: lost the app's ${gone.join(', ')}`); }
+    if (a.size !== b.size) { failed = true; console.error(`${where}: size ${b.size} → ${a.size}`); }
+  }
+  console.log(`${checked} uses swapped: hidden layers, sizes and accents compared`);
   const aside = figma.root.children.flatMap(p => p.children).find(n => n.name === 'Replaced components');
   const under = n => { for (let x = n; x; x = x.parent) if (x === aside) return true; return false; };
   const left = figma.root.children.flatMap(p => p.findAllWithCriteria({ types: ['INSTANCE'] })).filter(i => !i._inInstance && !under(i) && under(i.mainComponent));   // in Figma a use inside a use follows its component; the stand-in doesn't

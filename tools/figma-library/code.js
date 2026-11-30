@@ -2520,7 +2520,7 @@ const boundColor = p => p && p.boundVariables && p.boundVariables.color && p.bou
 function ownChanges(i, main) {
   const own = { h: i.layoutSizingHorizontal, v: i.layoutSizingVertical, w: i.width, hgt: i.height, mw: main.width, mh: main.height, hidden: [], words: [], colors: new Map() };
   const pair = (a, b) => {
-    if (a.type !== b.type) return;
+    if (a !== i && a.type !== b.type) return;   // the use itself is an instance, what it is of a component
     for (const f of ['fills', 'strokes']) if (Array.isArray(a[f]) && Array.isArray(b[f])) a[f].forEach((p, k) => { const x = boundColor(p), y = boundColor(b[f][k]); if (x && y && x !== y) own.colors.set(y, x); });
     const refs = a.componentPropertyReferences || {};
     if (a !== i && !a.visible && b.visible && !refs.visible) own.hidden.push(a.name);
