@@ -12,6 +12,7 @@ export const meta: ComponentMeta = {
     { name: 'Range preview', description: '`preview` dashes the ring while Shift is held: in the accent for tiles a Shift + click would add, quiet for those it would remove.' },
     { name: 'Marks', description: '`favorite`, `duration` (a video\'s length) and `source` (a site\'s icon) sit in the thumbnail\'s corners on the media dock.' },
     { name: 'With actions', description: '`actions` appear over the thumbnail on hover and keyboard focus; the favorite mark steps aside for them.' },
+    { name: 'Found', description: '`marks`: the parts of the name a search found, on the accent container.' },
     { name: 'Dimmed', description: '`dimmed`: hidden or unavailable items, in the quiet text color.' },
     { name: 'Drop target', description: '`dropTarget`: while something dragged over the tile would be dropped into it (files over a folder), an accent ring and tint, with the name in the accent text color. The grid\'s cell handles the drag events and sets it.' },
   ],

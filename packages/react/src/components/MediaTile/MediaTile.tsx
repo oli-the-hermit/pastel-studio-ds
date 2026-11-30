@@ -8,6 +8,11 @@ import { Tooltip } from '../Tooltip';
 export interface MediaTileProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /** The file or folder name, under the thumbnail. */
   name: string;
+  /**
+   * The parts of the name a search found, as [start, end) places in it, in order and not overlapping.
+   * They are marked; a screen reader reads the name as ever.
+   */
+  marks?: readonly (readonly [number, number])[];
   /** The thumbnail. Without one, or while it loads, the tile shows the file type's icon. */
   src?: string;
   /** `folder` shows a folder in place of a thumbnail. */
@@ -49,6 +54,18 @@ export interface MediaTileProps extends Omit<React.HTMLAttributes<HTMLDivElement
   labels?: LabelOverrides<'favorite'>;
 }
 
+/** The name with its marked parts. */
+function marked(name: string, marks: MediaTileProps['marks']): React.ReactNode {
+  if (!marks?.length) return name;
+  const parts: React.ReactNode[] = [];
+  let at = 0;
+  for (const [start, end] of marks) {
+    parts.push(name.slice(at, start), <mark key={start} className="ps-media-tile-mark">{name.slice(start, end)}</mark>);
+    at = end;
+  }
+  return [...parts, name.slice(at)];
+}
+
 /**
  * One item of a media grid: a square thumbnail with its name and a line of meta under it, a
  * favorite and duration mark, a check for multiple selection and quick actions on hover. The tile
@@ -56,7 +73,7 @@ export interface MediaTileProps extends Omit<React.HTMLAttributes<HTMLDivElement
  * carries `data-media-check`) toggles the item instead of selecting only it.
  */
 export const MediaTile = forwardRef<HTMLDivElement, MediaTileProps>(({
-  name, src, kind = 'file', meta, duration, favorite = false, source, selected = false, selecting = false, preview, loading = false,
+  name, marks, src, kind = 'file', meta, duration, favorite = false, source, selected = false, selecting = false, preview, loading = false,
   dimmed = false, dropTarget = false, actions, caption = 'below', captionShown = false, labels: ownLabels, className, ...rest
 }, ref) => {
   const labels = useLabels(ownLabels);
@@ -104,7 +121,7 @@ export const MediaTile = forwardRef<HTMLDivElement, MediaTileProps>(({
       </div>
       <div className="ps-media-tile-caption">
         <Tooltip label={name} onlyWhenClipped>
-          <span className="ps-media-tile-name">{name}</span>
+          <span className="ps-media-tile-name">{marked(name, marks)}</span>
         </Tooltip>
         {meta && <span className="ps-media-tile-meta">{meta}</span>}
       </div>
