@@ -2414,10 +2414,10 @@ async function buildPlayerMenus() {
   await row('Default', 'Off', {});
   await row('Checked', 'English', { icon: 'Check', mark: 'accent/accent' });
   await row('Default', 'clip.es.srt', {});
-  await row('Disabled', 'French (pictures)', { color: 'text/3' });
+  await row('Disabled', 'French (pictures)', { color: 'media/on-overlay-2' });
   await line();
   await row('Default', 'Load a subtitle file…', {});
-  m.description = 'A group of a player’s settings, over the video (media/overlay, whatever the theme): Back, the choices with a check on the one that is on, then rows of its own. A choice the player can’t show is there, in text/3, and can’t be picked.';
+  m.description = 'A group of a player’s settings, over the video (media/overlay, whatever the theme): Back, the choices with a check on the one that is on, then rows of its own. A choice the player can’t show is there, in media/on-overlay-2, and can’t be picked.';
   await section('Player menus', [m], 'surface/bg');
 }
 
