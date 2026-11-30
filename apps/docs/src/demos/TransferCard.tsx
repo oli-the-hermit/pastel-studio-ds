@@ -79,6 +79,7 @@ export const demo: ComponentDemo = {
     Running: card(
       <TransferRow title="Copying 48 files to Art" state="running" current="IMG_0031.jpg" doneBytes={2.6 * GB} totalBytes={4.1 * GB} bytesPerSecond={38 * MB} secondsLeft={170} onStop={noop} />
     ),
+    'Without sizes': card(<TransferRow title="Converting clip.avi" state="running" progress={0.42} secondsLeft={170} onStop={noop} />),
     Waiting: card(<TransferRow title="Moving 3 files to Raw" state="queued" onStop={noop} />),
     Asking: card(
       <TransferRow
