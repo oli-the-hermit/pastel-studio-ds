@@ -44,6 +44,14 @@ export interface VideoPlayerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   /** What can be done about it: a button or two under the reason. */
   errorActions?: React.ReactNode;
   theater?: ToggleAction;
+  /** More controls at the end of the bar, e.g. the list of episodes. */
+  tools?: React.ReactNode;
+  /** Over the picture, above the controls at the end: a skip button, an UpNextCard. Stays while the controls hide. */
+  corner?: React.ReactNode;
+  /** A panel over the end side of the picture, e.g. the episodes. The app opens and closes it. */
+  panel?: React.ReactNode;
+  /** Over the picture once it has ended, in place of "Play again". */
+  ending?: React.ReactNode;
   /** A back button in the overlay header, to leave the film. */
   onBack?: () => void;
   /** Hides the overlay controls after a moment without activity while playing (default true). */
@@ -77,6 +85,10 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
       error,
       errorActions,
       theater,
+      tools,
+      corner,
+      panel,
+      ending,
       onBack,
       autoHide = true,
       labels: ownLabels,
@@ -136,6 +148,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
       else if (/^[0-9]$/.test(k)) act(() => media.seek((Number(k) / 10) * media.duration));
     };
 
+    const over = ending !== undefined && ending !== null && media.ended;
     const problem = error ?? (media.error ? labels.videoError : undefined);
 
     return (
@@ -163,11 +176,16 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
           error={problem}
           errorActions={errorActions}
           caption={captions?.active ? captions.text : undefined}
+          showCenterPlay={!over}
           onPlay={media.play}
-          onReplay={() => {
-            media.seek(0);
-            media.play();
-          }}
+          onReplay={
+            over
+              ? undefined
+              : () => {
+                  media.seek(0);
+                  media.play();
+                }
+          }
           onClick={(e) => {
             if ((e.target as HTMLElement).closest('.ps-video-surface-media') && !problem) media.toggle();
           }}
@@ -177,6 +195,8 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
         >
           {children}
         </VideoSurface>
+
+        {over && <div className="ps-video-player-ending" data-theme="dark">{ending}</div>}
 
         {overlay && (title || onBack) && (
           <div className="ps-video-player-header">
@@ -194,6 +214,9 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
           </div>
         )}
 
+        {corner && <div className="ps-video-player-corner" data-theme="dark">{corner}</div>}
+        {panel && <div className="ps-video-player-panel" data-theme="dark">{panel}</div>}
+
         <MediaControls
           className="ps-video-player-controls"
           media={media}
@@ -207,6 +230,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
           hasNext={hasNext}
           pip={pip}
           theater={theater}
+          endSlot={tools}
           fullscreen={{ active: fullscreen ? fullscreen.active : isFullscreen, onToggle: toggleFullscreen }}
           labels={ownLabels}
         />

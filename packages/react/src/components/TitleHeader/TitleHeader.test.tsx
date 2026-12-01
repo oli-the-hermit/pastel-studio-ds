@@ -19,6 +19,19 @@ describe('TitleHeader', () => {
     }
   });
 
+  it('shows the title as it is drawn, named by it, and its name in type when that fails', () => {
+    const { rerender } = render(<TitleHeader title="Harbour at dusk" logo="logo.png" />);
+    const heading = () => screen.getByRole('heading', { name: 'Harbour at dusk' });
+    const img = heading().querySelector('img')!;
+    expect(img.getAttribute('src')).toBe('logo.png');
+    expect(heading().className).toBe('ps-title-header-title is-drawn');
+    fireEvent.error(img);
+    expect(heading().textContent).toBe('Harbour at dusk');
+    expect(heading().className).toBe('ps-title-header-title');
+    rerender(<TitleHeader title="Harbour at dusk" />);
+    expect(heading().querySelector('img')).toBeNull();
+  });
+
   it('shows only what it is given', () => {
     const { container } = render(<TitleHeader title="Harbour at dusk" />);
     expect(part(container, 'text')?.children).toHaveLength(1);
@@ -72,6 +85,15 @@ describe('TitleHeader', () => {
     expect(rows()[1].style.width).toBe('100%');
     rerender(<TitleHeader title="a" rating={{ value: '0', stars: 0 }} />);
     expect(rows()[1].style.width).toBe('0%');
+  });
+
+  it('puts a second column beside the text, after it', () => {
+    const { container, rerender } = render(<TitleHeader title="a" poster="p.jpg" aside={<p>Directed by Mara Lind</p>} />);
+    const body = part(container, 'body')!;
+    expect(Array.from(body.children, (el) => el.className)).toEqual(['ps-title-header-poster', 'ps-title-header-text', 'ps-title-header-aside']);
+    expect(header(container).className).toBe('ps-title-header ps-title-header--poster ps-title-header--aside');
+    rerender(<TitleHeader title="a" poster="p.jpg" />);
+    expect(part(container, 'aside')).toBeNull();
   });
 
   it('puts the tools in a named dock, after the text', () => {

@@ -1,0 +1,45 @@
+/* ── UpNextCard: what plays next, near the end of a video ───────
+   --ps-up-next-card-width sets its width; it never grows past its parent. */
+.ps-up-next-card {
+  --ps-up-next-card-width: 380px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-12);
+  width: min(var(--ps-up-next-card-width), 100%);
+  padding: var(--ps-space-16);
+  overflow: hidden;
+  border-radius: var(--ps-radius-2xl);
+  background: var(--ps-surface-2);
+  color: var(--ps-text-1);
+  box-shadow: var(--ps-elev-overlay);
+  animation: ps-up-next-card-in var(--ps-dur-3) var(--ps-ease-emphasized);
+}
+.ps-up-next-card-bar { position: absolute; top: 0; right: 0; left: 0; height: var(--ps-space-4); background: var(--ps-surface-4); }
+.ps-up-next-card-bar-fill { display: block; height: 100%; background: var(--ps-accent); transition: width var(--ps-dur-3) linear; }
+.ps-up-next-card-body { display: flex; align-items: center; gap: var(--ps-space-14); min-width: 0; }
+.ps-up-next-card-picture {
+  --ps-title-tile-ratio: 16 / 9;
+  --ps-title-tile-radius: var(--ps-radius-lg);
+  flex: none;
+  width: 132px;
+}
+.ps-up-next-card-picture > .ps-title-tile-picture { margin-bottom: 0; }
+.ps-up-next-card-text { display: flex; flex-direction: column; gap: var(--ps-space-2); min-width: 0; line-height: var(--ps-leading-snug); }
+.ps-up-next-card-label { color: var(--ps-accent-text); font-size: var(--ps-font-size-xs); font-weight: var(--ps-font-weight-bold); }
+.ps-up-next-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--ps-font-size-md);
+  font-weight: var(--ps-font-weight-semibold);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ps-up-next-card-overline { color: var(--ps-text-2); font-size: var(--ps-font-size-xs); }
+.ps-up-next-card-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ps-space-8); }
+.ps-up-next-card-count { margin-inline-end: auto; color: var(--ps-text-2); font-size: var(--ps-font-size-sm); font-variant-numeric: tabular-nums; }
+
+@keyframes ps-up-next-card-in {
+  from { opacity: 0; transform: translateY(var(--ps-space-12)); }
+  to { opacity: 1; transform: none; }
+}

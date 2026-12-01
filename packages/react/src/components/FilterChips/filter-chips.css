@@ -31,6 +31,27 @@
 .ps-filter-chips-option:hover { background: var(--ps-filter-chips-hover); }
 .ps-filter-chips-option.is-selected { background: var(--ps-accent-container); color: var(--ps-on-accent-container); }
 
+/* Tabs: plain words on the page, the chosen one underlined. */
+.ps-filter-chips--tabs { gap: var(--ps-space-2) var(--ps-space-4); margin-inline-start: calc(var(--ps-space-12) * -1); }
+.ps-filter-chips--tabs .ps-filter-chips-option {
+  position: relative;
+  padding: 0 var(--ps-space-12);
+  background: none;
+  color: var(--ps-text-2);
+}
+.ps-filter-chips--tabs .ps-filter-chips-option:hover { background: none; color: var(--ps-text-1); }
+.ps-filter-chips--tabs .ps-filter-chips-option.is-selected { background: none; color: var(--ps-text-1); }
+.ps-filter-chips--tabs .ps-filter-chips-option.is-selected::after {
+  content: '';
+  position: absolute;
+  right: var(--ps-space-12);
+  bottom: 0;
+  left: var(--ps-space-12);
+  height: var(--ps-ring-width-lg);
+  border-radius: var(--ps-radius-pill);
+  background: var(--ps-accent-text);
+}
+
 /* The count: quieter than the label by color and weight; on the chosen chip it keeps the chip's color. */
 .ps-filter-chips-count { color: var(--ps-text-2); font-weight: var(--ps-font-weight-medium); font-variant-numeric: tabular-nums; }
 .ps-filter-chips-option.is-selected .ps-filter-chips-count { color: inherit; }

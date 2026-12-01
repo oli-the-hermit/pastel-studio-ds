@@ -106,6 +106,8 @@ export const defaultLabels = {
   volume: 'Volume',
   queue: 'Queue',
   upNext: 'Up next',
+  playNow: 'Play now',
+  playsIn: 'Plays in {seconds} s',
   history: 'History',
   nowPlaying: 'Now playing',
   nextFrom: 'Next from {source}',

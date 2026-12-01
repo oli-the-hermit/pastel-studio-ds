@@ -9,6 +9,7 @@ export const meta: ComponentMeta = {
     { name: 'Empty', description: 'Its placeholder shows an example of what to type; it goes with the first character and comes back when the field is empty again.' },
     { name: 'Recent', description: 'Empty and clicked (or ↓): the list offers what was used last. Focus alone, from Tab or a dialog opening, leaves it closed; `openOnFocus` opens it on focus too.' },
     { name: 'Suggesting', description: 'The list follows the text, in groups, with the highlighted suggestion filled.' },
+    { name: 'With pictures', description: 'An option\'s `picture` is a portrait in its icon\'s place: a poster, a face. Its place is kept, with the icon, while there is none yet.' },
     { name: 'Disabled', description: 'Dimmed; it can\'t be typed in.' },
   ],
   variants: [
