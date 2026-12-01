@@ -4,6 +4,7 @@
    masked, not covered with a color. It shows to the right of the text (and, without a poster,
    in a band above it), is a trace under the text, rises softly beside it, and fades out toward
    the lower edge. A poster takes the header's whole height, set in from its edges.
+   Its sizes grow with its own width, so a wide page is used and not left empty.
    On its class: --ps-title-header-min-height, --ps-title-header-inset (the room around the
    poster and the text) and --ps-title-header-band (the room above the text that the picture has
    to itself, without a poster) count only with a backdrop; --ps-title-header-measure is the
@@ -11,14 +12,14 @@
    --ps-title-header-poster the poster's width and --ps-title-header-radius
    the backdrop's corners. */
 .ps-title-header {
-  --ps-title-header-min-height: 440px;
-  --ps-title-header-inset: var(--ps-space-24);
+  --ps-title-header-min-height: clamp(440px, 25cqi, 680px);
+  --ps-title-header-inset: clamp(var(--ps-space-24), 2cqi, var(--ps-space-48));
   --ps-title-header-band: 120px;
-  --ps-title-header-measure: 600px;
-  --ps-title-header-aside: 260px;
-  --ps-title-header-poster: 300px;
+  --ps-title-header-measure: clamp(540px, 40cqi, 1000px);
+  --ps-title-header-aside: max(260px, 20%);
+  --ps-title-header-poster: clamp(300px, 17cqi, 420px);
   --ps-title-header-radius: var(--ps-radius-3xl);
-  --ps-title-header-gap: var(--ps-space-40);
+  --ps-title-header-gap: clamp(var(--ps-space-40), 3cqi, calc(var(--ps-space-40) * 2));
   /* How far from the left edge the picture stays clear: the text, and the poster when there is one. */
   --ps-title-header-start: var(--ps-title-header-inset);
   --ps-title-header-clear: calc(var(--ps-title-header-start) + var(--ps-title-header-measure));
@@ -34,11 +35,9 @@
   --ps-title-header-band: 0px;
   --ps-title-header-start: calc(var(--ps-title-header-inset) + var(--ps-title-header-poster) + var(--ps-title-header-gap));
 }
-.ps-title-header--aside {
-  --ps-title-header-measure: 540px;
-  --ps-title-header-clear: calc(var(--ps-title-header-start) + var(--ps-title-header-measure) + var(--ps-title-header-gap) + var(--ps-title-header-aside));
-}
-.ps-title-header.is-backdropped {
+/* The room around it is the body's: the header itself is what the sizes are measured on. */
+.ps-title-header.is-backdropped > .ps-title-header-body {
+  box-sizing: border-box;
   min-height: var(--ps-title-header-min-height);
   padding: calc(var(--ps-title-header-band) + var(--ps-title-header-inset)) var(--ps-title-header-inset) var(--ps-title-header-inset);
 }
@@ -61,22 +60,38 @@
     transparent
   );
 }
+/* A second column: the corner it stands in is faint too. */
+.ps-title-header--aside > .ps-title-header-backdrop {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      black 45%,
+      color-mix(in srgb, black 82%, transparent) 62%,
+      color-mix(in srgb, black 48%, transparent) 78%,
+      color-mix(in srgb, black 16%, transparent) 91%,
+      transparent
+    ),
+    radial-gradient(ellipse 34% 100% at 100% 100%, color-mix(in srgb, black 14%, transparent) 55%, color-mix(in srgb, black 52%, transparent) 78%, black 100%);
+  mask-composite: intersect;
+}
 .ps-title-header-backdrop > img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Heads are usually in the upper part; the component says where when it is known. */
+  object-position: 50% 22%;
   mask-image:
     linear-gradient(to bottom, black calc(var(--ps-title-header-band) * 0.4), transparent var(--ps-title-header-band)),
     linear-gradient(
       to right,
       transparent calc(var(--ps-title-header-start) * 0.5),
       color-mix(in srgb, black 5%, transparent) var(--ps-title-header-start),
-      color-mix(in srgb, black 12%, transparent) calc(var(--ps-title-header-clear) - 6%),
-      color-mix(in srgb, black 26%, transparent) calc(var(--ps-title-header-clear) + 3%),
-      color-mix(in srgb, black 52%, transparent) calc(var(--ps-title-header-clear) + 11%),
-      color-mix(in srgb, black 82%, transparent) calc(var(--ps-title-header-clear) + 20%),
-      black calc(var(--ps-title-header-clear) + 30%)
+      color-mix(in srgb, black 14%, transparent) calc(var(--ps-title-header-clear) - 9%),
+      color-mix(in srgb, black 30%, transparent) calc(var(--ps-title-header-clear) - 2%),
+      color-mix(in srgb, black 58%, transparent) calc(var(--ps-title-header-clear) + 5%),
+      color-mix(in srgb, black 86%, transparent) calc(var(--ps-title-header-clear) + 11%),
+      black calc(var(--ps-title-header-clear) + 18%)
     );
 }
 
@@ -89,12 +104,13 @@
   min-width: 0;
 }
 
-/* The second column: everything stands on the poster's lower edge. */
+/* The second column, a fifth of the width at the far end: everything stands on the poster's lower edge. */
 .ps-title-header-aside {
   flex: none;
   width: var(--ps-title-header-aside);
+  margin-inline-start: auto;
   color: var(--ps-text-2);
-  font-size: var(--ps-font-size-sm);
+  font-size: var(--ps-font-size-md);
   line-height: var(--ps-leading-normal);
 }
 .ps-title-header--aside .ps-title-header-text { flex: 0 1 var(--ps-title-header-measure); }
@@ -129,7 +145,7 @@
 /* The kind belongs to the title: closer to it than the rest. */
 .ps-title-header-overline + .ps-title-header-title { margin-top: calc(var(--ps-space-8) * -1); }
 .ps-title-header-title {
-  font-size: clamp(var(--ps-font-size-2xl), 6cqi, var(--ps-font-size-4xl));
+  font-size: clamp(var(--ps-font-size-2xl), 6cqi, max(var(--ps-font-size-4xl), min(2.6cqi, calc(var(--ps-font-size-4xl) * 1.6))));
   font-weight: var(--ps-font-weight-bold);
   line-height: var(--ps-leading-tight);
   letter-spacing: var(--ps-tracking-tighter);
@@ -137,7 +153,7 @@
 }
 /* A title as it is drawn: wide ones and tall ones take about the same room. */
 .ps-title-header-title.is-drawn { line-height: 0; }
-.ps-title-header-title > img { max-width: min(100%, 420px); max-height: 128px; object-fit: contain; object-position: left bottom; }
+.ps-title-header-title > img { max-width: min(100%, clamp(420px, 28cqi, 640px)); max-height: clamp(128px, 9cqi, 208px); object-fit: contain; object-position: left bottom; }
 .ps-title-header-facts {
   display: flex;
   flex-wrap: wrap;
@@ -147,6 +163,7 @@
   font-size: var(--ps-font-size-md);
   line-height: var(--ps-leading-normal);
 }
+.ps-title-header-badges { display: inline-flex; flex-wrap: wrap; gap: var(--ps-space-6); }
 .ps-title-header-rating-value { color: var(--ps-text-1); font-weight: var(--ps-font-weight-bold); }
 
 /* A score with its stars: ochre in both themes, whatever the accent. */
@@ -177,11 +194,18 @@
 /* With nothing behind it, the text keeps out of the dock's way. */
 .ps-title-header:not(.is-backdropped) > .ps-title-header-tools { top: 0; right: 0; }
 
+/* A wide page: larger words, for the distance it is read from. */
+@container ps-title-header (min-width: 1900px) {
+  .ps-title-header-facts, .ps-title-header-aside { font-size: var(--ps-font-size-lg); }
+  .ps-title-header-summary { font-size: var(--ps-font-size-xl); }
+}
+
 /* No room beside the text: the second column goes under it, in line with it. */
-@container ps-title-header (max-width: 1320px) {
+@container ps-title-header (max-width: 1160px) {
   .ps-title-header--aside > .ps-title-header-body { flex-wrap: wrap; align-content: flex-end; row-gap: var(--ps-space-24); }
   .ps-title-header--aside .ps-title-header-aside { width: 100%; }
   .ps-title-header--poster.ps-title-header--aside .ps-title-header-aside { padding-inline-start: calc(var(--ps-title-header-poster) + var(--ps-title-header-gap)); }
+  .ps-title-header--aside > .ps-title-header-backdrop { mask-composite: add; mask-image: linear-gradient(to bottom, black 30%, color-mix(in srgb, black 48%, transparent) 60%, transparent 92%); }
 }
 
 /* A page that is not wide: a smaller poster, so the text keeps its lines. */

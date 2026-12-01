@@ -18,6 +18,8 @@ export interface HeroBannerItem {
   summary?: string;
   /** A picture that covers the banner, fading out behind the text so it stays readable. */
   image?: string;
+  /** What of the picture matters most (a face), from its top left corner, 0 to 1 each way: it stays in view. */
+  imageFocus?: { x: number; y: number };
   /** Its buttons, e.g. a primary "Play" and a quieter "Details". */
   actions?: React.ReactNode;
 }
@@ -142,7 +144,16 @@ export const HeroBanner = forwardRef<HTMLElement, HeroBannerProps>(
             role="group"
             aria-label={labels.slideOf.replace('{current}', String(current + 1)).replace('{total}', String(count))}
           >
-            {image && <img className="ps-hero-banner-image" src={image} alt="" draggable={false} onError={() => setFailed(image)} />}
+            {image && (
+              <img
+                className="ps-hero-banner-image"
+                src={image}
+                alt=""
+                draggable={false}
+                style={item.imageFocus && { objectPosition: `${item.imageFocus.x * 100}% ${item.imageFocus.y * 100}%` }}
+                onError={() => setFailed(image)}
+              />
+            )}
             <div className="ps-hero-banner-text">
               {item.overline && <p className="ps-hero-banner-overline">{item.overline}</p>}
               <Title className="ps-hero-banner-title">{item.title}</Title>

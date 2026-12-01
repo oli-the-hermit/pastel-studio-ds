@@ -4,15 +4,14 @@
    most of the text's measure, all picture past it. The dots and arrows sit on the picture, so
    over one they take the media dock's colors.
    --ps-hero-banner-min-height and --ps-hero-banner-measure (the text's longest line) on its
-   class set its size. */
+   class set its size; both grow with the banner's own width. */
 .ps-hero-banner {
-  --ps-hero-banner-min-height: 360px;
-  --ps-hero-banner-measure: 520px;
-  --ps-hero-banner-pad: var(--ps-space-40);
+  --ps-hero-banner-min-height: clamp(360px, 24cqi, 640px);
+  --ps-hero-banner-measure: clamp(520px, 34cqi, 860px);
+  --ps-hero-banner-pad: clamp(var(--ps-space-40), 3cqi, calc(var(--ps-space-40) * 2));
   position: relative;
   display: flex;
   min-width: 0;
-  min-height: var(--ps-hero-banner-min-height);
   overflow: hidden;
   border-radius: var(--ps-radius-3xl);
   background: var(--ps-surface-2);
@@ -20,7 +19,7 @@
   container: ps-hero-banner / inline-size;
 }
 
-.ps-hero-banner-slides { display: flex; flex: 1; min-width: 0; }
+.ps-hero-banner-slides { display: flex; flex: 1; min-width: 0; min-height: var(--ps-hero-banner-min-height); }
 .ps-hero-banner-slide {
   display: flex;
   flex: 1;
@@ -37,6 +36,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 22%;
   mask-image: linear-gradient(to right, transparent calc(var(--ps-hero-banner-measure) * 0.8), black calc(var(--ps-hero-banner-measure) * 1.8));
 }
 
@@ -57,7 +57,7 @@
   text-transform: uppercase;
 }
 .ps-hero-banner-title {
-  font-size: clamp(var(--ps-font-size-2xl), 7cqi, var(--ps-font-size-4xl));
+  font-size: clamp(var(--ps-font-size-2xl), 7cqi, max(var(--ps-font-size-4xl), min(2.6cqi, calc(var(--ps-font-size-4xl) * 1.6))));
   font-weight: var(--ps-font-weight-bold);
   line-height: var(--ps-leading-tight);
   letter-spacing: var(--ps-tracking-tighter);
@@ -91,6 +91,12 @@
 .ps-hero-banner-dot.is-current { width: var(--ps-tour-dot-current); background: var(--ps-accent); }
 .ps-hero-banner.is-pictured .ps-hero-banner-controls { background: var(--ps-media-overlay); }
 .ps-hero-banner.is-pictured .ps-hero-banner-dot:not(.is-current) { background: var(--ps-media-overlay-buffer); }
+
+/* Wide: larger words, for the distance it is read from. */
+@container ps-hero-banner (min-width: 1900px) {
+  .ps-hero-banner-facts { font-size: var(--ps-font-size-lg); }
+  .ps-hero-banner-summary { font-size: var(--ps-font-size-xl); }
+}
 
 /* Narrow: the text keeps clear of the dots and arrows under it, and the picture stays faint. */
 @container ps-hero-banner (max-width: 640px) {

@@ -87,6 +87,16 @@ describe('TitleHeader', () => {
     expect(rows()[1].style.width).toBe('0%');
   });
 
+  it('outlines its badges after the facts, and keeps what matters of the backdrop in view', () => {
+    const { container, rerender } = render(<TitleHeader title="a" facts={['2001']} badges={['4K', '5.1']} backdrop="b.jpg" backdropFocus={{ x: 0.25, y: 1.4 }} />);
+    expect(Array.from(container.querySelectorAll('.ps-title-header-facts .ps-media-badge'), (b) => b.textContent)).toEqual(['4K', '5.1']);
+    const image = () => container.querySelector<HTMLImageElement>('.ps-title-header-backdrop img')!;
+    expect(image().style.objectPosition).toBe('25% 100%');
+    rerender(<TitleHeader title="a" backdrop="b.jpg" />);
+    expect(image().style.objectPosition).toBe('');
+    expect(container.querySelector('.ps-title-header-facts')).toBeNull();
+  });
+
   it('puts a second column beside the text, after it', () => {
     const { container, rerender } = render(<TitleHeader title="a" poster="p.jpg" aside={<p>Directed by Mara Lind</p>} />);
     const body = part(container, 'body')!;

@@ -481,6 +481,9 @@ is a breaking change.
   on a line of its own with five ochre stars (`--ps-rating`, new, the same in every accent); `tools` and `toolsLabel` add a
   dock of icon buttons at the top right corner; `logo` shows the title as it is drawn in place of its name in type.
   `aside` is a second column beside the text, and the backdrop rises and fades softly: a trace of it shows under the text.
+- `MediaBadge`: what a video is, in a few outlined letters (4K, HDR10, 5.1). `TitleHeader badges` shows some after the facts.
+- `TitleHeader` and `HeroBanner` grow with their width: a larger poster, text and picture on a wide page, the second column a fifth of it at the
+  far end. `backdropFocus` and `imageFocus` keep what matters of the picture (a face) in view; without one, its upper part.
 - `Combobox`: an option's `picture` is a portrait in its icon's place (a poster, a face).
 - `FilterChips variant="tabs"`: plain words, the chosen one underlined, for the parts of a page.
 - `UpNextCard`: what plays next, near the end of a video, with a countdown or a question.
