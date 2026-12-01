@@ -1,0 +1,29 @@
+/* ── EqualizerBands: standing sliders, a gain over each and a frequency under it ── */
+.ps-equalizer-bands {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--ps-space-4);
+  min-width: 0;
+  height: calc(var(--ps-space-48) * 4.5);
+}
+.ps-equalizer-band {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ps-space-8);
+  min-width: 0;
+}
+/* The preamp stands apart from the bands. */
+.ps-equalizer-band--preamp { flex-grow: 1.6; border-right: var(--ps-hairline) solid var(--ps-surface-3); }
+.ps-equalizer-band-slider { flex: 1; min-height: 0; padding-block: var(--ps-space-6); }
+.ps-equalizer-band-gain,
+.ps-equalizer-band-name {
+  color: var(--ps-text-2);
+  font-size: var(--ps-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ps-equalizer-band-gain { color: var(--ps-text-1); font-weight: var(--ps-font-weight-semibold); }
+.ps-equalizer-bands.is-disabled :is(.ps-equalizer-band-gain, .ps-equalizer-band-name) { color: var(--ps-text-3); }

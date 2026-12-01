@@ -47,6 +47,7 @@
 @import url('./components/SortableList/sortable-list.css') layer(ps.components);
 @import url('./components/QueuePanel/queue-panel.css') layer(ps.components);
 @import url('./components/Equalizer/equalizer.css') layer(ps.components);
+@import url('./components/EqualizerBands/equalizer-bands.css') layer(ps.components);
 @import url('./components/Spinner/spinner.css') layer(ps.components);
 @import url('./components/CoverArt/cover-art.css') layer(ps.components);
 @import url('./components/TrackInfo/track-info.css') layer(ps.components);

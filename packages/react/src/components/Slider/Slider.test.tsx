@@ -65,6 +65,32 @@ describe('Slider', () => {
     expect(root.className).not.toContain('is-dragging');
   });
 
+  it('stands up with the minimum at the bottom', () => {
+    const onChange = vi.fn();
+    const { container } = render(<Volume orientation="vertical" onChange={onChange} />);
+    const root = container.firstElementChild!;
+    placeTrack(root);
+    expect(thumb().getAttribute('aria-orientation')).toBe('vertical');
+    expect(thumb().style.bottom).toBe('50%');
+    fireEvent.pointerDown(root, { button: 0, clientY: 20, pointerId: 1 });
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    fireEvent.pointerMove(root, { clientY: 5, pointerId: 1 });
+    expect(onChange).toHaveBeenLastCalledWith(75);
+  });
+
+  it('fills from its origin, either way', () => {
+    const fill = () => {
+      const { left, width } = (document.querySelector('.ps-slider-fill') as HTMLElement).style;
+      return [left, width];
+    };
+    const { rerender } = render(<Slider label="Gain" value={6} min={-12} max={12} origin={0} />);
+    expect(fill()).toEqual(['50%', '25%']);
+    rerender(<Slider label="Gain" value={-12} min={-12} max={12} origin={0} />);
+    expect(fill()).toEqual(['0%', '50%']);
+    rerender(<Slider label="Gain" value={0} min={-12} max={12} origin={0} />);
+    expect(fill()).toEqual(['50%', '0%']);
+  });
+
   it('shows a preview bubble while hovering', () => {
     const { container } = render(<Slider label="Seek" value={0} max={200} preview={(v) => `at ${v}`} onChange={() => {}} />);
     const root = container.firstElementChild!;

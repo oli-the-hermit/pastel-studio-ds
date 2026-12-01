@@ -171,6 +171,8 @@ export const defaultLabels = {
   subtitles: 'Subtitles',
   audioTrack: 'Audio track',
   equalizer: 'Equalizer',
+  equalizerBand: '{frequency}',
+  preamp: 'Preamp',
   crossfade: 'Crossfade',
   sleepTimer: 'Sleep timer',
   playOn: 'Play on',

@@ -70,6 +70,8 @@ export const demo: ComponentDemo = {
     'Knob on hover': wide(<Slider label="Seek" value={40} knob="hover" onChange={noop} />),
     'No knob': wide(<Slider label="Session progress" value={62} knob="none" readOnly />),
     'On video': <OnVideo wide><Slider label="Seek" value={40} buffered={65} surface="overlay" onChange={noop} /></OnVideo>,
+    Vertical: <div className="docs-slider-tall"><Slider label="Level" value={60} orientation="vertical" onChange={noop} /></div>,
+    'From the middle': wide(<Slider label="Balance" value={25} min={-100} max={100} origin={0} onChange={noop} />),
     Retinted: wide(<Slider label="Break progress" value={40} className="docs-slider-break" readOnly />),
   },
   dos: [

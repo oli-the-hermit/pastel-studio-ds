@@ -15,6 +15,10 @@ export interface SliderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   onChange?: (value: number) => void;
   /** Fires once when a drag, a click or a key step ends: commit a seek here. */
   onChangeEnd?: (value: number) => void;
+  /** `vertical` stands it up, the minimum at the bottom; it fills the height it is given. */
+  orientation?: 'horizontal' | 'vertical';
+  /** Where the fill starts, for a value that goes either way: 0 for a gain from −12 to 12. The minimum when left out. */
+  origin?: number;
   /** The loaded range, drawn under the fill (media buffering). */
   buffered?: number;
   /** Splits the track at these values (chapters). */
@@ -52,6 +56,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       step = 1,
       onChange,
       onChangeEnd,
+      orientation = 'horizontal',
+      origin,
       buffered,
       marks,
       label,
@@ -76,10 +82,13 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     const pct = (v: number) => ((clamp(v, min, max) - min) / range) * 100;
     const snap = (v: number) => clamp(step > 0 ? Math.round((v - min) / step) * step + min : v, min, max);
     const interactive = !readOnly && !disabled;
+    const vertical = orientation === 'vertical';
+    const [side, length] = vertical ? (['bottom', 'height'] as const) : (['left', 'width'] as const);
 
-    const fromPointer = (clientX: number) => {
+    const fromPointer = (e: React.PointerEvent) => {
       const r = rootRef.current!.getBoundingClientRect();
-      return snap(min + clamp((clientX - r.left) / (r.width || 1), 0, 1) * range);
+      const part = vertical ? (r.bottom - e.clientY) / (r.height || 1) : (e.clientX - r.left) / (r.width || 1);
+      return snap(min + clamp(part, 0, 1) * range);
     };
 
     const segments = useMemo(() => {
@@ -91,17 +100,24 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     const fillOf = (v: number | undefined, seg: { start: number; end: number }) =>
       v === undefined ? 0 : clamp((v - seg.start) / (seg.end - seg.start), 0, 1) * 100;
 
+    /** A segment's fill: from its start to the value, or between the origin and the value. */
+    const fillStyle = (seg: { start: number; end: number }) => {
+      if (origin === undefined) return { [length]: `${fillOf(shown, seg)}%` };
+      const from = fillOf(Math.min(origin, shown), seg);
+      return { [side]: `${from}%`, [length]: `${fillOf(Math.max(origin, shown), seg) - from}%` };
+    };
+
     const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
       if (!interactive || e.button !== 0) return;
       e.currentTarget.setPointerCapture?.(e.pointerId);
-      const v = fromPointer(e.clientX);
+      const v = fromPointer(e);
       setDrag(v);
       onChange?.(v);
       thumbRef.current?.focus({ preventScroll: true });
     };
     const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
       if (!interactive) return;
-      const v = fromPointer(e.clientX);
+      const v = fromPointer(e);
       setHover(v);
       if (drag !== null) {
         setDrag(v);
@@ -111,7 +127,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
       if (drag === null) return;
       e.currentTarget.releasePointerCapture?.(e.pointerId);
-      const v = fromPointer(e.clientX);
+      const v = fromPointer(e);
       setDrag(null);
       onChangeEnd?.(v);
     };
@@ -149,6 +165,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         className={cx(
           'ps-slider',
           size === 'sm' && 'ps-slider--sm',
+          vertical && 'ps-slider--vertical',
           knob !== 'always' && `ps-slider--knob-${knob}`,
           readOnly && 'is-read-only',
           surface === 'overlay' && 'is-on-overlay',
@@ -167,8 +184,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         <div className="ps-slider-track">
           {segments.map((seg) => (
             <div key={seg.start} className="ps-slider-segment" style={{ flexGrow: seg.end - seg.start }}>
-              {buffered !== undefined && <div className="ps-slider-buffer" style={{ width: `${fillOf(buffered, seg)}%` }} />}
-              <div className="ps-slider-fill" style={{ width: `${fillOf(shown, seg)}%` }} />
+              {buffered !== undefined && <div className="ps-slider-buffer" style={{ [length]: `${fillOf(buffered, seg)}%` }} />}
+              <div className="ps-slider-fill" style={fillStyle(seg)} />
             </div>
           ))}
         </div>
@@ -186,12 +203,13 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
                 'aria-valuenow': Math.round(shown * 100) / 100,
                 'aria-valuetext': spoken,
                 'aria-disabled': disabled || undefined,
+                'aria-orientation': vertical ? ('vertical' as const) : undefined,
                 onKeyDown,
               })}
-          style={{ left: `${pct(shown)}%` }}
+          style={{ [side]: `${pct(shown)}%` }}
         />
         {bubble !== null && (
-          <div className="ps-slider-preview" style={{ left: `${pct(bubble)}%` }} aria-hidden="true">
+          <div className="ps-slider-preview" style={{ [side]: `${pct(bubble)}%` }} aria-hidden="true">
             {preview!(bubble)}
           </div>
         )}
