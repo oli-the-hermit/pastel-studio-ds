@@ -42,6 +42,12 @@ describe('MediaTile', () => {
     expect(screen.getByText('a.png')).toBeTruthy();
   });
 
+  it('marks the parts of the name a search found, and reads as before', () => {
+    const { container } = render(<MediaTile name="Dragon_red_02.png" marks={[[0, 6], [7, 10]]} />);
+    expect(Array.from(container.querySelectorAll('mark')).map((m) => m.textContent)).toEqual(['Dragon', 'red']);
+    expect(container.querySelector('.ps-media-tile-name')!.textContent).toBe('Dragon_red_02.png');
+  });
+
   it('keeps the caption showing with captionShown', () => {
     const { container } = render(<MediaTile name="song.mp3" caption="overlay" captionShown />);
     expect(container.firstElementChild!.classList.contains('ps-media-tile--caption-shown')).toBe(true);

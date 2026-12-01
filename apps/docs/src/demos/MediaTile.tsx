@@ -73,6 +73,7 @@ export const demo: ComponentDemo = {
         <MediaTile className="docs-media-tile" name="Screenshots" kind="folder" meta="Overlay caption" caption="overlay" dropTarget />
       </>
     ),
+    Found: <MediaTile className="docs-media-tile" name="Dragon_red_02.png" marks={[[0, 6], [7, 10]]} src={covers.tidal} meta="2400 × 2400" />,
     Dimmed: <MediaTile className="docs-media-tile" name="Hidden folder" kind="folder" meta="Hidden" dimmed />,
   },
   variants: {
