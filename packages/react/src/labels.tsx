@@ -309,6 +309,8 @@ export const defaultLabels = {
   allItems: 'All',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
+  editedByYou: 'Edited by you',
+  useAutomatic: 'Use automatic',
 };
 
 export type Labels = typeof defaultLabels;

@@ -49,6 +49,7 @@ export * from './components/Switch';
 export * from './components/SegmentedControl';
 export * from './components/FilterChips';
 export * from './components/Field';
+export * from './components/FieldLock';
 export * from './components/PasswordField';
 export * from './components/Select';
 export * from './components/PlayerControl';
