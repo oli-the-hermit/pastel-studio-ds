@@ -19,6 +19,7 @@ describe('fs helpers', () => {
     expect(extensionOf('Cover.PNG')).toBe('png');
     expect(extensionOf('.bashrc')).toBe('');
     expect(categoryOf({ kind: 'file', name: 'Song.flac' })).toBe('audio');
+    expect(categoryOf({ kind: 'file', name: 'Song.opus' })).toBe('audio');
     expect(categoryOf({ kind: 'file', name: 'mystery.xyz' })).toBe('file');
     expect(typeLabel({ kind: 'file', name: 'Cover.png' })).toBe('PNG image');
     expect(typeLabel({ kind: 'file', name: 'Manual.pdf' })).toBe('PDF document');

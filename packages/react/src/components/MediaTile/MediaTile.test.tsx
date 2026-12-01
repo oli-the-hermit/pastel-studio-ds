@@ -42,6 +42,11 @@ describe('MediaTile', () => {
     expect(screen.getByText('a.png')).toBeTruthy();
   });
 
+  it('keeps the caption showing with captionShown', () => {
+    const { container } = render(<MediaTile name="song.mp3" caption="overlay" captionShown />);
+    expect(container.firstElementChild!.classList.contains('ps-media-tile--caption-shown')).toBe(true);
+  });
+
   it('shows the duration, the source and the actions it is given', () => {
     render(<MediaTile name="a.mp4" duration="1:02" source={<span>site</span>} actions={<button type="button">Like</button>} />);
     expect(screen.getByText('1:02').className).toBe('ps-media-tile-duration');

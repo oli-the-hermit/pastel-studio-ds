@@ -41,6 +41,11 @@ export interface MediaTileProps extends Omit<React.HTMLAttributes<HTMLDivElement
    * In a MediaGrid, give it the same `captions`.
    */
   caption?: 'below' | 'overlay';
+  /**
+   * Keeps an `overlay` caption showing: for items the picture doesn't tell apart, e.g. the songs of
+   * an album, which share its cover. Put a duration in `meta` then: the caption covers its mark.
+   */
+  captionShown?: boolean;
   labels?: LabelOverrides<'favorite'>;
 }
 
@@ -52,7 +57,7 @@ export interface MediaTileProps extends Omit<React.HTMLAttributes<HTMLDivElement
  */
 export const MediaTile = forwardRef<HTMLDivElement, MediaTileProps>(({
   name, src, kind = 'file', meta, duration, favorite = false, source, selected = false, selecting = false, preview, loading = false,
-  dimmed = false, dropTarget = false, actions, caption = 'below', labels: ownLabels, className, ...rest
+  dimmed = false, dropTarget = false, actions, caption = 'below', captionShown = false, labels: ownLabels, className, ...rest
 }, ref) => {
   const labels = useLabels(ownLabels);
   const [failed, setFailed] = useState<string | null>(null);
@@ -64,6 +69,7 @@ export const MediaTile = forwardRef<HTMLDivElement, MediaTileProps>(({
         'ps-media-tile',
         kind === 'folder' && 'ps-media-tile--folder',
         caption === 'overlay' && 'ps-media-tile--overlay-caption',
+        captionShown && 'ps-media-tile--caption-shown',
         selected && 'is-selected',
         selecting && 'is-selecting',
         preview && `is-preview-${preview}`,
