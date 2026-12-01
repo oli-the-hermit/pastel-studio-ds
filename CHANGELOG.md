@@ -492,3 +492,4 @@ is a breaking change.
 - `PersonCard`: someone of a title's cast as a button, for a `MediaRow`: a round portrait (`image`, or initials) over the `name`
   and the `part` they play. For Pastel Media Pro's title pages.
 - `FieldLock`: says that a field's value is the person's own, kept as it is, with "Use automatic" as the way back. For a `Field`'s `action`.
+- `PicturePicker`: pictures to choose one from (a poster, a backdrop, a logo on the surface it reads on), a radio group in a grid, with an `action` tile for bringing in another.

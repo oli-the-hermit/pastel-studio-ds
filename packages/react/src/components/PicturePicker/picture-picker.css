@@ -1,0 +1,104 @@
+/* ── PicturePicker: pictures to choose one from ─────────────────
+   A grid that fills its width with tiles of one shape: a 2:3 poster, a 16:9 frame, or a 16:9 box
+   that holds a see-through logo whole. --ps-picture-picker-min is the narrowest tile.
+   The radio group has no box of its own (display: contents), so the button after it, for a
+   picture that isn't among them, is a cell of the same grid. */
+.ps-picture-picker {
+  --ps-picture-picker-min: 112px;
+  --ps-picture-picker-ratio: 0.6667;      /* a tile's width / height */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--ps-picture-picker-min), 1fr));
+  align-items: start;
+  gap: var(--ps-space-16) var(--ps-space-12);
+}
+.ps-picture-picker--wide,
+.ps-picture-picker--logo { --ps-picture-picker-min: 184px; --ps-picture-picker-ratio: 1.7778; }
+.ps-picture-picker-group { display: contents; }
+
+.ps-picture-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-6);
+  min-width: 0;
+  color: var(--ps-text-2);
+  text-align: start;
+}
+/* The ring is the picture's, not the whole tile's. */
+.ps-picture-option:focus-visible { outline: none; }
+
+.ps-picture-option-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ps-picture-picker-ratio);
+  overflow: hidden;
+  border-radius: var(--ps-radius-md);
+  background: var(--ps-surface-2);
+  outline: var(--ps-ring-width) solid transparent;
+  outline-offset: var(--ps-ring-width);
+  transition: background var(--ps-transition), box-shadow var(--ps-transition);
+}
+.ps-picture-option:hover:not(:disabled) .ps-picture-option-picture { background: var(--ps-surface-3); }
+.ps-picture-option:focus-visible .ps-picture-option-picture { outline-color: var(--ps-focus-ring); }
+.ps-picture-option-picture > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ps-picture-option-icon { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ps-text-3); }
+
+/* A logo is shown whole, with air around it, on the surface it reads on. That surface is the
+   same in both themes: a white logo needs the dark one wherever it is. */
+.ps-picture-picker--logo .ps-picture-option-picture > img { padding: var(--ps-space-16); object-fit: contain; }
+.ps-picture-picker--logo .ps-picture-option.is-on-dark .ps-picture-option-picture { background: var(--ps-media-backdrop); }
+.ps-picture-picker--logo .ps-picture-option.is-on-light .ps-picture-option-picture { background: var(--ps-media-on-overlay); }
+
+/* Still being fetched. */
+.ps-picture-option.is-loading .ps-picture-option-picture { animation: ps-picture-option-pulse var(--ps-dur-pulse) var(--ps-ease-standard) infinite; }
+@keyframes ps-picture-option-pulse { 50% { background: var(--ps-surface-3); } }
+
+/* The chosen one: an accent ring inside the picture's edge, and a check at its top right. */
+.ps-picture-option.is-selected .ps-picture-option-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--ps-ring-width-lg) var(--ps-accent);
+  pointer-events: none;
+}
+.ps-picture-option.is-selected { color: var(--ps-text-1); }
+.ps-picture-option-check {
+  position: absolute;
+  top: var(--ps-space-8);
+  right: var(--ps-space-8);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--ps-checkbox-size);
+  height: var(--ps-checkbox-size);
+  border-radius: var(--ps-radius-round);
+  background: var(--ps-accent);
+  color: var(--ps-on-accent);
+}
+
+/* A word over the picture's lower left corner: which one is shown now, which is the automatic one. */
+.ps-picture-option-badge {
+  position: absolute;
+  bottom: var(--ps-space-6);
+  left: var(--ps-space-6);
+  max-width: calc(100% - var(--ps-space-12));
+  padding: var(--ps-space-2) var(--ps-space-6);
+  overflow: hidden;
+  border-radius: var(--ps-radius-xs);
+  background: var(--ps-media-overlay);
+  color: var(--ps-media-on-overlay);
+  font-size: var(--ps-font-size-xs);
+  font-weight: var(--ps-font-weight-semibold);
+  line-height: var(--ps-leading-snug);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ps-picture-option-caption { max-width: 100%; overflow: hidden; font-size: var(--ps-font-size-xs); line-height: var(--ps-leading-snug); white-space: nowrap; text-overflow: ellipsis; }
+
+/* The button after the group: the same shape as an outline, its words under it. */
+.ps-picture-option--action .ps-picture-option-picture { background: transparent; box-shadow: inset 0 0 0 var(--ps-ring-width) var(--ps-surface-4); }
+.ps-picture-option--action:hover:not(:disabled) .ps-picture-option-picture { background: var(--ps-surface-2); }
+.ps-picture-option--action:hover:not(:disabled) { color: var(--ps-text-1); }
+.ps-picture-option--action:disabled { color: var(--ps-text-3); }
