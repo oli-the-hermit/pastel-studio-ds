@@ -1,0 +1,26 @@
+/* ── SelectionBar: what is selected, and what to do with it ─────
+   A raised bar that sticks to the lower edge of what scrolls, centred, as wide as its content
+   (never wider than its container: the actions wrap). --ps-selection-bar-inset is its distance
+   from that edge. */
+.ps-selection-bar {
+  --ps-selection-bar-inset: var(--ps-space-16);
+  position: sticky;
+  bottom: var(--ps-selection-bar-inset);
+  z-index: var(--ps-z-sticky);
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--ps-space-12);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--ps-button-height);
+  margin-inline: auto;
+  padding: var(--ps-space-6) var(--ps-space-8) var(--ps-space-6) var(--ps-space-16);
+  border-radius: var(--ps-radius-lg);
+  background: var(--ps-surface-3);
+  box-shadow: var(--ps-elev-overlay);
+  color: var(--ps-text-1);
+}
+.ps-selection-bar-count { flex: none; font-size: var(--ps-font-size-sm); font-weight: var(--ps-font-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ps-selection-bar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ps-space-4); min-width: 0; }

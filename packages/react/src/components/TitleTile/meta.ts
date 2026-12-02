@@ -15,6 +15,7 @@ export const meta: ComponentMeta = {
     { name: 'Unavailable', description: '`unavailable` with the reason, e.g. "Can\'t find this file": the picture is dimmed under a warning mark and the reason takes the subtitle\'s place. It is still a button.' },
     { name: 'Long text', description: 'A name or a subtitle wider than the tile stays on one line and ends with an ellipsis.' },
     { name: 'With actions', description: '`action` and `menu`: a button over the picture\'s middle (Play) and a menu at its lower right corner, there while the pointer is on the tile or the focus is in it. A click anywhere else still opens the title.' },
+    { name: 'Selecting', description: '`selected` given as `true` or `false`: a check box at the top left corner of the picture, filled and with an accent ring on the picture when true. The tile is then a toggle; its click ticks it.' },
   ],
   variants: [
     { name: 'cover', description: 'The default, 1:1: albums, playlists, songs.' },
@@ -33,6 +34,7 @@ export const meta: ComponentMeta = {
     'A native `<button>` named by its title and subtitle; the picture is decorative (`alt=""`).',
     'The watched check is an image named "Watched", so it is part of the name and never only an icon.',
     '`current` sets `aria-current="true"`.',
+    'With `selected` the button is a toggle: `aria-pressed` says whether it is ticked; the check box drawn on it is decorative.',
     'The reason given to `unavailable` is text in the button, so it is part of the name; the warning mark is decorative. The button is not disabled: a click can open the way to find the file.',
     'The progress bar is decorative: when how far it has been played matters, say it in the subtitle ("12 min left").',
     'TitleGrid is a `list` and wraps each child in a list item; name it with `aria-label` or `aria-labelledby`.',

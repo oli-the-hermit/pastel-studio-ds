@@ -25,6 +25,8 @@ export { useZoomPan } from './lib/useZoomPan';
 export type { ZoomPan, ZoomPanOptions, ZoomPanState } from './lib/useZoomPan';
 export { useWindowedRows, windowedSlots, WINDOWED_ROWS_THRESHOLD } from './lib/useWindowedRows';
 export type { WindowedRows, WindowedRowsOptions, WindowedSlot } from './lib/useWindowedRows';
+export { useSelection } from './lib/useSelection';
+export type { Selection } from './lib/useSelection';
 export type { Surface } from './lib/surface';
 export * from './icons';
 
@@ -84,6 +86,7 @@ export * from './components/SearchField';
 export * from './components/AddressBar';
 export * from './components/TreeView';
 export * from './components/StatusBar';
+export * from './components/SelectionBar';
 export * from './components/FileIcon';
 export * from './components/FileView';
 export * from './components/DetailsPane';

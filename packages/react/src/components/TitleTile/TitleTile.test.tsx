@@ -66,6 +66,25 @@ describe('TitleTile', () => {
     expect(sources()).toEqual(['own.jpg']);
   });
 
+  it('is a toggle with a check box while titles are being chosen', () => {
+    const { rerender } = render(<TitleTile title="Heat" />);
+    const tile = () => screen.getByRole('button', { name: 'Heat' });
+    expect(tile().getAttribute('aria-pressed')).toBeNull();
+    expect(tile().querySelector('.ps-title-tile-select')).toBeNull();
+
+    rerender(<TitleTile title="Heat" selected={false} />);
+    expect(tile().getAttribute('aria-pressed')).toBe('false');
+    expect(tile().className).toBe('ps-title-tile is-selectable');
+    const box = tile().querySelector('.ps-title-tile-select')!;
+    expect(box.getAttribute('aria-hidden')).toBe('true');
+    expect(box.querySelector('svg')).toBeNull();
+
+    rerender(<TitleTile title="Heat" selected />);
+    expect(tile().getAttribute('aria-pressed')).toBe('true');
+    expect(tile().className).toBe('ps-title-tile is-selectable is-selected');
+    expect(tile().querySelector('.ps-title-tile-select svg')).toBeTruthy();
+  });
+
   it('leaves out an image that fails, so a mosaic never shows a hole', () => {
     const sources = () => Array.from(picture().querySelectorAll('img'), (img) => img.getAttribute('src'));
     const fail = (src: string) => fireEvent.error(picture().querySelector(`img[src="${src}"]`)!);
