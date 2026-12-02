@@ -25,7 +25,7 @@ export const meta: ComponentMeta = {
   labels: ['seeAll', 'previous', 'next'],
   aria: [
     'A `region` named by its heading (`h2`, or the `headingLevel` given); the items are a `list`, each child in a list item.',
-    'One tab stop for the whole row: the row sets `tabIndex` on each child, so a child must be one focusable element that passes it on, like a TitleTile.',
+    'One tab stop for the whole row: the row sets `tabIndex` on each child, so a child must be one focusable element that passes it on, like a TitleTile. A child that wraps its button (a TitleTile with an `action` or a `menu`) works too: the element the `tabIndex` reaches is the item.',
     'See all and the arrows are described by the heading, so "See all" is read with the row it belongs to; the arrows say which list they move with `aria-controls`.',
     'An arrow pressed at the last page hands the focus to the other one before it is disabled.',
     'The row scrolls smoothly, and at once with reduced motion.',

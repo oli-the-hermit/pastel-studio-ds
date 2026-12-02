@@ -495,3 +495,4 @@ is a breaking change.
 - `PicturePicker`: pictures to choose one from (a poster, a backdrop, a logo on the surface it reads on), a radio group in a grid, with an `action` tile for bringing in another.
 - `FilterMenu`: a filter with several values to choose at once, as a chip that opens a ticked list and says what is chosen. Sits beside `FilterChips`.
 - `TitleTile`: `action` and `menu`, buttons of their own over the picture (Play in its middle, a menu at its lower right corner), there while the pointer is on the tile or the focus is in it.
+- `MediaRow`: the arrow keys also move between items that wrap their button, like a `TitleTile` with an `action` or a `menu`.

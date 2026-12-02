@@ -32,6 +32,12 @@ const START: Edges = { fits: true, atStart: true, atEnd: true };
 const SLACK = 1;
 
 /**
+ * The element of a cell that takes the focus: the one the row's `tabIndex` reached. That is the
+ * child itself, or a button it wraps (a TitleTile with an `action` sits in a frame).
+ */
+const itemOf = (cell: Element): HTMLElement | null => cell.querySelector<HTMLElement>('[tabindex]') ?? (cell.firstElementChild as HTMLElement | null);
+
+/**
  * A heading over one row of items that scrolls sideways, with Previous and Next beside the heading
  * to move a page at a time. One tab stop for the whole row: ← and → move between its items, Home
  * and End jump to the ends, and the item that takes the focus scrolls into view.
@@ -119,13 +125,13 @@ export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
       const cell = listRef.current?.children[index] as HTMLElement | undefined;
       if (!cell) return;
       setStop(index);
-      (cell.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
+      itemOf(cell)?.focus({ preventScroll: true });
       cell.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     };
 
     const onKeyDown = (e: React.KeyboardEvent, index: number) => {
       // Only from the item itself: a field or a menu inside it keeps its own arrow keys.
-      if (e.target !== e.currentTarget.firstElementChild || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target !== itemOf(e.currentTarget) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const target = e.key === 'ArrowRight' ? index + 1 : e.key === 'ArrowLeft' ? index - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : null;
       if (target === null) return;
       e.preventDefault();
@@ -156,7 +162,7 @@ export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
             <li
               key={React.isValidElement(child) && child.key !== null ? child.key : index}
               className="ps-media-row-item"
-              onFocus={(e) => { if (e.target === e.currentTarget.firstElementChild) setStop(index); }}
+              onFocus={(e) => { if (e.target === itemOf(e.currentTarget)) setStop(index); }}
               onKeyDown={(e) => onKeyDown(e, index)}
             >
               {React.isValidElement<{ tabIndex?: number }>(child) ? React.cloneElement(child, { tabIndex: index === tabStop ? 0 : -1 }) : child}

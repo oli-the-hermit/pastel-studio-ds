@@ -175,6 +175,34 @@ describe('MediaRow', () => {
     expect(document.activeElement).toBe(screen.getByRole('textbox'));
   });
 
+  it('moves between tiles that sit in a frame with buttons of their own', async () => {
+    const user = userEvent.setup();
+    render(
+      <MediaRow title="Films">
+        {names(3).map((name) => (
+          <TitleTile key={name} title={name} action={<button type="button">{`Play ${name}`}</button>} />
+        ))}
+      </MediaRow>
+    );
+    const stops = () => [1, 2, 3].map((n) => item(n).tabIndex);
+    expect(stops()).toEqual([0, -1, -1]);
+
+    await user.tab();
+    expect(document.activeElement).toBe(item(1));
+    await user.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(item(2));
+    expect(stops()).toEqual([-1, 0, -1]);
+    await user.keyboard('{End}');
+    expect(document.activeElement).toBe(item(3));
+
+    // The tile's own buttons keep the arrow keys, and a click on a tile still takes the tab stop.
+    screen.getByRole('button', { name: 'Play Film 3' }).focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Play Film 3' }));
+    await user.click(item(1));
+    expect(stops()).toEqual([0, -1, -1]);
+  });
+
   it('forwards its ref, className and other attributes', () => {
     const ref = createRef<HTMLElement>();
     render(<MediaRow ref={ref} title="Films" className="mine" data-id="7">{tiles(1)}</MediaRow>);
