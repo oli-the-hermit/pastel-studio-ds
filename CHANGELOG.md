@@ -496,3 +496,4 @@ is a breaking change.
 - `FilterMenu`: a filter with several values to choose at once, as a chip that opens a ticked list and says what is chosen. Sits beside `FilterChips`.
 - `TitleTile`: `action` and `menu`, buttons of their own over the picture (Play in its middle, a menu at its lower right corner), there while the pointer is on the tile or the focus is in it.
 - `MediaRow`: the arrow keys also move between items that wrap their button, like a `TitleTile` with an `action` or a `menu`.
+- `FilterToggle`: a filter that is on or off, as a chip beside `FilterChips` and `FilterMenu` ("Saved"), with an optional count and icon.
