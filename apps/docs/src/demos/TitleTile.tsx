@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { IconFileVideo, IconMusic, IconUser, TitleGrid, TitleTile } from '@pastel-studio/react';
+import { IconButton, IconFileVideo, IconMusic, IconPlay, IconUser, Menu, TitleGrid, TitleTile } from '@pastel-studio/react';
 import { covers } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
+
+const noop = () => {};
 
 const albums = [
   { id: 'a1', title: 'Polar Nights', subtitle: 'Aurora Collective · 9 songs', image: covers.midnight },
@@ -55,7 +57,32 @@ export const demo: ComponentDemo = {
         <TitleTile shape="wide" title="The long way down" subtitle="Season 1 · Episode 3" icon={<IconFileVideo />} progress={0.4} unavailable="The drive is not connected" />
       </>
     ),
-    'Long text': <TitleTile title="Symphony No. 9 in D minor, Op. 125, with the final chorus" subtitle="Orchestra of the Harbour, the City Choir and four soloists" image={covers.paper} />,
+    'Long text': <TitleTile title="Symphony No. 9 in D minor, Op. 125, with the final chorus" subtitle="Orchestra of the Harbour, the City Choir and four soloists" image={covers.paper} />,    'With actions': (
+      <TitleTile
+        shape="poster"
+        title="A walk in the dunes"
+        subtitle="2024"
+        image={covers.dune}
+        progress={0.4}
+        action={
+          <IconButton surface="overlay" label="Play A walk in the dunes" onClick={noop}>
+            <IconPlay size={18} />
+          </IconButton>
+        }
+        menu={
+          <Menu
+            ariaLabel="More for A walk in the dunes"
+            triggerSize="sm"
+            triggerSurface="overlay"
+            items={[
+              { key: 'watched', label: 'Mark as watched', onSelect: noop },
+              { key: 'save', label: 'Save to your Library', onSelect: noop },
+              { key: 'details', label: 'Details', onSelect: noop },
+            ]}
+          />
+        }
+      />
+    ),
   },
   variants: {
     cover: <TitleTile title="Neon" subtitle="Sodium · 2025" image={covers.neon} />,

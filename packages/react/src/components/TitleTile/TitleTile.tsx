@@ -35,19 +35,28 @@ export interface TitleTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButt
    * a click can open the way to fix it.
    */
   unavailable?: string;
+  /**
+   * What can be done with the title straight from its tile, over the picture's middle: one
+   * button, usually Play (an `IconButton` with `surface="overlay"`). It is a button of its own
+   * beside the tile's, there while the pointer is on the tile or the focus is in it.
+   */
+  action?: React.ReactNode;
+  /** A menu of what else can be done, at the picture's lower right corner, shown with `action`: a `Menu` with `triggerSurface="overlay"`. */
+  menu?: React.ReactNode;
   labels?: LabelOverrides<'watched'>;
 }
 
 /**
  * A title of a music or video library as a button: its picture, its name and a quieter line under
  * it. On its own it is as wide as its shape's narrowest (`--ps-title-tile-min`); in a TitleGrid
- * it fills its cell. Defaults to `type="button"`.
+ * it fills its cell. Defaults to `type="button"`. With an `action` or a `menu` the button sits in
+ * a frame that holds those over its picture; the ref and other attributes stay the button's.
  */
 export const TitleTile = forwardRef<HTMLButtonElement, TitleTileProps>(
-  ({ title, subtitle, shape = 'cover', image, images, icon, progress, watched = false, current = false, unavailable, labels: ownLabels, className, type = 'button', ...rest }, ref) => {
+  ({ title, subtitle, shape = 'cover', image, images, icon, progress, watched = false, current = false, unavailable, action, menu, labels: ownLabels, className, type = 'button', ...rest }, ref) => {
     const labels = useLabels(ownLabels);
     const second = unavailable || subtitle;
-    return (
+    const tile = (
       <button
         ref={ref}
         type={type}
@@ -61,6 +70,16 @@ export const TitleTile = forwardRef<HTMLButtonElement, TitleTileProps>(
         <span className="ps-title-tile-title">{title}</span>
         {second && <>{' '}<span className="ps-title-tile-subtitle">{second}</span></>}
       </button>
+    );
+    if (!action && !menu) return tile;
+    return (
+      <span className={cx('ps-title-tile-frame', shape !== 'cover' && `ps-title-tile-frame--${shape}`)}>
+        {tile}
+        <span className="ps-title-tile-over">
+          {action && <span className="ps-title-tile-action">{action}</span>}
+          {menu && <span className="ps-title-tile-menu">{menu}</span>}
+        </span>
+      </span>
     );
   }
 );

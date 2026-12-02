@@ -123,6 +123,42 @@
 .ps-title-tile-title { font-size: var(--ps-font-size-sm); font-weight: var(--ps-font-weight-semibold); }
 .ps-title-tile-subtitle { color: var(--ps-text-2); font-size: var(--ps-font-size-xs); }
 
+/* ── Acting on a title from its tile ──────────────────────────────
+   With an `action` or a `menu` the tile's button sits in a frame, and those are buttons of their
+   own over its picture: the action in the middle, the menu at the lower right corner, above the
+   progress bar. They show while the pointer is on the tile, the focus is in it, or its menu is
+   open. The layer lets clicks through to the tile everywhere but on its buttons. */
+.ps-title-tile-frame { --ps-title-tile-ratio: 1; position: relative; display: flex; flex: none; min-width: 0; }
+.ps-title-tile-frame--poster { --ps-title-tile-ratio: 0.6667; }
+.ps-title-tile-frame--wide { --ps-title-tile-ratio: 1.7778; }
+.ps-title-tile-over {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--ps-title-tile-ratio);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ps-transition);
+}
+.ps-title-tile-frame:is(:hover, :focus-within, :has(.is-active)) > .ps-title-tile-over { opacity: 1; }
+/* Each stands on a round patch of the dock's own see-through dark, so a light icon reads on any picture. */
+.ps-title-tile-action,
+.ps-title-tile-menu {
+  display: flex;
+  border-radius: var(--ps-radius-round);
+  background: var(--ps-media-overlay);
+  backdrop-filter: blur(var(--ps-media-overlay-blur));
+  pointer-events: auto;
+}
+.ps-title-tile-menu { position: absolute; right: var(--ps-space-8); bottom: var(--ps-space-14); }
+/* One whose button is not made yet (an app may make it when the pointer first reaches the tile) draws nothing. */
+:is(.ps-title-tile-action, .ps-title-tile-menu):empty { display: none; }
+/* The picture answers to the pointer anywhere in the frame, also on the buttons over it. */
+.ps-title-tile-frame:hover .ps-title-tile-picture { background: var(--ps-surface-3); }
+
 /* ── TitleGrid: as many columns of tiles as fit ───────────────── */
 .ps-title-grid {
   display: grid;
@@ -133,4 +169,6 @@
 }
 /* A long name must not widen its column: it is cut off with an ellipsis instead. */
 .ps-title-grid-item { display: flex; min-width: 0; }
-.ps-title-grid-item > .ps-title-tile { width: 100%; }
+.ps-title-grid-item > .ps-title-tile,
+.ps-title-grid-item > .ps-title-tile-frame,
+.ps-title-grid-item > .ps-title-tile-frame > .ps-title-tile { width: 100%; }
