@@ -2,6 +2,7 @@ import React, { forwardRef, useState } from 'react';
 import { IconStar } from '../../icons';
 import { cx } from '../../lib/cx';
 import { Chip } from '../Chip';
+import { MediaBadge } from '../MediaBadge';
 
 export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   /** The title's name: the header's heading. */
@@ -15,6 +16,8 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
   overline?: string;
   /** Short facts under the title, joined with a middle dot: "2001", "1 h 52 min", "Drama, Mystery". */
   facts?: string[];
+  /** After the facts, each in an outline: "PG-13", "4K", "HDR10", "5.1". */
+  badges?: string[];
   /**
    * A score as a chip beside the facts: `value` "7.8" after `source` "IMDb". `label` is what a
    * screen reader says in place of the two: "IMDb rating 7.8 out of 10". With `stars` (0 to 5,
@@ -30,6 +33,11 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
    * surface. Without one, or when it fails to load, nothing is behind.
    */
   backdrop?: string;
+  /**
+   * What of the backdrop matters most (a face), from its top left corner, 0 to 1 each way: it stays
+   * in view whatever the header's shape. Without it, the upper part, where heads usually are.
+   */
+  backdropFocus?: { x: number; y: number };
   /** A 2:3 picture beside the text. */
   poster?: string;
   /** Shown in the poster's place when there is no poster or it fails: the kind of title, e.g. `<IconFileVideo />`. */
@@ -70,6 +78,9 @@ function Stars({ of }: { of: number }) {
   );
 }
 
+/** A part of the picture as a place in it. */
+const percent = (n: number) => `${Math.round(Math.min(1, Math.max(0, n)) * 1000) / 10}%`;
+
 const given = (node: React.ReactNode) => node !== undefined && node !== null && node !== false && node !== '';
 
 /**
@@ -77,7 +88,7 @@ const given = (node: React.ReactNode) => node !== undefined && node !== null && 
  * rating, the overview and the buttons, over a wide picture that fades into the page.
  */
 export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
-  ({ title, logo, overline, facts, rating, summary, backdrop, poster, icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
+  ({ title, logo, overline, facts, badges, rating, summary, backdrop, backdropFocus, poster, icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
     // A picture that failed is not asked for again; another address is.
     const [failed, setFailed] = useState(NONE);
     const fail = (address: string) => setFailed((now) => (now.has(address) ? now : new Set(now).add(address)));
@@ -99,7 +110,13 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
       <header ref={ref} className={cx('ps-title-header', hasPoster && 'ps-title-header--poster', given(aside) && 'ps-title-header--aside', behind && 'is-backdropped', className)} {...rest}>
         {behind && (
           <div className="ps-title-header-backdrop">
-            <img src={behind} alt="" draggable={false} onError={() => fail(behind)} />
+            <img
+              src={behind}
+              alt=""
+              draggable={false}
+              style={backdropFocus && { objectPosition: `${percent(backdropFocus.x)} ${percent(backdropFocus.y)}` }}
+              onError={() => fail(behind)}
+            />
           </div>
         )}
         <div className="ps-title-header-body">
@@ -113,9 +130,14 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
             <Title className={cx('ps-title-header-title', drawn && 'is-drawn')}>
               {drawn ? <img src={drawn} alt={title} draggable={false} onError={() => fail(drawn)} /> : title}
             </Title>
-            {(!!facts?.length || chip) && (
+            {(!!facts?.length || !!badges?.length || chip) && (
               <div className="ps-title-header-facts">
                 {!!facts?.length && <span>{facts.join(' · ')}</span>}
+                {!!badges?.length && (
+                  <span className="ps-title-header-badges">
+                    {badges.map((b) => <MediaBadge key={b}>{b}</MediaBadge>)}
+                  </span>
+                )}
                 {chip && (
                   <Chip className="ps-title-header-rating" role={rating.label ? 'img' : undefined} aria-label={rating.label}>
                     {score}

@@ -84,6 +84,7 @@ export const demo: ComponentDemo = {
     'With a second column': frame(
       <TitleHeader {...film} headingLevel={3} actions={play} aside={<><p>Directed by Mara Lind</p><p>Written by Tomas Ek</p></>} />
     ),
+    'With badges': frame(<TitleHeader {...film} headingLevel={3} badges={['PG-13', '4K', 'HDR10', '5.1']} backdropFocus={{ x: 0.5, y: 0.3 }} actions={play} />),
     'Long text': frame(
       <TitleHeader
         {...film}
