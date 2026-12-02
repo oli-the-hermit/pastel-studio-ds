@@ -1,0 +1,30 @@
+/* ── FilterMenu: a chip that opens a ticked list ────────────────
+   The same chip as FilterChips draws, with a chevron: it sits on the same line. In use it takes
+   the accent container and says what is chosen, cut off with an ellipsis past
+   --ps-filter-menu-words. */
+.ps-filter-menu {
+  --ps-filter-menu-words: 16em;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ps-space-4);
+  height: var(--ps-icon-button-size-sm);
+  padding: 0 var(--ps-space-10) 0 var(--ps-space-14);
+  border-radius: var(--ps-radius-md);
+  background: var(--ps-surface-2);
+  color: var(--ps-text-1);
+  font-size: var(--ps-font-size-sm);
+  font-weight: var(--ps-font-weight-semibold);
+  white-space: nowrap;
+  transition: background var(--ps-transition), color var(--ps-transition);
+}
+.ps-filter-menu--lg {
+  height: var(--ps-button-height-sm);
+  padding: 0 var(--ps-space-12) 0 var(--ps-space-16);
+  font-size: var(--ps-font-size-md);
+}
+.ps-filter-menu:hover,
+.ps-filter-menu.is-active { background: var(--ps-surface-3); }
+.ps-filter-menu.is-chosen { background: var(--ps-accent-container); color: var(--ps-on-accent-container); }
+.ps-filter-menu-words { max-width: var(--ps-filter-menu-words); overflow: hidden; text-overflow: ellipsis; }
+.ps-filter-menu > svg { flex: none; }
