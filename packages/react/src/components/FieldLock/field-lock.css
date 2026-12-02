@@ -1,0 +1,15 @@
+/* ── FieldLock: a field's value is the person's own ─────────────
+   In a Field's action slot. It is as tall as its button whether it shows or not, so the label's
+   row doesn't move when a value becomes the person's own. */
+.ps-field-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ps-space-4);
+  min-height: calc(var(--ps-font-size-xs) * var(--ps-leading-normal) + var(--ps-space-2));
+  color: var(--ps-text-3);
+  font-size: var(--ps-font-size-xs);
+  line-height: var(--ps-leading-normal);
+}
+.ps-field-lock-words { display: inline-flex; align-items: center; gap: var(--ps-space-4); white-space: nowrap; }
+/* While the form is saving the way back waits: it reads as the words beside it do. */
+.ps-field-lock .ps-text-button:disabled { background: none; color: var(--ps-text-3); }

@@ -40,6 +40,7 @@
 @import url('./components/SegmentedControl/segmented-control.css') layer(ps.components);
 @import url('./components/FilterChips/filter-chips.css') layer(ps.components);
 @import url('./components/Field/field.css') layer(ps.components);
+@import url('./components/FieldLock/field-lock.css') layer(ps.components);
 @import url('./components/PasswordField/password-field.css') layer(ps.components);
 @import url('./components/Select/select.css') layer(ps.components);
 @import url('./components/PlayerControl/player-control.css') layer(ps.components);
@@ -105,6 +106,7 @@
 @import url('./components/PersonCard/person-card.css') layer(ps.components);
 @import url('./components/UpNextCard/up-next-card.css') layer(ps.components);
 @import url('./components/MediaBadge/media-badge.css') layer(ps.components);
+@import url('./components/PicturePicker/picture-picker.css') layer(ps.components);
 @import url('./components/ListPicker/list-picker.css') layer(ps.components);
 @import url('./components/ListRow/list-row.css') layer(ps.components);
 
