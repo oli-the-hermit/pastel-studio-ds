@@ -58,3 +58,38 @@ export function sameTopRow(layout: GridLayout, a: number, b: number): boolean {
   if (layout.stride <= 0) return a === b;
   return Math.floor(a / layout.stride) === Math.floor(b / layout.stride);
 }
+
+/**
+ * Where a key moves the focus in a grid whose items fill it row by row, `columns` to a row, from
+ * the item at `index`: the index to go to (the same one when there is nowhere further), or null
+ * when the key is not the grid's. That is any other key, and also ↑ on the first row and ↓ on the
+ * last: what is above or below the grid is the page's to reach. ← and → go on to the row before
+ * or after; ↓ over a last row that ends early goes to its last item; Page Up and Page Down move
+ * `pageRows` rows in the same column.
+ */
+export function gridKeyTarget(key: string, index: number, count: number, columns: number, pageRows = 1): number | null {
+  if (count <= 0 || index < 0 || index >= count) return null;
+  const last = count - 1;
+  const cols = Math.max(1, Math.floor(columns));
+  const row = Math.floor(index / cols);
+  const lastRow = Math.floor(last / cols);
+  const inRow = (to: number) => Math.min(last, to * cols + (index % cols));
+  switch (key) {
+    case 'ArrowRight': return Math.min(last, index + 1);
+    case 'ArrowLeft': return Math.max(0, index - 1);
+    case 'ArrowDown': return row >= lastRow ? null : Math.min(last, index + cols);
+    case 'ArrowUp': return row === 0 ? null : index - cols;
+    case 'Home': return 0;
+    case 'End': return last;
+    case 'PageDown': return inRow(Math.min(lastRow, row + Math.max(1, Math.floor(pageRows))));
+    case 'PageUp': return inRow(Math.max(0, row - Math.max(1, Math.floor(pageRows))));
+    default: return null;
+  }
+}
+
+/** How many of a grid's items stand on its first row, from each item's top edge in order. */
+export function columnsFromTops(tops: readonly number[]): number {
+  let columns = 0;
+  while (columns < tops.length && Math.abs(tops[columns] - tops[0]) <= 1) columns++;
+  return Math.max(1, columns);
+}
