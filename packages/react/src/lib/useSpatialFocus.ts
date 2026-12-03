@@ -1,0 +1,211 @@
+// Arrow keys across a whole page: what a row, a grid or any other control did not use moves the
+// focus to the nearest stop in that direction. The geometry is the page's own, read when a key is
+// pressed, so nothing has to be registered and a page that changes needs no bookkeeping.
+import type React from 'react';
+import { useMemo } from 'react';
+
+export type SpatialDirection = 'up' | 'down' | 'left' | 'right';
+
+export interface SpatialFocusOptions {
+  /** Leaves every key alone: while the page is under something else, or is not the one in use. */
+  disabled?: boolean;
+}
+
+/** What to spread on the page's root element. */
+export interface SpatialFocusProps {
+  onKeyDown: React.KeyboardEventHandler<HTMLElement>;
+  onKeyDownCapture: React.KeyboardEventHandler<HTMLElement>;
+}
+
+const KEYS: Record<string, SpatialDirection> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable="true"]';
+/** Controls whose arrow keys are their own (a caret, a value): the arrows neither leave them nor go to them. */
+const OWN_ARROWS =
+  'input:not([type="checkbox"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"], [role="searchbox"]';
+/** Something open inside the page that keeps the keyboard to itself. */
+const OWN_LAYER = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="menubar"], [role="listbox"], [role="tree"], [role="grid"]';
+const OUT = '[hidden], [inert], [aria-hidden="true"], [data-ps-spatial="skip"]';
+const GROUP = '[data-ps-spatial="group"]';
+/** Positions land a fraction of a pixel off on scaled displays. */
+const SLACK = 1;
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+interface Unit {
+  /** What takes the focus. */
+  entry: HTMLElement;
+  box: Box;
+  order: number;
+}
+
+const boxOf = (el: Element): Box => {
+  const r = el.getBoundingClientRect();
+  return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+};
+const drawn = (box: Box) => box.right - box.left > 0 || box.bottom - box.top > 0;
+const shown = (el: HTMLElement) =>
+  typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true }) : true;
+
+/** Whether the arrows may stop on it: it takes the focus with Tab, is not switched off, and does not keep the arrows. */
+function isStop(el: HTMLElement, root: HTMLElement): boolean {
+  if (el.tabIndex < 0 || el.matches(':disabled, [aria-disabled="true"]') || el.matches(OWN_ARROWS)) return false;
+  const out = el.closest(OUT);
+  return !out || !root.contains(out) || out === root;
+}
+
+const groupOf = (el: Element, root: HTMLElement): HTMLElement | null => {
+  const group = el.closest<HTMLElement>(GROUP);
+  return group && group !== root && root.contains(group) ? group : null;
+};
+
+/**
+ * Where the focus goes into a group: its one tab stop (the element it gave `tabindex="0"`, as a
+ * row or a grid with a roving tab stop does), else the first thing in it that can take the focus.
+ */
+function entryOf(group: HTMLElement, root: HTMLElement): HTMLElement | null {
+  const marked = Array.from(group.querySelectorAll<HTMLElement>('[tabindex="0"]')).find((el) => isStop(el, root));
+  return marked ?? Array.from(group.querySelectorAll<HTMLElement>(FOCUSABLE)).find((el) => isStop(el, root)) ?? null;
+}
+
+/** Everything the arrows can stop on: each group once, with its whole box, and every other stop by itself. */
+function unitsOf(root: HTMLElement, leaving: HTMLElement | null, from: Element | null): Unit[] {
+  const units: Unit[] = [];
+  const seen = new Set<HTMLElement>();
+  let order = 0;
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE))) {
+    if (el.tabIndex < 0) continue;
+    const group = groupOf(el, root);
+    if (group) {
+      if (seen.has(group)) continue;
+      seen.add(group);
+      if (group === leaving) continue;
+      const entry = entryOf(group, root);
+      const box = boxOf(group);
+      if (entry && drawn(box) && shown(group)) units.push({ entry, box, order: order++ });
+      continue;
+    }
+    if (el === from || !isStop(el, root)) continue;
+    const box = boxOf(el);
+    if (drawn(box) && shown(el)) units.push({ entry: el, box, order: order++ });
+  }
+  return units;
+}
+
+const gap = (aStart: number, aEnd: number, bStart: number, bEnd: number) => Math.max(0, bStart - aEnd, aStart - bEnd);
+
+/**
+ * The stop the focus moves to from `from`, or null when there is none that way. Up and down go to
+ * the nearest line of stops, and on that line to the one most above or below where the focus is;
+ * left and right only to a stop on the same line. From inside a group the search starts at the
+ * group's edge: what is inside it is the group's own to move through. With the focus outside the
+ * page, the first stop.
+ */
+export function nextSpatialStop(root: HTMLElement, direction: SpatialDirection, from: Element | null = root.ownerDocument.activeElement): HTMLElement | null {
+  const inside = !!from && from !== root && root.contains(from);
+  if (!inside) return unitsOf(root, null, null)[0]?.entry ?? null;
+
+  const leaving = groupOf(from, root);
+  const own = boxOf(from);
+  const around = leaving ? boxOf(leaving) : own;
+  const vertical = direction === 'up' || direction === 'down';
+  // The line of travel is the focused element's; the edge to get past is its group's.
+  const o: Box = vertical ? { left: own.left, right: own.right, top: around.top, bottom: around.bottom } : { left: around.left, right: around.right, top: own.top, bottom: own.bottom };
+
+  const reach = unitsOf(root, leaving, from).flatMap((unit) => {
+    const c = unit.box;
+    const cx = (c.left + c.right) / 2;
+    const cy = (c.top + c.bottom) / 2;
+    const beyond = direction === 'down' ? cy > o.bottom - SLACK : direction === 'up' ? cy < o.top + SLACK : direction === 'right' ? cx > o.right - SLACK : cx < o.left + SLACK;
+    if (!beyond) return [];
+    const along = direction === 'down' ? c.top - o.bottom : direction === 'up' ? o.top - c.bottom : direction === 'right' ? c.left - o.right : o.left - c.right;
+    const across = vertical ? gap(o.left, o.right, c.left, c.right) : gap(o.top, o.bottom, c.top, c.bottom);
+    // Sideways only along one line: a stop above or below is Up's and Down's to reach.
+    if (!vertical && across > 0) return [];
+    return [{ unit, along: Math.max(0, along), across }];
+  });
+  if (!reach.length) return null;
+
+  const nearest = reach.reduce((a, b) => (b.along < a.along ? b : a));
+  // The stops on the nearest one's line; among them the one most in line with where the focus is.
+  const n = nearest.unit.box;
+  const line = vertical ? reach.filter((r) => gap(n.top, n.bottom, r.unit.box.top, r.unit.box.bottom) === 0) : reach;
+  const best = line.reduce((a, b) => (b.across < a.across || (b.across === a.across && (b.along < a.along || (b.along === a.along && b.unit.order < a.unit.order))) ? b : a));
+  return best.unit.entry;
+}
+
+/**
+ * Moves the focus as an arrow key would and keeps it in view; returns the element that took it,
+ * or null when there was nowhere to go. For another kind of input than the keyboard (a gamepad).
+ */
+export function moveSpatialFocus(root: HTMLElement, direction: SpatialDirection, from: Element | null = root.ownerDocument.activeElement): HTMLElement | null {
+  const to = nextSpatialStop(root, direction, from);
+  if (!to) return null;
+  to.focus({ preventScroll: true });
+  // A group that fits on screen is shown whole (its `scroll-margin` can make room for a heading);
+  // then the element itself, which in a row may still be off to a side.
+  const group = groupOf(to, root);
+  const view = root.ownerDocument.defaultView;
+  if (group && view && group.getBoundingClientRect().height <= view.innerHeight) group.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  to.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  return to;
+}
+
+const plain = (e: React.KeyboardEvent) => !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+
+/**
+ * A radio button of a group that is one stop (chips, a segmented control): ← and → choose, and
+ * that goes through all of them, so ↑ and ↓ are the page's (and choose nothing). A grid of radio buttons that
+ * is not marked a group (swatches) keeps its four arrows.
+ */
+const radioOfGroup = (target: Element, root: HTMLElement): boolean => target.matches('[role="radio"]') && !!groupOf(target, root);
+
+/**
+ * Arrow keys for a whole page. Spread what it returns on the page's root element: an arrow key
+ * that nothing inside used (a row's ← and →, a grid's four arrows, a menu's) moves the focus to
+ * the nearest stop in that direction and scrolls it into view.
+ *
+ * A stop is anything Tab reaches. Mark an element `data-ps-spatial="group"` to make everything in
+ * it one stop with the element's whole box (MediaRow, TitleGrid, HeroBanner, FilterChips and
+ * SegmentedControl are): the focus
+ * goes to its tab stop. Mark one `data-ps-spatial="skip"` to keep what is in it out of the arrows'
+ * way (a row's "See all"); Tab still reaches it. Fields to type in, sliders and the like keep
+ * their arrows: the focus neither leaves them nor goes to them this way. In a group of radio
+ * buttons (FilterChips and SegmentedControl are groups) ← and → stay theirs and ↑ and ↓ move on.
+ *
+ * Never from a dialog, a menu or anything else drawn outside the root. `moveSpatialFocus` does
+ * the same move for another kind of input.
+ */
+export function useSpatialFocus({ disabled = false }: SpatialFocusOptions = {}): SpatialFocusProps {
+  return useMemo(() => {
+    const directionOf = (e: React.KeyboardEvent<HTMLElement>): SpatialDirection | null => {
+      if (disabled || e.defaultPrevented || !plain(e)) return null;
+      const direction = KEYS[e.key];
+      const target = e.target as Element;
+      // A key from a menu or a dialog drawn elsewhere reaches here through React, not the page.
+      if (!direction || !(target instanceof Element) || target === e.currentTarget || !e.currentTarget.contains(target)) return null;
+      const layer = target.closest(OWN_LAYER);
+      if (layer && layer !== e.currentTarget && e.currentTarget.contains(layer)) return null;
+      return direction;
+    };
+    return {
+      onKeyDownCapture: (e) => {
+        const direction = directionOf(e);
+        if ((direction !== 'up' && direction !== 'down') || !radioOfGroup(e.target as Element, e.currentTarget)) return;
+        // The key is the page's even with nowhere to go: at the top of a page ↑ must not choose another chip.
+        moveSpatialFocus(e.currentTarget, direction, e.target as Element);
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      onKeyDown: (e) => {
+        const direction = directionOf(e);
+        if (!direction || (e.target as Element).closest(OWN_ARROWS)) return;
+        if (moveSpatialFocus(e.currentTarget, direction, e.target as Element)) e.preventDefault();
+      },
+    };
+  }, [disabled]);
+}

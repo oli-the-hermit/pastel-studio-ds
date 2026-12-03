@@ -21,6 +21,7 @@ export const meta: ComponentMeta = {
     { keys: 'Home', action: 'Moves to the first item.' },
     { keys: 'End', action: 'Moves to the last item.' },
     { keys: 'Enter', action: 'Opens the focused item.' },
+    { keys: '↑ ↓', action: 'Left alone. On a page with `useSpatialFocus` they go to what is above or below, and the row is one stop that they come to at the item it was left on; See all and the arrows are out of their way (Tab reaches them).' },
   ],
   labels: ['seeAll', 'previous', 'next'],
   aria: [

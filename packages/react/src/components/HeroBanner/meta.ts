@@ -19,6 +19,7 @@ export const meta: ComponentMeta = {
   keyboard: [
     { keys: 'Tab', action: 'Moves through the item\'s buttons, then Previous and Next.' },
     { keys: '← →', action: 'With the focus in the banner, shows the previous or next item; after the last comes the first.' },
+    { keys: '↑ ↓', action: 'Left alone. On a page with `useSpatialFocus` the banner is one stop: they come to its first button and go on from any of them.' },
   ],
   labels: ['previous', 'next', 'carousel', 'slideOf'],
   aria: [
