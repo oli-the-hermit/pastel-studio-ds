@@ -58,3 +58,6 @@
   .ps-media-controls--movie .ps-transport-controls > :not(.ps-transport-controls-play) { display: none; }
   .ps-media-controls--audio .ps-volume-control { display: none; }
 }
+
+/* The seek bar's preview with a picture of the moment: the picture over the time. */
+.ps-media-controls-preview { display: flex; flex-direction: column; align-items: center; gap: var(--ps-space-4); }

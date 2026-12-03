@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { buildMediaSettings, Button, INITIAL_MEDIA_STATE, speedChoices, useLabels, UpNextCard, VideoPlayer, type MediaController } from '@pastel-studio/react';
 import { SimulatedVideo } from '../sim/SimulatedVideo';
 import { useSimulatedPlayback } from '../sim/useSimulatedPlayback';
+import { demoFrame } from './SheetFrame';
 import type { ComponentDemo } from './types';
 
 const noop = () => {};
@@ -26,6 +27,7 @@ function Demo() {
       overline="Coastlines · Episode 2"
       title="Tidal Lines"
       chapters={chapters}
+      seekPreview={(time) => demoFrame(time, 150)}
       captions={{ active: captions, onToggle: () => setCaptions((on) => !on), text: lines[Math.floor(media.currentTime / 6) % 2] }}
       settings={settings}
       onNext={noop}

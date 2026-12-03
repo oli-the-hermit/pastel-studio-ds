@@ -6,7 +6,7 @@ export const meta: ComponentMeta = {
   summary: 'The control bar of a video or audio player: seek over transport, volume, time and tools, under the picture or floating over it.',
   status: 'beta',
   states: [
-    { name: 'Chapters', description: '`chapters` split the seek bar; the preview and the bar\'s middle name the chapter playing.' },
+    { name: 'Chapters', description: '`chapters` split the seek bar; the preview and the bar\'s middle name the chapter playing. With `seekPreview` the preview shows a picture of the moment above the time (a `SheetFrame`).' },
     { name: 'Settings open', description: 'The gear opens `settings` (from `buildMediaSettings`): groups like speed and quality open in place as radio rows.' },
   ],
   variants: [
@@ -26,5 +26,5 @@ export const meta: ComponentMeta = {
     'Each tool shows only when its handler is given; what folds away on narrow bars is hidden from everyone.',
     '`buildMediaSettings(config, useLabels())` builds the gear menu in the reader\'s language.',
   ],
-  related: ['VideoSurface', 'TransportControls', 'Slider', 'Menu'],
+  related: ['VideoSurface', 'TransportControls', 'Slider', 'Menu', 'SheetFrame'],
 };

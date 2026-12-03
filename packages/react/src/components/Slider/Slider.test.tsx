@@ -101,6 +101,23 @@ describe('Slider', () => {
     expect(container.querySelector('.ps-slider-preview')).toBeNull();
   });
 
+  it('keeps a wide preview within the two ends of the slider', () => {
+    const wide = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+    const { container } = render(<Slider label="Seek" value={0} max={200} preview={(v) => `at ${v}`} onChange={() => {}} />);
+    const root = container.firstElementChild!;
+    placeTrack(root);
+    const shift = () => container.querySelector<HTMLElement>('.ps-slider-preview')!.style.getPropertyValue('--ps-slider-preview-shift');
+    const width = root.getBoundingClientRect().width;
+    const left = root.getBoundingClientRect().left;
+    fireEvent.pointerMove(root, { clientX: left + width / 2 });
+    expect(shift()).toBe('0px');
+    fireEvent.pointerMove(root, { clientX: left });
+    expect(shift()).toBe('50px');
+    fireEvent.pointerMove(root, { clientX: left + width });
+    expect(shift()).toBe('-50px');
+    wide.mockRestore();
+  });
+
   it('splits the track into chapters and draws the buffered range', () => {
     const { container } = render(<Slider label="Seek" value={30} buffered={60} marks={[{ value: 50 }]} />);
     const segments = container.querySelectorAll('.ps-slider-segment');

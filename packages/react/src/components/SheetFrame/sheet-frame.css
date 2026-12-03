@@ -1,0 +1,8 @@
+/* SheetFrame: one frame of a sheet of frames, drawn as a window over the sheet. */
+.ps-sheet-frame {
+  display: block;
+  flex: none;
+  border-radius: var(--ps-radius-sm);
+  background-color: var(--ps-surface-3);
+  background-repeat: no-repeat;
+}

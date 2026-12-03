@@ -92,7 +92,10 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   box-shadow: var(--ps-elev-overlay);
-  transform: translateX(-50%);
+  /* Centred on the value; Slider.tsx sets the shift that keeps it within the slider's ends. */
+  --ps-slider-preview-shift: 0px;
+
+  transform: translateX(calc(-50% + var(--ps-slider-preview-shift)));
   pointer-events: none;
 }
 
