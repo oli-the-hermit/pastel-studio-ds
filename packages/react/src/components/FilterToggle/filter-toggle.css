@@ -1,0 +1,30 @@
+/* ── FilterToggle: a chip that is on or off ─────────────────────
+   The same chip as FilterChips draws, on its own: it sits on the same line. On, it takes the
+   accent container, as the chosen chip of FilterChips does. */
+.ps-filter-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ps-space-6);
+  height: var(--ps-icon-button-size-sm);
+  padding: 0 var(--ps-space-14);
+  border-radius: var(--ps-radius-md);
+  background: var(--ps-surface-2);
+  color: var(--ps-text-1);
+  font-size: var(--ps-font-size-sm);
+  font-weight: var(--ps-font-weight-semibold);
+  white-space: nowrap;
+  transition: background var(--ps-transition), color var(--ps-transition);
+}
+.ps-filter-toggle--lg {
+  height: var(--ps-button-height-sm);
+  padding: 0 var(--ps-space-16);
+  font-size: var(--ps-font-size-md);
+}
+.ps-filter-toggle:hover { background: var(--ps-surface-3); }
+.ps-filter-toggle.is-pressed { background: var(--ps-accent-container); color: var(--ps-on-accent-container); }
+.ps-filter-toggle > svg { flex: none; }
+
+/* The count: quieter than the label by color and weight; on, it keeps the chip's color. */
+.ps-filter-toggle-count { color: var(--ps-text-2); font-weight: var(--ps-font-weight-medium); font-variant-numeric: tabular-nums; }
+.ps-filter-toggle.is-pressed .ps-filter-toggle-count { color: inherit; }
