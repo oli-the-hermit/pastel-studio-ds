@@ -160,6 +160,62 @@ describe('TitleTile', () => {
   });
 });
 
+describe('TitleTile with actions', () => {
+  it('holds an action and a menu beside its button, over the picture, and stays the button', async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    const onPlay = vi.fn();
+    const ref = createRef<HTMLButtonElement>();
+    const { container } = render(
+      <TitleTile
+        ref={ref}
+        shape="poster"
+        title="Heat"
+        subtitle="1995"
+        className="mine"
+        data-tile-id="v1"
+        onClick={onOpen}
+        action={<button type="button" onClick={onPlay}>Play Heat</button>}
+        menu={<button type="button">More for Heat</button>}
+      />
+    );
+    const frame = container.firstChild as HTMLElement;
+    expect(frame.className).toBe('ps-title-tile-frame ps-title-tile-frame--poster');
+    const tile = screen.getByRole('button', { name: 'Heat 1995' });
+    // The ref, the class and other attributes are the tile's own
+    expect(ref.current).toBe(tile);
+    expect(tile.className).toBe('ps-title-tile ps-title-tile--poster mine');
+    expect(tile.getAttribute('data-tile-id')).toBe('v1');
+    // The buttons are not inside the tile's button
+    const play = screen.getByRole('button', { name: 'Play Heat' });
+    expect(tile.contains(play)).toBe(false);
+    expect(play.closest('.ps-title-tile-action')?.parentElement?.className).toBe('ps-title-tile-over');
+    expect(screen.getByRole('button', { name: 'More for Heat' }).closest('.ps-title-tile-menu')).toBeTruthy();
+    await user.click(play);
+    expect([onPlay.mock.calls.length, onOpen.mock.calls.length]).toEqual([1, 0]);
+    await user.click(tile);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('is the button alone without them, and takes one without the other', () => {
+    const { container, rerender } = render(<TitleTile title="Heat" />);
+    expect((container.firstChild as HTMLElement).tagName).toBe('BUTTON');
+    rerender(<TitleTile title="Heat" menu={<button type="button">More</button>} />);
+    expect((container.firstChild as HTMLElement).className).toBe('ps-title-tile-frame');
+    expect(container.querySelector('.ps-title-tile-action')).toBeNull();
+    expect(container.querySelector('.ps-title-tile-menu')).toBeTruthy();
+  });
+
+  it('fills its cell in a grid as a tile without them does', () => {
+    render(
+      <TitleGrid aria-label="Films">
+        <TitleTile title="Heat" action={<button type="button">Play Heat</button>} />
+      </TitleGrid>
+    );
+    expect(screen.getByRole('listitem').firstElementChild?.className).toBe('ps-title-tile-frame');
+  });
+});
+
 describe('TitleGrid', () => {
   it('is a named list with one item around each tile', () => {
     render(

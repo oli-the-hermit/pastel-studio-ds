@@ -14,6 +14,7 @@ export const meta: ComponentMeta = {
     { name: 'Current', description: '`current`, the title that is playing: an accent ring inside the picture\'s edge and the name in the accent text color.' },
     { name: 'Unavailable', description: '`unavailable` with the reason, e.g. "Can\'t find this file": the picture is dimmed under a warning mark and the reason takes the subtitle\'s place. It is still a button.' },
     { name: 'Long text', description: 'A name or a subtitle wider than the tile stays on one line and ends with an ellipsis.' },
+    { name: 'With actions', description: '`action` and `menu`: a button over the picture\'s middle (Play) and a menu at its lower right corner, there while the pointer is on the tile or the focus is in it. A click anywhere else still opens the title.' },
   ],
   variants: [
     { name: 'cover', description: 'The default, 1:1: albums, playlists, songs.' },
@@ -23,7 +24,7 @@ export const meta: ComponentMeta = {
     { name: 'In a grid', description: 'TitleGrid lays tiles out in as many columns as fit, each at least as wide as its `shape`\'s narrowest, 16px apart and 24px between rows.' },
   ],
   keyboard: [
-    { keys: 'Tab', action: 'Moves to the next tile; each tile is a button.' },
+    { keys: 'Tab', action: 'Moves to the next tile; each tile is a button. With an `action` or a `menu`, to those first: they show once the focus is in the tile.' },
     { keys: 'Enter', action: 'Opens the title.' },
     { keys: 'Space', action: 'Opens the title.' },
   ],
@@ -35,6 +36,7 @@ export const meta: ComponentMeta = {
     'The reason given to `unavailable` is text in the button, so it is part of the name; the warning mark is decorative. The button is not disabled: a click can open the way to find the file.',
     'The progress bar is decorative: when how far it has been played matters, say it in the subtitle ("12 min left").',
     'TitleGrid is a `list` and wraps each child in a list item; name it with `aria-label` or `aria-labelledby`.',
+    '`action` and `menu` are buttons beside the tile\'s button, never inside it. Name each with the title ("Play Polar Nights"), since several tiles have one.',
   ],
   related: ['MediaTile', 'CoverArt', 'MediaGrid', 'EpisodeCard'],
 };
