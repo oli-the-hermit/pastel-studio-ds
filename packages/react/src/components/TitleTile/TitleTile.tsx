@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 import { useLabels, type LabelOverrides } from '../../labels';
+import { IconCheck } from '../../icons';
 import { cx } from '../../lib/cx';
 import { TitlePicture } from './TitlePicture';
 
@@ -43,6 +44,12 @@ export interface TitleTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButt
   action?: React.ReactNode;
   /** A menu of what else can be done, at the picture's lower right corner, shown with `action`: a `Menu` with `triggerSurface="overlay"`. */
   menu?: React.ReactNode;
+  /**
+   * While several titles are being chosen (a selection): `true` or `false` puts a check box at the
+   * picture's top left corner, filled when true, and makes the tile a toggle (`aria-pressed`). Its
+   * click then ticks it, so leave out `action` and `menu`. Left out, the tile is as always.
+   */
+  selected?: boolean;
   labels?: LabelOverrides<'watched'>;
 }
 
@@ -53,18 +60,24 @@ export interface TitleTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButt
  * a frame that holds those over its picture; the ref and other attributes stay the button's.
  */
 export const TitleTile = forwardRef<HTMLButtonElement, TitleTileProps>(
-  ({ title, subtitle, shape = 'cover', image, images, icon, progress, watched = false, current = false, unavailable, action, menu, labels: ownLabels, className, type = 'button', ...rest }, ref) => {
+  ({ title, subtitle, shape = 'cover', image, images, icon, progress, watched = false, current = false, unavailable, action, menu, selected, labels: ownLabels, className, type = 'button', ...rest }, ref) => {
     const labels = useLabels(ownLabels);
     const second = unavailable || subtitle;
     const tile = (
       <button
         ref={ref}
         type={type}
-        className={cx('ps-title-tile', shape !== 'cover' && `ps-title-tile--${shape}`, current && 'is-current', unavailable && 'is-unavailable', className)}
+        className={cx('ps-title-tile', shape !== 'cover' && `ps-title-tile--${shape}`, current && 'is-current', unavailable && 'is-unavailable', selected !== undefined && 'is-selectable', selected && 'is-selected', className)}
         aria-current={current ? 'true' : undefined}
+        aria-pressed={selected}
         {...rest}
       >
         <TitlePicture image={image} images={images} icon={icon} progress={progress} watched={watched} watchedLabel={labels.watched} unavailable={!!unavailable} />
+        {selected !== undefined && (
+          <span className="ps-title-tile-select" aria-hidden="true">
+            {selected && <IconCheck size={14} />}
+          </span>
+        )}
         {/* The spaces keep the words apart in the button's name; a flex container draws none of them. */}
         {' '}
         <span className="ps-title-tile-title">{title}</span>

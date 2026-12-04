@@ -57,6 +57,12 @@ export const demo: ComponentDemo = {
         <TitleTile shape="wide" title="The long way down" subtitle="Season 1 · Episode 3" icon={<IconFileVideo />} progress={0.4} unavailable="The drive is not connected" />
       </>
     ),
+    Selecting: (
+      <>
+        <TitleTile shape="poster" title="A walk in the dunes" subtitle="2024" image={covers.dune} selected onClick={noop} />
+        <TitleTile shape="poster" title="The long shore" subtitle="2023" image={covers.dune} selected={false} onClick={noop} />
+      </>
+    ),
     'Long text': <TitleTile title="Symphony No. 9 in D minor, Op. 125, with the final chorus" subtitle="Orchestra of the Harbour, the City Choir and four soloists" image={covers.paper} />,    'With actions': (
       <TitleTile
         shape="poster"

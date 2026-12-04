@@ -182,6 +182,7 @@ export const defaultLabels = {
   video: 'Video',
   backToPlayer: 'Back to player',
   clearSearch: 'Clear search',
+  clearSelection: 'Clear selection',
   address: 'Address',
   foldersIn: 'Folders in {name}',
   earlierFolders: 'Earlier folders',
