@@ -28,6 +28,8 @@ export interface VideoPlayerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   /** Above the title, e.g. "Season 1 · Episode 3". */
   overline?: string;
   chapters?: Chapter[];
+  /** A picture of the moment pointed at on the seek bar, above the time: a `SheetFrame` (see MediaControls). */
+  seekPreview?: (time: number) => React.ReactNode;
   /** The captions toggle and the line to show now. */
   captions?: ToggleAction & { text?: string };
   settings?: MenuItem[];
@@ -76,6 +78,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
       title,
       overline,
       chapters,
+      seekPreview,
       captions,
       settings,
       onNext,
@@ -224,6 +227,7 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
           surface={overlay ? 'overlay' : 'filled'}
           title={overlay ? undefined : title}
           chapters={chapters}
+          seekPreview={seekPreview}
           captions={captions}
           settings={settings}
           onNext={onNext}

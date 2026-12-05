@@ -513,3 +513,9 @@ is a breaking change.
   same for another kind of input (a gamepad). No dependency.
 - `TitleTile`: the tile with the keyboard focus grows a little with its ring (not with reduced motion). `MediaRow` keeps
   12px of room around its items for it (it was 6px), and brings its heading along when the page scrolls it into view.
+- `SheetFrame`: one frame out of a sheet of frames (a single picture holding many small ones in rows), drawn as a window
+  over the sheet: `src`, `columns`, `rows`, `index`, `aspectRatio`, `size`. Decoration unless it is given `alt`.
+- `MediaControls` and `VideoPlayer`: `seekPreview(time)`, a picture of the moment the pointer is over on the seek bar,
+  shown above the time in the bar's preview (a `SheetFrame`). A moment that answers nothing shows the time alone, as before.
+- `Slider`: the preview stays within the slider's two ends. Centred on the value as before, and moved in near an end,
+  so a wide preview (a picture) is not cut off by what is around the slider.

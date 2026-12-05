@@ -35,5 +35,5 @@ export const meta: ComponentMeta = {
     'The controls never hide while a menu is open.',
     'Inside something with a full screen of its own (MediaViewer), pass `fullscreen` so there is one full screen, not two.',
   ],
-  related: ['MediaControls', 'VideoSurface', 'PipPlayer', 'UpNextCard'],
+  related: ['MediaControls', 'VideoSurface', 'PipPlayer', 'UpNextCard', 'SheetFrame'],
 };

@@ -44,6 +44,11 @@ export interface MediaControlsProps extends React.HTMLAttributes<HTMLDivElement>
   /** Movie: shown in the middle of the bar. */
   title?: string;
   chapters?: Chapter[];
+  /**
+   * A picture of the moment the pointer is over on the seek bar (or the thumb is dragged to), shown
+   * above the time: a `SheetFrame`. Answer nothing for a moment that has none, and only the time shows.
+   */
+  seekPreview?: (time: number) => React.ReactNode;
   onPrevious?: () => void;
   onNext?: () => void;
   hasPrevious?: boolean;
@@ -79,6 +84,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
       surface = 'filled',
       title,
       chapters,
+      seekPreview,
       onPrevious,
       onNext,
       hasPrevious,
@@ -120,7 +126,16 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
         valueText={timeOf}
         preview={(v) => {
           const c = chapterAt(chapters, v);
-          return c ? `${formatTime(v)} · ${c.title}` : formatTime(v);
+          const words = c ? `${formatTime(v)} · ${c.title}` : formatTime(v);
+          const picture = seekPreview?.(v);
+          return picture ? (
+            <span className="ps-media-controls-preview">
+              {picture}
+              <span>{words}</span>
+            </span>
+          ) : (
+            words
+          );
         }}
         onChange={media.seek}
       />

@@ -89,6 +89,7 @@ export * from './components/AddressBar';
 export * from './components/TreeView';
 export * from './components/StatusBar';
 export * from './components/SelectionBar';
+export * from './components/SheetFrame';
 export * from './components/FileIcon';
 export * from './components/FileView';
 export * from './components/DetailsPane';

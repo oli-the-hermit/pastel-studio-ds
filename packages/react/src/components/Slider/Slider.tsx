@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../lib/cx';
 
 export interface SliderMark {
@@ -150,6 +150,18 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     };
 
     const bubble = interactive && preview ? drag ?? hover : null;
+    const bubbleRef = useRef<HTMLDivElement>(null);
+    // The preview stays within the slider's two ends: a wide one (a picture) is moved in, not cut off by what is around.
+    useLayoutEffect(() => {
+      const el = bubbleRef.current;
+      const root = rootRef.current;
+      if (!el || !root || bubble === null || vertical) return;
+      const width = root.getBoundingClientRect().width;
+      const half = el.offsetWidth / 2;
+      const at = (pct(bubble) / 100) * width;
+      const shift = half * 2 >= width ? width / 2 - at : Math.max(half - at, 0) + Math.min(width - half - at, 0);
+      el.style.setProperty('--ps-slider-preview-shift', `${Math.round(shift)}px`);
+    });
     const spoken = valueText?.(shown);
     const progress = readOnly
       ? { role: 'progressbar', 'aria-label': label, 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': Math.round(shown * 100) / 100, 'aria-valuetext': spoken }
@@ -209,7 +221,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           style={{ [side]: `${pct(shown)}%` }}
         />
         {bubble !== null && (
-          <div className="ps-slider-preview" style={{ [side]: `${pct(bubble)}%` }} aria-hidden="true">
+          <div ref={bubbleRef} className="ps-slider-preview" style={{ [side]: `${pct(bubble)}%` }} aria-hidden="true">
             {preview!(bubble)}
           </div>
         )}

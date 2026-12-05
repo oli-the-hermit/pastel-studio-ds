@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { INITIAL_MEDIA_STATE, type MediaController } from '../../lib/media';
@@ -81,6 +81,21 @@ describe('MediaControls', () => {
   it('settings: no divider without rows after the choices', () => {
     const [captions] = buildMediaSettings({ captions: { value: 'off', options: [{ value: 'off', label: 'Off' }], onChange: () => {}, more: [] } });
     expect('items' in captions && captions.items).toHaveLength(1);
+  });
+
+  it('shows a picture of the moment over the time in the preview of the seek bar, when there is one', () => {
+    const seekPreview = vi.fn((time: number) => (time < 100 ? <i data-frame={Math.floor(time / 10)} /> : null));
+    const { container } = render(<MediaControls media={media()} variant="movie" chapters={chapters} seekPreview={seekPreview} />);
+    const bar = container.querySelector('.ps-media-controls-slider')!;
+    bar.getBoundingClientRect = () => ({ left: 0, width: 150, top: 0, height: 20, right: 150, bottom: 20, x: 0, y: 0, toJSON: () => ({}) });
+    fireEvent.pointerMove(bar, { clientX: 64 });
+    const preview = container.querySelector('.ps-slider-preview')!;
+    expect(preview.querySelector('.ps-media-controls-preview [data-frame="6"]')).toBeTruthy();
+    expect(preview.textContent).toBe('1:04 · The turn');
+    // A moment with no picture: the time alone, as without the prop.
+    fireEvent.pointerMove(bar, { clientX: 120 });
+    expect(container.querySelector('.ps-media-controls-preview')).toBeNull();
+    expect(container.querySelector('.ps-slider-preview')!.textContent).toBe('2:00 · The turn');
   });
 
   it('finds the chapter at a time', () => {
