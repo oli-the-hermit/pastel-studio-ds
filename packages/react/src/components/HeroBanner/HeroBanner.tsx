@@ -108,6 +108,7 @@ export const HeroBanner = forwardRef<HTMLElement, HeroBannerProps>(
         aria-roledescription={labels.carousel}
         aria-label={ariaLabel}
         tabIndex={-1}
+        data-ps-spatial="group"
         onKeyDown={(e) => {
           onKeyDown?.(e);
           if (e.defaultPrevented || !several || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

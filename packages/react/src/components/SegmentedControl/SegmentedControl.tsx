@@ -51,6 +51,7 @@ export const SegmentedControl = <T extends string>({
       className={cx('ps-segmented-control', size === 'lg' && 'ps-segmented-control--lg', surface === 1 && 'is-on-1', className)}
       role="radiogroup"
       aria-label={ariaLabel}
+      data-ps-spatial="group"
       {...rest}
     >
       {options.map((o, i) => {

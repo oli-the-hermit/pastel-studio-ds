@@ -19,7 +19,7 @@ export const meta: ComponentMeta = {
   keyboard: [
     { keys: 'Tab', action: 'Moves into the group, to the chosen chip, and out again.' },
     { keys: '← →', action: 'Moves to the previous or next chip and chooses it.' },
-    { keys: '↑ ↓', action: 'The same as ← and →.' },
+    { keys: '↑ ↓', action: 'The same as ← and →. On a page with `useSpatialFocus`: to what is above or below the chips, on however many lines they are, and the chip stays as it is, also when nothing is there.' },
     { keys: 'Home', action: 'Chooses the first chip.' },
     { keys: 'End', action: 'Chooses the last chip.' },
   ],

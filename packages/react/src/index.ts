@@ -26,6 +26,8 @@ export type { ZoomPan, ZoomPanOptions, ZoomPanState } from './lib/useZoomPan';
 export { useWindowedRows, windowedSlots, WINDOWED_ROWS_THRESHOLD } from './lib/useWindowedRows';
 export type { WindowedRows, WindowedRowsOptions, WindowedSlot } from './lib/useWindowedRows';
 export { useSelection } from './lib/useSelection';
+export { moveSpatialFocus, nextSpatialStop, useSpatialFocus } from './lib/useSpatialFocus';
+export type { SpatialDirection, SpatialFocusOptions, SpatialFocusProps } from './lib/useSpatialFocus';
 export type { Selection } from './lib/useSelection';
 export type { Surface } from './lib/surface';
 export * from './icons';

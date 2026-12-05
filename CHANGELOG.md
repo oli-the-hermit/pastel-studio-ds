@@ -500,3 +500,16 @@ is a breaking change.
 - `TitleTile`: `selected`, for choosing several titles: a check box at the picture's top left corner and the tile as a toggle.
 - `SelectionBar`: how many are selected, what can be done with them all, and a cross that leaves the selection; it sticks to the lower edge of what scrolls.
 - `useSelection`: which items of a list are ticked (a click toggles, Shift-click takes a range, all, none), counting only what is still listed.
+- `TitleGrid`: one tab stop and grid keys. The arrow keys move between its tiles by its columns, Home and End go to the
+  first and the last, Page Up and Page Down move by a screen, and the tile that takes the focus scrolls into view.
+  **Tab no longer stops at every tile**: it comes to the tile the grid was left on and goes on past the grid. ↑ on the
+  first row and ↓ on the last are left for the page. A child should pass `tabIndex` on, as in a `MediaRow`.
+- `useSpatialFocus`: arrow keys for a whole page. Spread on a page's root, an arrow key that nothing inside used moves the
+  focus to the nearest stop in that direction (row to row, from a banner to the first row, from the chips to a grid) and
+  scrolls it into view. `MediaRow`, `TitleGrid`, `HeroBanner`, `FilterChips` and `SegmentedControl` are one stop each
+  (`data-ps-spatial="group"`); a row's "See all" and arrows are out of the way (`data-ps-spatial="skip"`); fields to
+  type in and sliders keep their arrows; in chips or a segmented control ← and → still choose, and ↑ and ↓ move on
+  without choosing (also where the chips wrap onto several lines). `moveSpatialFocus` and `nextSpatialStop` do the
+  same for another kind of input (a gamepad). No dependency.
+- `TitleTile`: the tile with the keyboard focus grows a little with its ring (not with reduced motion). `MediaRow` keeps
+  12px of room around its items for it (it was 6px), and brings its heading along when the page scrolls it into view.

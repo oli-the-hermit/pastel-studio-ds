@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { IconChevronLeft, IconChevronRight } from '../../icons';
 import { useLabels, type LabelOverrides } from '../../labels';
+import { cellItem as itemOf } from '../../lib/cellItem';
 import { cx } from '../../lib/cx';
 import { IconButton } from '../IconButton';
 import { TextButton } from '../TextButton';
@@ -32,15 +33,11 @@ const START: Edges = { fits: true, atStart: true, atEnd: true };
 const SLACK = 1;
 
 /**
- * The element of a cell that takes the focus: the one the row's `tabIndex` reached. That is the
- * child itself, or a button it wraps (a TitleTile with an `action` sits in a frame).
- */
-const itemOf = (cell: Element): HTMLElement | null => cell.querySelector<HTMLElement>('[tabindex]') ?? (cell.firstElementChild as HTMLElement | null);
-
-/**
  * A heading over one row of items that scrolls sideways, with Previous and Next beside the heading
  * to move a page at a time. One tab stop for the whole row: ← and → move between its items, Home
- * and End jump to the ends, and the item that takes the focus scrolls into view.
+ * and End jump to the ends, and the item that takes the focus scrolls into view. On a page with
+ * `useSpatialFocus` the row is one stop for ↑ and ↓, which come to the item it was left on; its
+ * "See all" and its arrows are out of their way.
  */
 export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
   ({ title, onSeeAll, headingLevel = 2, labels: ownLabels, className, children, ...rest }, ref) => {
@@ -141,7 +138,7 @@ export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
     const Heading = `h${headingLevel}` as const;
     return (
       <section ref={ref} className={cx('ps-media-row', className)} role="region" aria-labelledby={titleId} {...rest}>
-        <div className="ps-media-row-header">
+        <div className="ps-media-row-header" data-ps-spatial="skip">
           <Heading className="ps-media-row-title" id={titleId}>{title}</Heading>
           {onSeeAll && (
             <TextButton className="ps-media-row-see-all" aria-describedby={titleId} onClick={onSeeAll}>{labels.seeAll}</TextButton>
@@ -157,7 +154,7 @@ export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
             </div>
           )}
         </div>
-        <ul ref={listRef} id={listId} role="list" className="ps-media-row-list" onScroll={measure}>
+        <ul ref={listRef} id={listId} role="list" className="ps-media-row-list" data-ps-spatial="group" onScroll={measure}>
           {items.map((child, index) => (
             <li
               key={React.isValidElement(child) && child.key !== null ? child.key : index}

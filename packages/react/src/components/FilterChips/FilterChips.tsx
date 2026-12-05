@@ -50,7 +50,7 @@ export const FilterChips = <T extends string>({
   };
 
   return (
-    <div className={cx('ps-filter-chips', size === 'lg' && 'ps-filter-chips--lg', variant === 'tabs' && 'ps-filter-chips--tabs', className)} role="radiogroup" aria-label={ariaLabel} {...rest}>
+    <div className={cx('ps-filter-chips', size === 'lg' && 'ps-filter-chips--lg', variant === 'tabs' && 'ps-filter-chips--tabs', className)} role="radiogroup" aria-label={ariaLabel} data-ps-spatial="group" {...rest}>
       {options.map((o, i) => {
         const checked = i === selected;
         return (

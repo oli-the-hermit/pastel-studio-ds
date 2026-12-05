@@ -272,4 +272,144 @@ describe('TitleGrid', () => {
       expect(ref.current?.className).toBe('ps-title-grid');
     }
   });
+
+  describe('keyboard', () => {
+    const names = (count: number) => Array.from({ length: count }, (_, i) => `Film ${i + 1}`);
+    const film = (n: number) => screen.getByRole('button', { name: `Film ${n}` });
+    const stops = () => screen.getAllByRole('listitem').map((cell) => (cell.querySelector('.ps-title-tile') as HTMLElement).tabIndex);
+    /** jsdom lays nothing out: puts the cells in rows of `columns`, 160 by 260, 24 between rows. */
+    const layOut = (columns: number) => {
+      screen.getAllByRole('listitem').forEach((cell, i) => {
+        const left = (i % columns) * 176;
+        const top = 100 + Math.floor(i / columns) * 284;
+        cell.getBoundingClientRect = () => ({ left, top, width: 160, height: 260, right: left + 160, bottom: top + 260, x: left, y: top, toJSON: () => ({}) });
+      });
+    };
+    const grid = (count: number, columns = 4) => {
+      render(<TitleGrid aria-label="Films">{names(count).map((name) => <TitleTile key={name} title={name} />)}</TitleGrid>);
+      layOut(columns);
+    };
+    /** Presses a key on the focused tile; false when the grid used it. */
+    const press = (key: string, more: KeyboardEventInit = {}) => fireEvent.keyDown(document.activeElement!, { key, ...more });
+
+    it('has one tab stop, the first tile until another takes the focus', async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <TitleGrid aria-label="Films">{names(3).map((name) => <TitleTile key={name} title={name} />)}</TitleGrid>
+          <button type="button">After</button>
+        </>
+      );
+      expect(stops()).toEqual([0, -1, -1]);
+      await user.tab();
+      expect(document.activeElement).toBe(film(1));
+      await user.tab();
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'After' }));
+      // A click on a tile makes it the stop.
+      await user.click(film(3));
+      expect(stops()).toEqual([-1, -1, 0]);
+    });
+
+    it('moves by its columns with the arrow keys and brings the tile into view', () => {
+      const scrolled = vi.fn();
+      Element.prototype.scrollIntoView = scrolled;
+      try {
+        grid(10);
+        film(2).focus();
+        expect(press('ArrowRight')).toBe(false);
+        expect(document.activeElement).toBe(film(3));
+        expect(press('ArrowDown')).toBe(false);
+        expect(document.activeElement).toBe(film(7));
+        // Over a last row that ends early: its last tile.
+        expect(press('ArrowDown')).toBe(false);
+        expect(document.activeElement).toBe(film(10));
+        expect(press('ArrowUp')).toBe(false);
+        expect(document.activeElement).toBe(film(6));
+        expect(press('ArrowLeft')).toBe(false);
+        expect(press('ArrowLeft')).toBe(false);
+        // On to the row before.
+        expect(document.activeElement).toBe(film(4));
+        expect(stops().indexOf(0)).toBe(3);
+        expect(scrolled).toHaveBeenLastCalledWith({ block: 'nearest', inline: 'nearest' });
+        expect(scrolled.mock.instances.at(-1)).toBe(film(4).parentElement);
+      } finally {
+        delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      }
+    });
+
+    it('jumps with Home, End, Page Up and Page Down', () => {
+      // 768px of window over rows 284px apart: two rows to a screen.
+      grid(18);
+      film(2).focus();
+      press('PageDown');
+      expect(document.activeElement).toBe(film(10));
+      press('PageDown');
+      expect(document.activeElement).toBe(film(18));
+      press('PageUp');
+      expect(document.activeElement).toBe(film(10));
+      press('Home');
+      expect(document.activeElement).toBe(film(1));
+      press('End');
+      expect(document.activeElement).toBe(film(18));
+    });
+
+    it('leaves ↑ on its first row and ↓ on its last to the page, and every key with a modifier', () => {
+      grid(10);
+      film(3).focus();
+      expect(press('ArrowUp')).toBe(true);
+      expect(document.activeElement).toBe(film(3));
+      film(9).focus();
+      expect(press('ArrowDown')).toBe(true);
+      expect(document.activeElement).toBe(film(9));
+      for (const more of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) expect(press('ArrowRight', more)).toBe(true);
+      expect(press('Enter')).toBe(true);
+      expect(document.activeElement).toBe(film(9));
+      // At either end a sideways key is still the grid's: the focus does not leave it.
+      film(10).focus();
+      expect(press('ArrowRight')).toBe(false);
+      expect(document.activeElement).toBe(film(10));
+    });
+
+    it('moves between tiles that sit in a frame, and leaves the keys of a button over one alone', () => {
+      render(
+        <TitleGrid aria-label="Films">
+          {names(4).map((name) => <TitleTile key={name} title={name} action={<button type="button">{`Play ${name}`}</button>} />)}
+        </TitleGrid>
+      );
+      layOut(2);
+      expect(stops()).toEqual([0, -1, -1, -1]);
+      film(1).focus();
+      press('ArrowDown');
+      expect(document.activeElement).toBe(film(3));
+      const play = screen.getByRole('button', { name: 'Play Film 3' });
+      play.focus();
+      expect(press('ArrowRight')).toBe(true);
+      expect(document.activeElement).toBe(play);
+    });
+
+    it('gives the tab stop to the last tile when the one that had it leaves, and is one stop for a page\'s arrows', () => {
+      const tiles = (count: number) => names(count).map((name) => <TitleTile key={name} title={name} />);
+      const { rerender } = render(<TitleGrid aria-label="Films">{tiles(4)}</TitleGrid>);
+      fireEvent.focus(film(4));
+      expect(stops()).toEqual([-1, -1, -1, 0]);
+      rerender(<TitleGrid aria-label="Films">{tiles(2)}</TitleGrid>);
+      expect(stops()).toEqual([-1, 0]);
+      expect(screen.getByRole('list').getAttribute('data-ps-spatial')).toBe('group');
+    });
+
+    it('does not hand a tab stop to a fragment or to text', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      render(
+        <TitleGrid aria-label="Mixed">
+          <>
+            <TitleTile title="In a fragment" />
+          </>
+          plain words
+        </TitleGrid>
+      );
+      expect(screen.getAllByRole('listitem')).toHaveLength(2);
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+  });
 });

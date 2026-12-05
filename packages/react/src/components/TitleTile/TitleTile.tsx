@@ -1,7 +1,10 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef, useState } from 'react';
 import { useLabels, type LabelOverrides } from '../../labels';
 import { IconCheck } from '../../icons';
+import { cellItem } from '../../lib/cellItem';
 import { cx } from '../../lib/cx';
+import { columnsFromTops, gridKeyTarget } from '../../lib/gridLayout';
+import { mergeRefs } from '../../lib/mergeRefs';
 import { TitlePicture } from './TitlePicture';
 
 /** A title's picture: a square cover, a 2:3 poster, a 16:9 frame, or a circle with centred text. */
@@ -101,19 +104,74 @@ TitleTile.displayName = 'TitleTile';
 export interface TitleGridProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 'role'> {
   /** The shape of its tiles, which sets the narrowest column: 160px, or 256px for `wide`. */
   shape?: TitleTileShape;
-  /** The tiles. Each child becomes one list item; a fragment counts as one child. */
+  /**
+   * The tiles. Each child becomes one list item; a fragment counts as one child. A child should be
+   * one element that can take the focus and passes `tabIndex` on (a TitleTile does): the grid gives
+   * it the tab stop.
+   */
   children?: React.ReactNode;
+}
+
+/** What scrolls the grid: the nearest element around it that scrolls up and down, else the window. */
+function viewportHeight(list: HTMLElement): number {
+  const view = list.ownerDocument.defaultView;
+  for (let el = list.parentElement; el && view; el = el.parentElement) {
+    const overflow = view.getComputedStyle(el).overflowY;
+    if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight) return el.clientHeight;
+  }
+  return view?.innerHeight ?? 0;
 }
 
 /**
  * A grid of TitleTiles that fills its width with as many columns as fit. A list: each child is
- * wrapped in a list item. Name it with `aria-label` or `aria-labelledby`.
+ * wrapped in a list item. Name it with `aria-label` or `aria-labelledby`. One tab stop for the
+ * whole grid: the arrow keys move between its tiles by its columns, Home and End jump to the
+ * first and the last, Page Up and Page Down move by a screen, and the tile that takes the focus
+ * scrolls into view. ↑ on the first row and ↓ on the last are left alone, for the page
+ * (`useSpatialFocus`, for which the grid is one stop).
  */
-export const TitleGrid = forwardRef<HTMLUListElement, TitleGridProps>(({ shape = 'cover', className, children, ...rest }, ref) => (
-  <ul ref={ref} role="list" className={cx('ps-title-grid', shape === 'wide' && 'ps-title-grid--wide', className)} {...rest}>
-    {React.Children.map(children, (child) =>
-      child === null || child === undefined || typeof child === 'boolean' ? null : <li className="ps-title-grid-item">{child}</li>
-    )}
-  </ul>
-));
+export const TitleGrid = forwardRef<HTMLUListElement, TitleGridProps>(({ shape = 'cover', className, children, ...rest }, ref) => {
+  const listRef = useRef<HTMLUListElement | null>(null);
+  const [stop, setStop] = useState(0);
+  const items = React.Children.toArray(children);
+  const count = items.length;
+  // The tile with the tab stop; when tiles leave, the last one takes it.
+  const tabStop = Math.min(stop, count - 1);
+
+  const onKeyDown = (e: React.KeyboardEvent, index: number) => {
+    // Only from the tile itself: a button or a menu over it keeps its own keys.
+    if (e.target !== cellItem(e.currentTarget) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const list = listRef.current;
+    if (!list) return;
+    const cells = Array.from(list.children) as HTMLElement[];
+    const tops = cells.map((cell) => cell.getBoundingClientRect().top);
+    const columns = columnsFromTops(tops);
+    // From one row's top to the next; a grid of one row moves a row at a time.
+    const stride = columns < cells.length ? tops[columns] - tops[0] : 0;
+    const pageRows = stride > 0 ? Math.floor(viewportHeight(list) / stride) : 1;
+    const target = gridKeyTarget(e.key, index, count, columns, pageRows);
+    if (target === null) return;
+    e.preventDefault();
+    const cell = cells[target];
+    if (target === index || !cell) return;
+    setStop(target);
+    cellItem(cell)?.focus({ preventScroll: true });
+    cell.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  };
+
+  return (
+    <ul ref={mergeRefs(ref, listRef)} role="list" className={cx('ps-title-grid', shape === 'wide' && 'ps-title-grid--wide', className)} data-ps-spatial="group" {...rest}>
+      {items.map((child, index) => (
+        <li
+          key={React.isValidElement(child) && child.key !== null ? child.key : index}
+          className="ps-title-grid-item"
+          onFocus={(e) => { if (e.target === cellItem(e.currentTarget)) setStop(index); }}
+          onKeyDown={(e) => onKeyDown(e, index)}
+        >
+          {React.isValidElement<{ tabIndex?: number }>(child) && child.type !== React.Fragment ? React.cloneElement(child, { tabIndex: index === tabStop ? 0 : -1 }) : child}
+        </li>
+      ))}
+    </ul>
+  );
+});
 TitleGrid.displayName = 'TitleGrid';

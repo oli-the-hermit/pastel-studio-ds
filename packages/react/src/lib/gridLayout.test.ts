@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gridLayout, listLayout, rowsFromTopRow, sameTopRow, visibleRows } from './gridLayout';
+import { columnsFromTops, gridKeyTarget, gridLayout, listLayout, rowsFromTopRow, sameTopRow, visibleRows } from './gridLayout';
 
 describe('gridLayout', () => {
   it('fits as many tiles as the width holds and stretches them to fill the row', () => {
@@ -77,5 +77,64 @@ describe('rowsFromTopRow', () => {
     expect(rowsFromTopRow(layout, -120, 600, 2)).toEqual({ first: 0, last: 4 });
     expect(sameTopRow(layout, -120, -1)).toBe(true);
     expect(sameTopRow(layout, -1, 0)).toBe(false);
+  });
+});
+
+describe('gridKeyTarget', () => {
+  // Ten tiles, four to a row: 0 1 2 3 / 4 5 6 7 / 8 9.
+  const go = (key: string, index: number, pageRows?: number) => gridKeyTarget(key, index, 10, 4, pageRows);
+
+  it('moves sideways one tile at a time, on to the next row, and stays at the ends', () => {
+    expect(go('ArrowRight', 1)).toBe(2);
+    expect(go('ArrowRight', 3)).toBe(4);
+    expect(go('ArrowRight', 9)).toBe(9);
+    expect(go('ArrowLeft', 4)).toBe(3);
+    expect(go('ArrowLeft', 0)).toBe(0);
+  });
+
+  it('moves up and down by its columns, and to the last tile over a row that ends early', () => {
+    expect(go('ArrowDown', 1)).toBe(5);
+    expect(go('ArrowDown', 5)).toBe(9);
+    expect(go('ArrowDown', 7)).toBe(9);
+    expect(go('ArrowUp', 9)).toBe(5);
+    expect(go('ArrowUp', 6)).toBe(2);
+  });
+
+  it('leaves ↑ on the first row and ↓ on the last to the page', () => {
+    expect(go('ArrowUp', 2)).toBeNull();
+    expect(go('ArrowDown', 8)).toBeNull();
+    expect(go('ArrowDown', 9)).toBeNull();
+    // One row: both are the page's.
+    expect(gridKeyTarget('ArrowDown', 1, 3, 4)).toBeNull();
+    expect(gridKeyTarget('ArrowUp', 1, 3, 4)).toBeNull();
+  });
+
+  it('jumps to the ends, and by a screen of rows in the same column', () => {
+    expect(go('Home', 6)).toBe(0);
+    expect(go('End', 1)).toBe(9);
+    expect(go('PageDown', 1, 2)).toBe(9);
+    expect(go('PageDown', 2, 1)).toBe(6);
+    expect(go('PageDown', 3, 5)).toBe(9);
+    expect(go('PageUp', 9, 1)).toBe(5);
+    expect(go('PageUp', 6, 7)).toBe(2);
+    expect(go('PageDown', 9)).toBe(9);
+  });
+
+  it('is not for other keys, an empty grid or an index it does not have', () => {
+    expect(go('Enter', 0)).toBeNull();
+    expect(go('a', 0)).toBeNull();
+    expect(gridKeyTarget('ArrowRight', 0, 0, 4)).toBeNull();
+    expect(gridKeyTarget('ArrowRight', 5, 3, 4)).toBeNull();
+    // Columns that are not known yet count as one.
+    expect(gridKeyTarget('ArrowDown', 0, 3, 0)).toBe(1);
+  });
+});
+
+describe('columnsFromTops', () => {
+  it('counts the items on the first row, a fraction of a pixel apart or not', () => {
+    expect(columnsFromTops([10, 10, 10.4, 294, 294])).toBe(3);
+    expect(columnsFromTops([0, 284, 568])).toBe(1);
+    expect(columnsFromTops([5, 5, 5])).toBe(3);
+    expect(columnsFromTops([])).toBe(1);
   });
 });

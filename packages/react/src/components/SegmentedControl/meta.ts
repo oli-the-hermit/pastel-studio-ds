@@ -17,7 +17,7 @@ export const meta: ComponentMeta = {
   keyboard: [
     { keys: 'Tab', action: 'Moves into the group, to the selected option, and out again.' },
     { keys: '← →', action: 'Moves to the previous or next option and selects it.' },
-    { keys: '↑ ↓', action: 'The same as ← and →.' },
+    { keys: '↑ ↓', action: 'The same as ← and →. On a page with `useSpatialFocus`: to what is above or below the group, and the option stays as it is, also when nothing is there.' },
     { keys: 'Home', action: 'Selects the first option.' },
     { keys: 'End', action: 'Selects the last option.' },
   ],
