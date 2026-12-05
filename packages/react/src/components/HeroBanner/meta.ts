@@ -26,7 +26,7 @@ export const meta: ComponentMeta = {
     'A named region (`ariaLabel`) with `aria-roledescription="carousel"`; the item in view is a `group` named by its place, "1 of 6", and its title is a heading (`h2`, or the `headingLevel` given).',
     'The item is in a polite live region, so one shown by hand is read out; while the banner advances by itself the region is off.',
     'The picture and the dots are decorative; Previous and Next say what they change with `aria-controls`.',
-    'When the item changes, its buttons leave with it: the focus then moves to the banner itself, so the arrow keys keep working.',
+    'When the item changes, its buttons leave with it: the focus then moves to the button at the same place in the new item (Play stays under the hand), or to the banner itself when that item has none, so the arrow keys keep working.',
     'Auto advance waits for the pointer and the focus but has no pause button: leave it off, or keep it slow, where the text has to be read.',
     'At most six items are shown: pass the six that matter.',
   ],

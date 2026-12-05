@@ -35,8 +35,10 @@
 /* EpisodeCard draws the same picture, always 16:9. It gets the picture's knobs here, and is named
    beside the tile wherever the picture answers to the button around it. */
 .ps-episode-card { --ps-title-tile-ratio: 1.7778; --ps-title-tile-radius: var(--ps-radius-lg); --ps-title-tile-dim: 0.4; }
-/* The ring is the picture's, not the whole tile's. */
-.ps-title-tile:focus-visible { outline: none; }
+/* The ring is the picture's, not the whole tile's. With a gamepad too, where a browser may not
+   call the focus visible (`data-ps-input="pad"`, lib/intents.ts). */
+.ps-title-tile:focus-visible,
+:root[data-ps-input='pad'] .ps-title-tile:focus { outline: none; }
 
 .ps-title-tile-picture {
   position: relative;
@@ -53,12 +55,14 @@
   transition: background var(--ps-transition);
 }
 :is(.ps-title-tile, .ps-episode-card):hover .ps-title-tile-picture { background: var(--ps-surface-3); }
-:is(.ps-title-tile, .ps-episode-card):focus-visible .ps-title-tile-picture { outline-color: var(--ps-focus-ring); }
+:is(.ps-title-tile, .ps-episode-card):focus-visible .ps-title-tile-picture,
+:root[data-ps-input='pad'] :is(.ps-title-tile, .ps-episode-card):focus .ps-title-tile-picture { outline-color: var(--ps-focus-ring); }
 /* The tile the keyboard is on grows a little with its ring, so it is found at a glance among many
    (and from across a room). Not with reduced motion: there the ring alone says it. */
 @media (prefers-reduced-motion: no-preference) {
   .ps-title-tile { transition: transform var(--ps-transition); }
-  .ps-title-tile:focus-visible { transform: scale(1.03); }
+  .ps-title-tile:focus-visible,
+  :root[data-ps-input='pad'] .ps-title-tile:focus { transform: scale(1.03); }
 }
 .ps-title-tile-picture > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ps-title-tile-icon { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ps-text-3); }

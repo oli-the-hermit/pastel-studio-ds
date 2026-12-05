@@ -65,7 +65,10 @@ export function Modal({ isOpen, title, onClose, wide = false, dismissible = fals
   useEffect(() => {
     if (!isOpen || !dismissible) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current();
+      if (e.key !== 'Escape') return;
+      // Taken: whoever sent the key (a gamepad's Back) knows it closed something.
+      e.preventDefault();
+      onCloseRef.current();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -136,7 +139,8 @@ export function Modal({ isOpen, title, onClose, wide = false, dismissible = fals
       >
         <div className="ps-modal-header">
           <h3 className="ps-modal-title" id={titleId}>{shown.title}</h3>
-          <IconButton label={labels.close} onClick={onClose}>
+          {/* The way back out for a gamepad when Escape does not close it: `performIntent('back')`. */}
+          <IconButton label={labels.close} onClick={onClose} data-ps-intent="back">
             <IconClose size={18} strokeWidth={2.2} />
           </IconButton>
         </div>

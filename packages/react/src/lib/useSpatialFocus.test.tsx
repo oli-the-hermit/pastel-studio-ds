@@ -6,7 +6,7 @@ import { HeroBanner } from '../components/HeroBanner';
 import { MediaRow } from '../components/MediaRow';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { TitleGrid, TitleTile } from '../components/TitleTile';
-import { moveSpatialFocus, nextSpatialStop, useSpatialFocus } from './useSpatialFocus';
+import { moveSpatialFocus, nextSpatialStop, spatialStateOf, useSpatialFocus } from './useSpatialFocus';
 
 /** jsdom lays nothing out: says where an element is. One that is given no place is not drawn, so it is no stop. */
 const place = (el: Element, left: number, top: number, width: number, height: number) => {
@@ -148,8 +148,8 @@ describe('useSpatialFocus', () => {
     page();
     button('Play Heat').focus();
     expect(press('ArrowUp')).toBe(false);
-    // Not the search field, which keeps its arrows, and not Sort, which is switched off.
-    expect(focused()).toBe(button('Select'));
+    // The search field is right above (the arrows stop on it and go on); not Sort, which is switched off.
+    expect(focused()).toBe(screen.getByRole('textbox', { name: 'Search' }));
     expect(press('ArrowUp')).toBe(false);
     expect(focused()).toBe(radio('Home'));
     // Nothing is above: the key is still the page's, so nothing is chosen.
@@ -166,9 +166,80 @@ describe('useSpatialFocus', () => {
     expect(focused()).toBe(button('Add'));
     expect(press('ArrowLeft')).toBe(false);
     expect(focused()).toBe(button('Select'));
-    // The field before it is no stop.
-    expect(press('ArrowLeft')).toBe(true);
-    expect(focused()).toBe(button('Select'));
+    // The field before it is a stop; with nothing before the field the key is still the page's, not the caret's.
+    expect(press('ArrowLeft')).toBe(false);
+    expect(focused()).toBe(screen.getByRole('textbox', { name: 'Search' }));
+    expect(press('ArrowLeft')).toBe(false);
+    expect(focused()).toBe(screen.getByRole('textbox', { name: 'Search' }));
+  });
+
+  it('stops on a field and goes on; Enter goes into it and Esc comes out', () => {
+    page();
+    const search = screen.getByRole('textbox', { name: 'Search' });
+    radio('Home').focus();
+    expect(press('ArrowDown')).toBe(false);
+    expect(focused()).toBe(search);
+    expect(spatialStateOf(search)).toBe('passing');
+    expect(press('ArrowDown')).toBe(false);
+    expect(focused()).toBe(button('Play Heat'));
+    // The mark goes with the focus.
+    expect(spatialStateOf(search)).toBeNull();
+
+    expect(press('ArrowUp')).toBe(false);
+    expect(press('Enter')).toBe(false);
+    expect(spatialStateOf(search)).toBe('entered');
+    // Gone into: the arrows are the caret's.
+    for (const key of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight']) expect(press(key)).toBe(true);
+    expect(focused()).toBe(search);
+    // Esc comes out, and is not the page's key for "back".
+    const onWindow = vi.fn();
+    window.addEventListener('keydown', onWindow);
+    expect(press('Escape')).toBe(false);
+    window.removeEventListener('keydown', onWindow);
+    expect(onWindow).not.toHaveBeenCalled();
+    expect(spatialStateOf(search)).toBe('passing');
+    expect(press('ArrowDown')).toBe(false);
+    expect(focused()).toBe(button('Play Heat'));
+  });
+
+  it('goes into a field when something is typed, and passes a slider until Enter', () => {
+    const onSlider = vi.fn();
+    const onChoices = vi.fn();
+    render(
+      <Page>
+        <div role="slider" tabIndex={0} aria-label="Volume" aria-valuenow={5} onKeyDown={(e) => onSlider(e.key)} />
+        <button type="button" role="combobox" aria-label="Sort by" aria-expanded="false" aria-controls="none" onKeyDown={(e) => onChoices(e.key)}>Name</button>
+      </Page>
+    );
+    layOut();
+    const search = screen.getByRole('textbox', { name: 'Search' });
+    const slider = screen.getByRole('slider', { name: 'Volume' });
+    const choices = screen.getByRole('combobox', { name: 'Sort by' });
+    place(slider, 0, 2100, 300, 24);
+    place(choices, 0, 2140, 120, 32);
+
+    radio('Home').focus();
+    press('ArrowDown');
+    expect(press('a')).toBe(true);
+    expect(spatialStateOf(search)).toBe('entered');
+
+    button('Title 4').focus();
+    expect(press('ArrowDown')).toBe(false);
+    expect(focused()).toBe(slider);
+    // Passed: its value does not change on the way.
+    expect(press('ArrowDown')).toBe(false);
+    expect(onSlider).not.toHaveBeenCalled();
+    expect(focused()).toBe(choices);
+    // A list of choices is opened by Enter, not gone into: the key is its own.
+    expect(press('Enter')).toBe(true);
+    expect(onChoices).toHaveBeenCalledWith('Enter');
+    expect(spatialStateOf(choices)).toBe('passing');
+    expect(press('ArrowUp')).toBe(false);
+    expect(focused()).toBe(slider);
+    expect(press('Enter')).toBe(false);
+    expect(press('ArrowRight')).toBe(true);
+    expect(onSlider).toHaveBeenCalledWith('ArrowRight');
+    expect(focused()).toBe(slider);
   });
 
   it('leaves a field its arrows, and a row its ends', () => {
@@ -188,7 +259,7 @@ describe('useSpatialFocus', () => {
     page({ onSection });
     radio('Home').focus();
     expect(press('ArrowDown')).toBe(false);
-    expect(focused()).toBe(button('Select'));
+    expect(focused()).toBe(screen.getByRole('textbox', { name: 'Search' }));
     expect(onSection).not.toHaveBeenCalled();
     radio('Home').focus();
     expect(press('ArrowRight')).toBe(false);
@@ -218,7 +289,7 @@ describe('useSpatialFocus', () => {
     radio('Home').focus();
     expect(press('ArrowDown')).toBe(false);
     expect(onSection).not.toHaveBeenCalled();
-    expect(focused()).toBe(button('Select'));
+    expect(focused()).toBe(screen.getByRole('textbox', { name: 'Search' }));
     place(radio('Red'), 620, 0, 32, 32);
     radio('Red').focus();
     expect(press('ArrowDown')).toBe(false);

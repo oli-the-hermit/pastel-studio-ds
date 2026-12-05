@@ -48,6 +48,10 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** Arrow keys that belong to the control they are pressed on, not to the banner. */
 const OWN_ARROWS = 'input, textarea, select, [contenteditable="true"], [role="slider"], [role="radio"], [role="tab"], [role="menuitem"], [role="option"]';
 
+/** What an item's own buttons are: what can take the focus among its actions. */
+const ACTIONS = ['button:not(:disabled)', 'a[href]', '[tabindex]:not([tabindex="-1"])'].map((each) => `.ps-hero-banner-actions ${each}`).join(', ');
+const actionsIn = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>(ACTIONS));
+
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(REDUCED_MOTION).matches);
   useEffect(() => {
@@ -80,8 +84,13 @@ export const HeroBanner = forwardRef<HTMLElement, HeroBannerProps>(
     const [focused, setFocused] = useState(false);
     const [failed, setFailed] = useState<string | null>(null);
     const reducedMotion = useReducedMotion();
-    // The buttons of the item that leaves take the focus with them: it stays in the banner.
-    const keepFocus = useKeepFocus(rootRef, 0, () => null);
+    // The buttons of the item that leaves take the focus with them: it goes to the button at the same place in the
+    // item that comes (so Play is still under the hand), or to the banner when that item has none.
+    const place = useRef(0);
+    const keepFocus = useKeepFocus(rootRef, 0, (root) => {
+      const actions = actionsIn(root);
+      return actions[Math.min(place.current, actions.length - 1)];
+    });
 
     const shown = items.slice(0, MAX_ITEMS);
     const count = shown.length;
@@ -119,6 +128,8 @@ export const HeroBanner = forwardRef<HTMLElement, HeroBannerProps>(
         }}
         onFocus={(e) => {
           onFocus?.(e);
+          const at = actionsIn(e.currentTarget).indexOf(e.target as HTMLElement);
+          if (at >= 0) place.current = at;
           keepFocus.onFocus();
           setFocused(true);
         }}

@@ -132,10 +132,12 @@ describe('HeroBanner', () => {
     screen.getByRole('button', { name: 'Play Polar Nights' }).focus();
     await user.keyboard('{ArrowRight}');
     expect(title()).toBe('Orchard');
-    // The button that had the focus left with its item: the banner takes it, and the keys go on.
-    expect(document.activeElement).toBe(banner());
+    // The button that had the focus left with its item: the one at its place in the next item takes it.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Play Orchard' }));
     await user.keyboard('{ArrowRight}');
     expect(title()).toBe('Tidal');
+    // An item with no buttons: the banner takes it, and the keys go on.
+    expect(document.activeElement).toBe(banner());
     await user.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
     expect(title()).toBe('Tidal');
     arrow('Next')!.focus();

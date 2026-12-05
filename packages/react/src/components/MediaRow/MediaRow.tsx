@@ -137,11 +137,11 @@ export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
 
     const Heading = `h${headingLevel}` as const;
     return (
-      <section ref={ref} className={cx('ps-media-row', className)} role="region" aria-labelledby={titleId} {...rest}>
+      <section ref={ref} className={cx('ps-media-row', className)} role="region" aria-labelledby={titleId} data-ps-intent-scope="" {...rest}>
         <div className="ps-media-row-header" data-ps-spatial="skip">
           <Heading className="ps-media-row-title" id={titleId}>{title}</Heading>
           {onSeeAll && (
-            <TextButton className="ps-media-row-see-all" aria-describedby={titleId} onClick={onSeeAll}>{labels.seeAll}</TextButton>
+            <TextButton className="ps-media-row-see-all" aria-describedby={titleId} data-ps-intent="options" onClick={onSeeAll}>{labels.seeAll}</TextButton>
           )}
           {!edges.fits && (
             <div className="ps-media-row-arrows">
