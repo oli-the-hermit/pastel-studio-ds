@@ -26,6 +26,9 @@
   .ps-app-shell-frame { --ps-grid-margin: var(--ps-space-24); --ps-grid-gutter: var(--ps-space-24); }
 }
 
+/* Without a drawer the column is the whole window. */
+.ps-app-shell-frame--bare { grid-template-columns: minmax(0, 1fr); }
+
 /* The page margin is the cell's padding, so the cell can keep the background in a transparent shell. */
 .ps-app-shell-nav {
   display: flex;

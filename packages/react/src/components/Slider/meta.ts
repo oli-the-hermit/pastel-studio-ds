@@ -23,8 +23,9 @@ export const meta: ComponentMeta = {
     { name: 'Retinted', description: 'Set `--ps-slider-fill` (and `-track`, `-buffer`, `-halo`) on its class for another phase.' },
   ],
   keyboard: [
-    { keys: '→ ↑', action: 'One step up.' },
+    { keys: '→ ↑', action: 'One step up (`keyStep` when given).' },
     { keys: '← ↓', action: 'One step down.' },
+    { keys: 'Enter', action: 'On a page with `useSpatialFocus`, where the arrows only pass a slider: goes into it, and out again.' },
     { keys: 'Page Up / Page Down', action: 'A tenth of the range up or down.' },
     { keys: 'Home / End', action: 'The minimum or the maximum.' },
   ],

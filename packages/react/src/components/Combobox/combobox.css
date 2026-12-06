@@ -12,7 +12,7 @@
   transition: background var(--ps-transition), box-shadow var(--ps-transition);
 }
 .ps-combobox:hover:not(.is-disabled) { background: var(--ps-field-hover); }
-.ps-combobox:focus-within { background: var(--ps-field-bg); box-shadow: inset 0 0 0 var(--ps-ring-width) var(--ps-accent); }
+.ps-combobox:focus-within { background: var(--ps-field-bg); box-shadow: inset 0 0 0 var(--ps-focus-ring-width) var(--ps-accent); }
 .ps-combobox:has([aria-invalid='true']) { box-shadow: inset 0 0 0 var(--ps-ring-width) var(--ps-danger); }
 .ps-combobox.is-disabled { color: var(--ps-text-3); cursor: default; }
 .ps-combobox--field {

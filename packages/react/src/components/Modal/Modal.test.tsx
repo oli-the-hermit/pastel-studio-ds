@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { LabelsProvider } from '../../labels';
@@ -9,13 +9,13 @@ import { Modal } from './Modal';
 const noop = () => {};
 const dialog = () => screen.queryByRole('dialog');
 
-function Opener({ withField = true }: { withField?: boolean }) {
+function Opener({ withField = true, autoFocus = false }: { withField?: boolean; autoFocus?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button onClick={() => setOpen(true)}>Open</button>
       <Modal isOpen={open} title="Rename list" onClose={() => setOpen(false)}>
-        {withField && <input aria-label="List name" />}
+        {withField && <input aria-label="List name" autoFocus={autoFocus} />}
         <button onClick={() => setOpen(false)}>Save</button>
       </Modal>
     </>
@@ -131,11 +131,42 @@ describe('Modal', () => {
     await waitFor(() => expect(document.querySelector('.ps-modal')).toBeNull());
   });
 
+  it('gives focus back to what opened it when a field of its own took the focus as it opened', async () => {
+    const user = userEvent.setup();
+    render(<Opener autoFocus />);
+    await user.click(screen.getByText('Open'));
+    expect(document.activeElement).toBe(screen.getByLabelText('List name'));
+    await user.click(screen.getByText('Save'));
+    expect(document.activeElement).toBe(screen.getByText('Open'));
+  });
+
   it('keeps its last content on screen while it leaves', () => {
     const { rerender } = render(<Modal isOpen title="Rename list" onClose={noop}>Body</Modal>);
     rerender(<Modal isOpen={false} title="" onClose={noop}>{null}</Modal>);
     expect(document.querySelector('.ps-modal-backdrop')?.classList.contains('is-closing')).toBe(true);
     expect(document.querySelector('.ps-modal-title')?.textContent).toBe('Rename list');
     expect(document.querySelector('.ps-modal-body')?.textContent).toBe('Body');
+  });
+
+  it('moves between its controls with the arrows', () => {
+    render(
+      <Modal isOpen title="Leave?" onClose={() => {}}>
+        <button type="button">Leave</button>
+        <button type="button">Stay</button>
+      </Modal>
+    );
+    const at = (el: Element, top: number) => {
+      el.getBoundingClientRect = () => ({ left: 0, top, width: 200, height: 40, right: 200, bottom: top + 40, x: 0, y: top, toJSON: () => ({}) });
+      return el as HTMLElement;
+    };
+    const leave = at(screen.getByRole('button', { name: 'Leave' }), 100);
+    const stay = at(screen.getByRole('button', { name: 'Stay' }), 160);
+    Element.prototype.scrollIntoView = () => {};
+    leave.focus();
+    fireEvent.keyDown(leave, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(stay);
+    fireEvent.keyDown(stay, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(leave);
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   });
 });

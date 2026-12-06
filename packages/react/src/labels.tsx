@@ -312,6 +312,11 @@ export const defaultLabels = {
   hidePassword: 'Hide password',
   editedByYou: 'Edited by you',
   useAutomatic: 'Use automatic',
+  keyboard: 'Keyboard',
+  keySpace: 'Space',
+  keyBackspace: 'Delete the last character',
+  keyShift: 'Capital letter or sign',
+  keyDone: 'Done',
 };
 
 export type Labels = typeof defaultLabels;

@@ -543,3 +543,36 @@ is a breaking change.
   stays under the hand); to the banner, as before, when that item has no buttons.
 - `TitleTile`, `EpisodeCard` and `Menu`: their own look for the focus (the ring on the picture, the highlighted row)
   also shows for a gamepad.
+- A mode for a TV: `data-ps-mode="tv"` on the document's root (`@pastel-studio/tokens/modes.css`, part of the
+  package's stylesheet). The same components are drawn for a screen across the room: a larger root type size, larger
+  tiles (`--ps-title-tile-width`, `--ps-title-tile-width-wide`, the media grid's sizes), taller buttons, fields, rows
+  and chips, larger player controls and sliders, wider dialogs and menus. New tokens `--ps-focus-ring-width` (2px;
+  4px on a TV, used by every focus ring) and `--ps-focus-grow` (how much a tile in focus grows).
+- `SectionBar` (new): an app's sections as a bar across the top, for a screen worked with the arrows of a remote:
+  NavRail's place on a TV, as `AppShell`'s `topBar`. One stop for the arrows of a page; the focus arrives on the
+  current section, the arrows walk along them and Enter opens one. `start` (the way back) and `end` (a few tools).
+- `OnScreenKeyboard` (new): keys to type with where there is no keyboard. Letters, digits, signs behind a one-shot
+  Shift, Space, delete and Done; the arrows walk the keys and keep their column across wide ones; a real keyboard's
+  keys go into the text all the same. Over the bottom of the window by default; `inline` as a part of a page;
+  `masked` for a password.
+- `AppShell`: `nav` may be left out (a TV has its sections in the top bar), and the page is a region for the arrows
+  (`data-ps-spatial="region"`).
+- `useSpatialFocus`: regions. Inside an element marked `data-ps-spatial="region"` the arrows stay while there is
+  somewhere to go, so a page that scrolls under a bar is walked to its top before the bar takes the focus. `disabled`
+  may be a function, asked at each key. Enter (and a gamepad's accept) comes out of a slider that was gone into, as
+  Esc does: a remote may have no other key (`leavesOnEnter`). Going into a control says so with a bubbling event
+  (`SPATIAL_ENTER_EVENT`, `enterSpatialControl`), for an app to show a keyboard. A field of a dialog inside the root
+  is left to the dialog.
+- `padInUse`: whether a gamepad or a remote is what is in use.
+- `VideoPlayer`: `dpad`, for a remote (on by itself while a gamepad is in use): on the picture ↑ goes to the Back
+  button and ↓ to what stands in `corner`, else to Play; from a control the arrows go to the one next to it. Enter
+  on the picture plays or pauses. When the controls hide, the focus goes back to the picture. `idle`: the app says
+  that the controls are hidden, for one that keeps the time itself.
+- `Slider`: `keyStep`, how far an arrow key moves it. `MediaControls`' seek bar moves 5 seconds a key. The knob of a
+  slider in focus shows for a gamepad too.
+- `Modal`: the arrow keys move between its controls. The focus goes back to what opened it also when a field of
+  its own took the focus as it opened (`autoFocus`): before, it was left on that field and lost.
+- `useSpatialFocus`: the arrows never move to something the focus is inside of (a player that can take the focus,
+  from one of its controls).
+- `Combobox`: its list opens on a change only while the field has the focus, so text written from elsewhere (an
+  on-screen keyboard) does not open it over the keys.

@@ -2,9 +2,12 @@ import React, { forwardRef } from 'react';
 import { cx } from '../../lib/cx';
 
 export interface AppShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** The navigation drawer (NavRail). It floats on the page background with the page margin around it. */
-  nav: React.ReactNode;
-  /** The bar above the page, beside the drawer (TopBar, or any bar of the app's own). */
+  /**
+   * The navigation drawer (NavRail). It floats on the page background with the page margin around it.
+   * Left out, the column takes the whole window: for a TV, where the sections are a SectionBar in `topBar`.
+   */
+  nav?: React.ReactNode;
+  /** The bar above the page, beside the drawer (TopBar, a SectionBar, or any bar of the app's own). */
   topBar: React.ReactNode;
   /** The page, usually a few `AppShellPage`s. It scrolls on its own, under the top bar. */
   children: React.ReactNode;
@@ -26,17 +29,22 @@ export interface AppShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>
  * bar over the page. Only the page scrolls. The margin and gutter (16px, 20 from 1024, 24 from
  * 1920) are set on the shell, so everything inside reads `--ps-grid-margin` and `--ps-grid-gutter`.
  * It measures itself, not the screen, so it also fits a window inside a page. Give it a height.
+ *
+ * For the arrow keys of the whole window (`useSpatialFocus` spread on the shell, as on a TV), the page is a
+ * region: the arrows walk it to its top or bottom before a bar takes the focus.
  */
 export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(({
   nav, topBar, children, overlays, corner, bottomBar, aside, asideOpen = false, surface = 'solid', className, ...rest
-}, ref) => (
+}, ref) => {
+  const hasNav = nav !== undefined && nav !== null && nav !== false;
+  return (
   <div ref={ref} className={cx('ps-app-shell', className)} data-surface={surface} {...rest}>
-    <div className="ps-app-shell-frame">
-      <div className="ps-app-shell-nav">{nav}</div>
+    <div className={cx('ps-app-shell-frame', !hasNav && 'ps-app-shell-frame--bare')}>
+      {hasNav && <div className="ps-app-shell-nav">{nav}</div>}
       <div className="ps-app-shell-column">
         <div className="ps-app-shell-top">{topBar}</div>
         <div className="ps-app-shell-body">
-          <main className="ps-app-shell-main">{children}</main>
+          <main className="ps-app-shell-main" data-ps-spatial="region">{children}</main>
           {aside && asideOpen && <div className="ps-app-shell-aside">{aside}</div>}
         </div>
         {bottomBar && <div className="ps-app-shell-bottom">{bottomBar}</div>}
@@ -45,7 +53,8 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(({
     {corner && <div className="ps-app-shell-corner">{corner}</div>}
     {overlays}
   </div>
-));
+  );
+});
 AppShell.displayName = 'AppShell';
 
 export interface AppShellPageProps extends React.HTMLAttributes<HTMLElement> {

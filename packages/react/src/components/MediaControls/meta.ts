@@ -18,7 +18,7 @@ export const meta: ComponentMeta = {
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves through the seek bar and the controls.' },
-    { keys: '← → on the seek bar', action: 'One second back or forward.' },
+    { keys: '← → on the seek bar', action: '5 seconds back or forward.' },
   ],
   labels: ['seek', 'timeOf', 'settings', 'subtitlesOn', 'subtitlesOff', 'fullScreen', 'exitFullScreen', 'pictureInPicture', 'theaterMode', 'playback', 'play', 'pause', 'skipBack', 'skipForward', 'mute', 'unmute', 'volume', 'showRemainingTime'],
   aria: [

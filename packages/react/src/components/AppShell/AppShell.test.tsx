@@ -62,4 +62,12 @@ describe('AppShellPage', () => {
     expect(two.classList.contains('ps-app-shell-page--fill')).toBe(true);
     expect(two.id).toBe('b');
   });
+
+  it('gives the column the whole window without a drawer, and marks the page as a region for the arrows', () => {
+    const { container } = render(<AppShell topBar={<header>Sections</header>}><p>Page</p></AppShell>);
+    const frame = container.querySelector('.ps-app-shell-frame')!;
+    expect(frame.className).toBe('ps-app-shell-frame ps-app-shell-frame--bare');
+    expect([...frame.children].map((c) => c.className)).toEqual(['ps-app-shell-column']);
+    expect(screen.getByRole('main').getAttribute('data-ps-spatial')).toBe('region');
+  });
 });

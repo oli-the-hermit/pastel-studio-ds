@@ -2,8 +2,10 @@ import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { IconChevronLeft } from '../../icons';
 import { useLabels, type LabelOverrides } from '../../labels';
 import { cx } from '../../lib/cx';
+import { padInUse } from '../../lib/intents';
 import type { MediaController } from '../../lib/media';
 import { useIdle } from '../../lib/useIdle';
+import { useSpatialFocus } from '../../lib/useSpatialFocus';
 import { IconButton } from '../IconButton';
 import { MediaControls, type Chapter, type MediaControlsProps, type ToggleAction } from '../MediaControls';
 import type { MenuItem } from '../Menu';
@@ -58,13 +60,27 @@ export interface VideoPlayerProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   onBack?: () => void;
   /** Hides the overlay controls after a moment without activity while playing (default true). */
   autoHide?: boolean;
+  /**
+   * The controls are hidden now, said by the app: for one that keeps the time itself (`autoHide={false}`),
+   * where the picture is drawn by something this player does not see move. It is as the player's own wait:
+   * the controls fade, and the focus goes back to the picture.
+   */
+  idle?: boolean;
+  /**
+   * The arrows are a D-pad's (a remote, a gamepad), with nothing else to reach the controls with: on the picture
+   * ↑ goes to the Back button and ↓ to the controls (first to what stands in `corner`), and from a control they
+   * go to the one next to it. ← and → still seek on the picture; the volume is the slider's then. Left out, it is
+   * so while a gamepad or a remote is what is in use (`notePadInput`).
+   */
+  dpad?: boolean;
   labels?: MediaControlsProps['labels'] & LabelOverrides<'back' | 'videoPlayer' | 'videoError'>;
 }
 
 /**
  * A video player: VideoSurface and MediaControls, with full screen, controls that hide while you
- * watch, and keyboard shortcuts when it has focus: Space or K play, J and L 10 s, ← and → 5 s,
- * ↑ and ↓ volume, M mute, F full screen, C captions, 0–9 jump to 0–90%.
+ * watch, and keyboard shortcuts when it has focus: Space, K or Enter play, J and L 10 s, ← and → 5 s,
+ * ↑ and ↓ volume, M mute, F full screen, C captions, 0–9 jump to 0–90%. With a D-pad (`dpad`) ↑ and ↓
+ * go to the Back button and to the controls instead, and the arrows move between the controls.
  */
 export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
   (
@@ -94,6 +110,8 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
       ending,
       onBack,
       autoHide = true,
+      idle: idleSaid = false,
+      dpad,
       labels: ownLabels,
       className,
       ...rest
@@ -108,7 +126,24 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
     // Filling, the picture's edge comes from the video itself once it is known: a file's stored
     // size can be wrong (a phone clip filmed upright), and the element's never is.
     const ratio = fills && media.width > 0 && media.height > 0 ? media.width / media.height : aspectRatio;
-    const [idle, wake, wakeOnMove] = useIdle(overlay && autoHide && media.playing);
+    const [idleByItself, wake, wakeOnMove] = useIdle(overlay && autoHide && media.playing);
+    const idle = idleByItself || idleSaid;
+    const isDpad = () => dpad ?? padInUse(rootRef.current?.ownerDocument);
+    /** True while the focus is put back on the picture: that is no activity. */
+    const returning = useRef(false);
+    const arrows = useSpatialFocus({ disabled: () => !isDpad() });
+
+    // The controls hide with the focus on one of them: it goes back to the picture, so that the next key is the
+    // picture's (Space plays) and does not press a button nobody sees. What stays in view keeps it.
+    useEffect(() => {
+      const el = rootRef.current;
+      const focused = el?.ownerDocument.activeElement;
+      if (!idle || !el || !focused || focused === el || !el.contains(focused)) return;
+      if (focused.closest('.ps-video-player-corner, .ps-video-player-panel, .ps-video-player-ending')) return;
+      returning.current = true;
+      el.focus({ preventScroll: true });
+      returning.current = false;
+    }, [idle]);
 
     useEffect(() => {
       const doc = rootRef.current?.ownerDocument;
@@ -126,7 +161,21 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
       else void el.requestFullscreen?.();
     };
 
-    const onKeyDown = (e: React.KeyboardEvent) => {
+    /** From the picture with a D-pad: up to the way back, down to what is offered now, else to Play. */
+    const toControls = (up: boolean) => {
+      const el = rootRef.current;
+      if (!el) return;
+      const first = (part: string) =>
+        Array.from(el.querySelectorAll<HTMLElement>(`${part} :is(button, a[href], [tabindex="0"])`)).find((c) => c.tabIndex >= 0 && !c.matches(':disabled'));
+      const to = el.querySelector('.ps-video-player-ending')
+        ? first('.ps-video-player-ending')
+        : up
+          ? (first('.ps-video-player-header') ?? first('.ps-video-player-panel'))
+          : (first('.ps-video-player-corner') ?? el.querySelector<HTMLElement>('.ps-video-player-controls .ps-transport-controls-play') ?? first('.ps-video-player-controls'));
+      to?.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+    };
+
+    const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
       wake();
       // Ctrl, Alt and Cmd combinations belong to the app around the player.
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -143,7 +192,10 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
       else if (k === 'm') act(media.toggleMute);
       else if (k === 'f') act(toggleFullscreen);
       else if (k === 'c' && captions) act(captions.onToggle);
-      else if (onControl) return;
+      // On a control the key is its own; an arrow it has no use for goes to the control next to it (a D-pad).
+      else if (onControl) arrows.onKeyDown(e);
+      else if (k === 'enter') act(media.toggle);
+      else if (isDpad() && (k === 'arrowup' || k === 'arrowdown')) act(() => toControls(k === 'arrowup'));
       else if (k === 'arrowleft') act(() => media.skip(-5));
       else if (k === 'arrowright') act(() => media.skip(5));
       else if (k === 'arrowup') act(() => media.setVolume(Math.min(1, media.volume + 0.05)));
@@ -167,7 +219,10 @@ export const VideoPlayer = forwardRef<HTMLDivElement, VideoPlayerProps>(
         onPointerMove={wakeOnMove}
         onPointerDown={wake}
         onKeyDown={onKeyDown}
-        onFocus={wake}
+        onKeyDownCapture={arrows.onKeyDownCapture}
+        onFocus={() => {
+          if (!returning.current) wake();
+        }}
         {...rest}
       >
         <VideoSurface

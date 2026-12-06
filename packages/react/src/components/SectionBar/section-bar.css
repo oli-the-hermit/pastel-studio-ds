@@ -1,0 +1,42 @@
+/* ── SectionBar: the app's sections across the top, for a TV ────
+   As tall as the top bar it stands in for. The current section is filled with the accent; the one
+   the arrows are on carries the focus ring, which is the mode's (heavier on a TV). */
+.ps-section-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ps-space-16);
+  height: var(--ps-topbar-height);
+  padding: 0 var(--ps-grid-margin, var(--ps-space-16));
+  color: var(--ps-text-1);
+}
+.ps-section-bar-start,
+.ps-section-bar-end { display: flex; flex: none; align-items: center; gap: var(--ps-space-8); }
+.ps-section-bar-end { margin-inline-start: auto; }
+/* Room for the ring of the first and the last section, taken back so the bar still lines up with the page. */
+.ps-section-bar-items {
+  display: flex;
+  align-items: center;
+  gap: var(--ps-space-8);
+  min-width: 0;
+  padding: var(--ps-space-8);
+  margin: calc(var(--ps-space-8) * -1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ps-section-bar-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ps-space-10);
+  height: var(--ps-section-bar-height);
+  padding: 0 var(--ps-space-24);
+  border-radius: var(--ps-radius-pill);
+  color: var(--ps-text-2);
+  font-size: var(--ps-font-size-lg);
+  font-weight: var(--ps-font-weight-semibold);
+  white-space: nowrap;
+  transition: background var(--ps-transition), color var(--ps-transition);
+}
+.ps-section-bar-item:hover { background: var(--ps-surface-2); color: var(--ps-text-1); }
+.ps-section-bar-item.is-active { background: var(--ps-accent); color: var(--ps-on-accent); }
+.ps-section-bar-icon { display: grid; flex: none; place-items: center; }

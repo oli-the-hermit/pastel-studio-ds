@@ -11,6 +11,8 @@ export interface SliderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
   min?: number;
   max?: number;
   step?: number;
+  /** How far an arrow key moves it, when that is more than one `step`: 5 seconds on a seek bar that drags by the second. */
+  keyStep?: number;
   /** Fires while dragging and on each key step. */
   onChange?: (value: number) => void;
   /** Fires once when a drag, a click or a key step ends: commit a seek here. */
@@ -44,7 +46,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /**
  * The track behind seeking, volume and timer progress: a knob, pointer drag, keyboard steps, a
- * buffered range, chapter gaps and a hover preview. Keyboard: arrows ±step, Page Up/Down ±10%,
+ * buffered range, chapter gaps and a hover preview. Keyboard: arrows ±step (or `keyStep`), Page Up/Down ±10%,
  * Home/End. The ref and other attributes go to the outer element.
  */
 export const Slider = forwardRef<HTMLDivElement, SliderProps>(
@@ -54,6 +56,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       min = 0,
       max = 100,
       step = 1,
+      keyStep,
       onChange,
       onChangeEnd,
       orientation = 'horizontal',
@@ -133,9 +136,10 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     };
     const onKeyDown = (e: React.KeyboardEvent) => {
       const big = range / 10;
+      const one = keyStep ?? step;
       const next =
-        e.key === 'ArrowRight' || e.key === 'ArrowUp' ? value + step
-        : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? value - step
+        e.key === 'ArrowRight' || e.key === 'ArrowUp' ? value + one
+        : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? value - one
         : e.key === 'PageUp' ? value + big
         : e.key === 'PageDown' ? value - big
         : e.key === 'Home' ? min

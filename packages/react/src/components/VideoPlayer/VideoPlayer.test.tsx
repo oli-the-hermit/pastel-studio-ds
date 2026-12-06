@@ -194,4 +194,106 @@ describe('PipPlayer', () => {
     fireEvent.keyDown(player, { key: 'Shift' });
     expect(idle()).toBe(false);
   });
+
+});
+
+describe('VideoPlayer with a D-pad', () => {
+  it('hides its controls when the app says so, and takes the focus back from them', () => {
+    const m = media({ playing: true, duration: 600 });
+    const view = (idle: boolean) => <VideoPlayer media={m} title="Tidal Lines" variant="movie" controls="overlay" autoHide={false} idle={idle} onBack={() => {}}><canvas /></VideoPlayer>;
+    const { container, rerender } = render(view(false));
+    const player = container.querySelector<HTMLElement>('.ps-video-player')!;
+    expect(player.className).not.toContain('is-idle');
+    container.querySelector<HTMLElement>('.ps-transport-controls-play')!.focus();
+    rerender(view(true));
+    expect(player.className).toContain('is-idle');
+    expect(document.activeElement).toBe(player);
+    rerender(view(false));
+    expect(player.className).not.toContain('is-idle');
+  });
+
+  it('plays or pauses with Enter on the picture, and leaves Enter to a control', () => {
+    const m = media();
+    const onBack = vi.fn();
+    render(<VideoPlayer media={m} title="Tidal Lines" controls="overlay" onBack={onBack}><canvas /></VideoPlayer>);
+    fireEvent.keyDown(screen.getByLabelText('Tidal Lines'), { key: 'Enter' });
+    expect(m.toggle).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Back' }), { key: 'Enter' });
+    expect(m.toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('with a D-pad goes up to the way back and down to the controls, and between them', () => {
+    const m = media();
+    const place = (el: Element, left: number, top: number, width: number, height: number) => {
+      el.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) });
+      return el as HTMLElement;
+    };
+    Element.prototype.scrollIntoView = () => {};
+    const { container, rerender } = render(<VideoPlayer media={m} title="Tidal Lines" variant="movie" controls="overlay" onBack={() => {}} dpad><canvas /></VideoPlayer>);
+    const player = screen.getByLabelText('Tidal Lines');
+    const back = place(screen.getByRole('button', { name: 'Back' }), 12, 12, 40, 40);
+    const seek = place(screen.getByRole('slider', { name: 'Seek' }), 300, 500, 16, 16);
+    // The dock's Play, not the big one over a paused picture.
+    const play = place(container.querySelector('.ps-transport-controls-play')!, 60, 530, 42, 42);
+    const forward = place(screen.getByRole('button', { name: 'Forward 10 seconds' }), 110, 534, 34, 34);
+
+    player.focus();
+    fireEvent.keyDown(player, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(back);
+    // The volume is not the arrows' any more, and seeking on the picture still is.
+    expect(m.setVolume).not.toHaveBeenCalled();
+    player.focus();
+    fireEvent.keyDown(player, { key: 'ArrowRight' });
+    expect(m.skip).toHaveBeenCalledWith(5);
+    fireEvent.keyDown(player, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(play);
+
+    // From a control: to the one beside it, up to the seek bar (passed until Enter), and on up to Back.
+    fireEvent.keyDown(play, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(forward);
+    fireEvent.keyDown(forward, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(seek);
+    fireEvent.keyDown(seek, { key: 'ArrowRight' });
+    expect(m.seek).not.toHaveBeenCalled();
+    fireEvent.keyDown(seek, { key: 'Enter' });
+    fireEvent.keyDown(seek, { key: 'ArrowRight' });
+    expect(m.seek).toHaveBeenCalledWith(55);
+    fireEvent.keyDown(seek, { key: 'Enter' });
+    fireEvent.keyDown(seek, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(back);
+
+    // What the app offers in the corner comes first on the way down.
+    rerender(<VideoPlayer media={m} title="Tidal Lines" variant="movie" controls="overlay" onBack={() => {}} dpad corner={<button type="button">Skip intro</button>}><canvas /></VideoPlayer>);
+    player.focus();
+    fireEvent.keyDown(player, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Skip intro' }));
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('is a D-pad\'s by itself while a gamepad is in use, and a keyboard\'s again after a key', () => {
+    const m = media();
+    render(<VideoPlayer media={m} title="Tidal Lines" controls="overlay" onBack={() => {}}><canvas /></VideoPlayer>);
+    const player = screen.getByLabelText('Tidal Lines');
+    document.documentElement.setAttribute('data-ps-input', 'pad');
+    fireEvent.keyDown(player, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Back' }));
+    document.documentElement.removeAttribute('data-ps-input');
+    player.focus();
+    fireEvent.keyDown(player, { key: 'ArrowUp' });
+    expect(m.setVolume).toHaveBeenCalledWith(0.55);
+  });
+
+  it('gives the focus back to the picture when the controls hide under it', () => {
+    vi.useFakeTimers();
+    render(<VideoPlayer media={media({ playing: true })} title="Tidal Lines" controls="overlay" onBack={() => {}} corner={<button type="button">Skip intro</button>}><canvas /></VideoPlayer>);
+    const player = screen.getByLabelText('Tidal Lines');
+    act(() => screen.getByRole('button', { name: 'Back' }).focus());
+    act(() => void vi.advanceTimersByTime(3000));
+    expect(player.className).toContain('is-idle');
+    expect(document.activeElement).toBe(player);
+    // What stays in view while they hide keeps it.
+    act(() => screen.getByRole('button', { name: 'Skip intro' }).focus());
+    act(() => void vi.advanceTimersByTime(3000));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Skip intro' }));
+  });
 });

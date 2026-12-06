@@ -157,4 +157,13 @@ describe('Slider', () => {
     expect(ref.current?.className).toBe('ps-slider ps-slider--sm ps-slider--knob-hover mine');
     expect(ref.current?.dataset.id).toBe('3');
   });
+
+  it('moves by keyStep with the arrows when one is given, and still drags by the step', () => {
+    const onChange = vi.fn();
+    render(<Slider label="Seek" value={50} max={200} step={1} keyStep={5} onChange={onChange} />);
+    const slider = screen.getByRole('slider', { name: 'Seek' });
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+    expect(onChange.mock.calls).toEqual([[55], [45]]);
+  });
 });

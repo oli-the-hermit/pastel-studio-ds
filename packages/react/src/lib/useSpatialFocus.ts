@@ -2,13 +2,16 @@
 // focus to the nearest stop in that direction. The geometry is the page's own, read when a key is
 // pressed, so nothing has to be registered and a page that changes needs no bookkeeping.
 import type React from 'react';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
 export type SpatialDirection = 'up' | 'down' | 'left' | 'right';
 
 export interface SpatialFocusOptions {
-  /** Leaves every key alone: while the page is under something else, or is not the one in use. */
-  disabled?: boolean;
+  /**
+   * Leaves every key alone: while the page is under something else, or is not the one in use. A function is
+   * asked at each key (a player whose arrows are a D-pad's only while a remote is what is in use).
+   */
+  disabled?: boolean | (() => boolean);
 }
 
 /** What to spread on the page's root element. */
@@ -28,12 +31,17 @@ const OWN_ARROWS =
   'input:not([type="checkbox"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"], [role="searchbox"]';
 /** Something open inside the page that keeps the keyboard to itself. */
 const OWN_LAYER = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="menubar"], [role="listbox"], [role="tree"], [role="grid"]';
+/** Of those, what lies over the page and moves its own focus: a field in one is that one's to pass. */
+const OVER = '[role="dialog"], [role="alertdialog"], [role="menu"]';
 /** Of those, the ones Enter opens (a list of choices): there is nothing to go into, so they are only passed. */
 const OPENS = 'select, [role="combobox"]:not(input)';
 const TEXT = 'input, textarea, [contenteditable=""], [contenteditable="true"], [role="textbox"], [role="searchbox"]';
 const STATE = 'data-ps-spatial-state';
 const OUT = '[hidden], [inert], [aria-hidden="true"], [data-ps-spatial="skip"]';
 const GROUP = '[data-ps-spatial="group"]';
+const REGION = '[data-ps-spatial="region"]';
+/** Sliders and the like, where Enter means nothing of its own: it goes in, and comes out again. */
+const ENTER_LEAVES = '[role="slider"]:not(input), [role="spinbutton"]:not(input)';
 /** Positions land a fraction of a pixel off on scaled displays. */
 const SLACK = 1;
 
@@ -61,7 +69,8 @@ const shown = (el: HTMLElement) =>
 
 /**
  * Where a control that keeps its arrow keys stands: `passing` (the arrows stopped on it and go on), `entered`
- * (Enter went into it: its arrows are its own, Esc comes out), or `null` (it has the focus another way, or not at all).
+ * (Enter went into it: its arrows are its own; Esc comes out, and from a slider Enter does too), or `null` (it
+ * has the focus another way, or not at all).
  */
 export type SpatialState = 'passing' | 'entered' | null;
 
@@ -69,6 +78,8 @@ export type SpatialState = 'passing' | 'entered' | null;
 export const keepsArrows = (el: Element | null | undefined): el is HTMLElement => !!el && el.matches(OWN_ARROWS);
 /** Whether Enter opens it (a list of choices) rather than going into it. */
 export const opensOnEnter = (el: Element): boolean => el.matches(OPENS);
+/** Whether Enter comes out of it again once it was gone into: a slider. A remote may have no key for Esc. */
+export const leavesOnEnter = (el: Element): boolean => el.matches(ENTER_LEAVES);
 
 export function spatialStateOf(el: Element | null | undefined): SpatialState {
   const state = el?.getAttribute(STATE);
@@ -86,6 +97,18 @@ export function setSpatialState(el: HTMLElement, state: SpatialState): void {
   el.addEventListener('blur', () => el.removeAttribute(STATE));
 }
 
+/**
+ * Sent from a control that was gone into with Enter or a gamepad's accept (never by typing); it bubbles. An app
+ * may answer it: with an on-screen keyboard for a field, where there are no keys to type with.
+ */
+export const SPATIAL_ENTER_EVENT = 'ps-spatial-enter';
+
+/** Goes into a control that keeps its arrows: they are its own from now on (`SpatialState`). */
+export function enterSpatialControl(el: HTMLElement): void {
+  setSpatialState(el, 'entered');
+  el.dispatchEvent(new CustomEvent(SPATIAL_ENTER_EVENT, { bubbles: true }));
+}
+
 /** Whether the arrows may stop on it: it takes the focus with Tab and is not switched off. */
 function isStop(el: HTMLElement, root: HTMLElement): boolean {
   if (el.tabIndex < 0 || el.matches(':disabled, [aria-disabled="true"]')) return false;
@@ -96,6 +119,12 @@ function isStop(el: HTMLElement, root: HTMLElement): boolean {
 const groupOf = (el: Element, root: HTMLElement): HTMLElement | null => {
   const group = el.closest<HTMLElement>(GROUP);
   return group && group !== root && root.contains(group) ? group : null;
+};
+
+/** The region an element is in, inside the root (`data-ps-spatial="region"`). */
+const regionOf = (el: Element | null, root: HTMLElement): HTMLElement | null => {
+  const region = el?.closest<HTMLElement>(REGION) ?? null;
+  return region && region !== root && root.contains(region) ? region : null;
 };
 
 /**
@@ -114,6 +143,9 @@ function unitsOf(root: HTMLElement, leaving: HTMLElement | null, from: Element |
   let order = 0;
   for (const el of Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE))) {
     if (el.tabIndex < 0) continue;
+    // What the focus is inside of (a player that takes the focus itself, around its controls) lies in every
+    // direction at once: it is no place to move to.
+    if (from && el !== from && el.contains(from)) continue;
     const group = groupOf(el, root);
     if (group) {
       if (seen.has(group)) continue;
@@ -137,8 +169,10 @@ const gap = (aStart: number, aEnd: number, bStart: number, bEnd: number) => Math
  * The stop the focus moves to from `from`, or null when there is none that way. Up and down go to
  * the nearest line of stops, and on that line to the one most above or below where the focus is;
  * left and right only to a stop on the same line. From inside a group the search starts at the
- * group's edge: what is inside it is the group's own to move through. With the focus outside the
- * page, the first stop.
+ * group's edge: what is inside it is the group's own to move through. From inside a region the
+ * stops of that region come first, and it is left only when it has none that way: a row scrolled
+ * out of a page lies under the bar above the page, and would lose to the bar by distance. With
+ * the focus outside the page, the first stop.
  */
 export function nextSpatialStop(root: HTMLElement, direction: SpatialDirection, from: Element | null = root.ownerDocument.activeElement): HTMLElement | null {
   const inside = !!from && from !== root && root.contains(from);
@@ -151,7 +185,19 @@ export function nextSpatialStop(root: HTMLElement, direction: SpatialDirection, 
   // The line of travel is the focused element's; the edge to get past is its group's.
   const o: Box = vertical ? { left: own.left, right: own.right, top: around.top, bottom: around.bottom } : { left: around.left, right: around.right, top: own.top, bottom: own.bottom };
 
-  const reach = unitsOf(root, leaving, from).flatMap((unit) => {
+  const units = unitsOf(root, leaving, from);
+  for (let region = regionOf(from, root); region; region = regionOf(region.parentElement, root)) {
+    const part = region;
+    const to = nearestOf(units.filter((unit) => part.contains(unit.entry)), o, direction);
+    if (to) return to;
+  }
+  return nearestOf(units, o, direction);
+}
+
+/** Of these stops, the one an arrow goes to from the box `o`, or null when none lies that way. */
+function nearestOf(units: Unit[], o: Box, direction: SpatialDirection): HTMLElement | null {
+  const vertical = direction === 'up' || direction === 'down';
+  const reach = units.flatMap((unit) => {
     const c = unit.box;
     const cx = (c.left + c.right) / 2;
     const cy = (c.top + c.bottom) / 2;
@@ -211,9 +257,13 @@ const radioOfGroup = (target: Element, root: HTMLElement): boolean => target.mat
  * it one stop with the element's whole box (MediaRow, TitleGrid, HeroBanner, FilterChips and
  * SegmentedControl are): the focus
  * goes to its tab stop. Mark one `data-ps-spatial="skip"` to keep what is in it out of the arrows'
- * way (a row's "See all"); Tab still reaches it. Fields to type in, sliders and the like keep
+ * way (a row's "See all"); Tab still reaches it. Mark one `data-ps-spatial="region"` (AppShell's
+ * page is) when the root is wider than it, with bars around: the arrows stay in the region while
+ * it has somewhere to go, so a page that scrolls under a bar is walked to its top before the bar
+ * takes the focus. Fields to type in, sliders and the like keep
  * their arrows, so the arrows only pass them: they stop on one and go on. Enter goes into it (so
- * does typing in a field), then its arrows are its own, and Esc comes out again. One that got the
+ * does typing in a field), then its arrows are its own, and Esc comes out again (from a slider,
+ * Enter too: a remote may have no other key). One that got the
  * focus with Tab or a click is as always: its arrows are its own. In a group of radio
  * buttons (FilterChips and SegmentedControl are groups) ← and → stay theirs and ↑ and ↓ move on.
  *
@@ -221,9 +271,12 @@ const radioOfGroup = (target: Element, root: HTMLElement): boolean => target.mat
  * the same move for another kind of input.
  */
 export function useSpatialFocus({ disabled = false }: SpatialFocusOptions = {}): SpatialFocusProps {
+  const latest = useRef(disabled);
+  latest.current = disabled;
   return useMemo(() => {
+    const off = () => (typeof latest.current === 'function' ? latest.current() : latest.current);
     const directionOf = (e: React.KeyboardEvent<HTMLElement>): SpatialDirection | null => {
-      if (disabled || e.defaultPrevented || !plain(e)) return null;
+      if (off() || e.defaultPrevented || !plain(e)) return null;
       const direction = KEYS[e.key];
       const target = e.target as Element;
       // A key from a menu or a dialog drawn elsewhere reaches here through React, not the page.
@@ -235,11 +288,14 @@ export function useSpatialFocus({ disabled = false }: SpatialFocusOptions = {}):
     /** A control that keeps its arrows, reached with them: true when the key was the page's. */
     const passed = (e: React.KeyboardEvent<HTMLElement>): boolean => {
       const target = e.target;
-      if (disabled || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return false;
+      if (off() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return false;
       if (!(target instanceof HTMLElement) || !e.currentTarget.contains(target) || !keepsArrows(target)) return false;
+      // A dialog inside the root (an app shell holds its dialogs) has arrows of its own.
+      const over = target.closest(OVER);
+      if (over && over !== e.currentTarget && e.currentTarget.contains(over)) return false;
       const state = spatialStateOf(target);
       if (state === 'entered') {
-        if (e.key !== 'Escape' || e.shiftKey) return false;
+        if (e.shiftKey || !(e.key === 'Escape' || (e.key === 'Enter' && leavesOnEnter(target)))) return false;
         setSpatialState(target, 'passing');
         return true;
       }
@@ -251,7 +307,7 @@ export function useSpatialFocus({ disabled = false }: SpatialFocusOptions = {}):
       }
       if (opensOnEnter(target)) return false;
       if (e.key === 'Enter' && !e.shiftKey) {
-        setSpatialState(target, 'entered');
+        enterSpatialControl(target);
         return true;
       }
       // Typing goes into a field by itself; the key is still the field's.
@@ -278,5 +334,5 @@ export function useSpatialFocus({ disabled = false }: SpatialFocusOptions = {}):
         if (moveSpatialFocus(e.currentTarget, direction, e.target as Element)) e.preventDefault();
       },
     };
-  }, [disabled]);
+  }, []);
 }

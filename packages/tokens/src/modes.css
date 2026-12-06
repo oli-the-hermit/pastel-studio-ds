@@ -1,0 +1,77 @@
+/* ═══════════════════════════════════════════════════════════
+   Pastel Studio: modes (the same components at another distance)
+
+   `data-ps-mode="tv"` on the document's root is for a screen across the
+   room, worked with a remote or a gamepad: the type steps up, what holds
+   text grows with it, tiles are wider and the focus ring is heavier.
+   rem follows --ps-font-size-root, so the mark belongs on the root
+   element and nowhere else.
+
+   Only scales change here; colors stay the theme's. The values a mode
+   changes that no other stylesheet names are declared first, with what
+   they are at a desk.
+ ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --ps-focus-ring-width:      2px;     /* the ring around what has the focus (--ps-ring-width at a desk) */
+  --ps-focus-grow:            1.03;    /* how much a tile grows while it has the focus */
+  --ps-title-tile-width:      160px;   /* the narrowest cover or poster tile */
+  --ps-title-tile-width-wide: 256px;   /* the narrowest 16:9 tile, and an episode card */
+  --ps-section-bar-height:    56px;    /* a section of the section bar */
+  --ps-keyboard-key:          48px;    /* a key of the on-screen keyboard */
+  --ps-keyboard-width:        720px;   /* the on-screen keyboard at its widest */
+}
+
+:root[data-ps-mode='tv'] {
+  /* ── Type: every step follows the root ── */
+  --ps-font-size-root:        18px;
+
+  /* ── Focus ── */
+  --ps-focus-ring-width:      4px;
+  --ps-focus-grow:            1.06;
+
+  /* ── Tiles ── */
+  --ps-title-tile-width:      200px;
+  --ps-title-tile-width-wide: 320px;
+  --ps-media-tile-caption:    54px;
+  --ps-media-tile-min-s:      180px;
+  --ps-media-tile-min-m:      240px;
+  --ps-media-tile-min-l:      340px;
+  --ps-media-tile-min-xl:     460px;
+
+  /* ── What holds text ── */
+  --ps-field-height:          52px;
+  --ps-row-height:            48px;
+  --ps-button-height-lg:      54px;
+  --ps-button-height:         48px;
+  --ps-button-height-sm:      40px;
+  --ps-button-height-xs:      34px;
+  --ps-icon-button-size:      48px;
+  --ps-icon-button-size-sm:   40px;
+  --ps-icon-button-size-xs:   34px;
+  --ps-chip-height:           32px;
+  --ps-track-row-height:      68px;
+  --ps-track-time-col:        68px;
+  --ps-cover-size-xs:         48px;
+  --ps-cover-size-sm:         64px;
+  --ps-status-chip-height:    44px;
+  --ps-section-bar-height:    64px;
+  --ps-keyboard-key:          56px;
+  --ps-keyboard-width:        860px;
+
+  /* ── The player's dock ── */
+  --ps-player-control-size-sm:         44px;
+  --ps-player-control-size-sm-primary: 54px;
+  --ps-slider-height:         8px;
+  --ps-slider-knob:           20px;
+  --ps-volume-slider-width:   120px;
+
+  /* ── Layout ── */
+  --ps-topbar-height:         80px;
+  --ps-modal-max-width:       640px;
+  --ps-modal-max-width-wide:  760px;
+  --ps-menu-max-width:        340px;
+  --ps-tooltip-max-width:     320px;
+  --ps-aside-width:           400px;
+  --ps-play-queue-width:      400px;
+}
