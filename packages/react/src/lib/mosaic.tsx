@@ -1,6 +1,7 @@
 // A title's picture made of several: a playlist shown by the covers of its first albums, a folder
 // by its first films. Shared by TitleTile and CoverArt, so both choose and fall back the same way.
 import React, { useCallback, useState } from 'react';
+import { Picture } from '../components/Picture';
 
 /** A mosaic is two rows of two. */
 const CELLS = 4;
@@ -41,15 +42,7 @@ export function Mosaic({ pictures, onError, lazy = false, ...rest }: MosaicProps
   return (
     <span {...rest}>
       {pictures.map((address) => (
-        <img
-          key={address}
-          src={address}
-          alt=""
-          loading={lazy ? 'lazy' : undefined}
-          decoding={lazy ? 'async' : undefined}
-          draggable={false}
-          onError={() => onError(address)}
-        />
+        <Picture key={address} src={address} lazy={lazy} onError={() => onError(address)} />
       ))}
     </span>
   );

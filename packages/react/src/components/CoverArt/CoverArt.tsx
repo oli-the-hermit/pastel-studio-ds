@@ -2,6 +2,7 @@ import React, { forwardRef } from 'react';
 import { IconMusic } from '../../icons';
 import { cx } from '../../lib/cx';
 import { Mosaic, usePictures } from '../../lib/mosaic';
+import { Picture } from '../Picture';
 
 export interface CoverArtProps extends React.HTMLAttributes<HTMLDivElement> {
   src?: string;
@@ -46,7 +47,7 @@ export const CoverArt = forwardRef<HTMLDivElement, CoverArtProps>(
           {pictures.length > 1 ? (
             <Mosaic className="ps-cover-art-mosaic" pictures={pictures} onError={onError} role={alt ? 'img' : undefined} aria-label={alt || undefined} />
           ) : pictures.length ? (
-            <img src={pictures[0]} alt={alt} draggable={false} onError={() => onError(pictures[0])} />
+            <Picture src={pictures[0]} alt={alt} lazy={false} onError={() => onError(pictures[0])} />
           ) : (
             <span className="ps-cover-art-placeholder" role={alt ? 'img' : undefined} aria-label={alt || undefined}>
               <IconMusic />

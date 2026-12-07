@@ -1,0 +1,6 @@
+/* ── Picture: an image that fades in once it is loaded ──────────
+   Hidden while it loads (its frame shows through), then faded in. One the browser already held
+   is there at once (.is-there). reduced-motion.css takes the fade away. */
+.ps-picture { transition: opacity var(--ps-transition); }
+.ps-picture.is-waiting { opacity: 0; transition: none; }
+.ps-picture.is-there { transition: none; }
