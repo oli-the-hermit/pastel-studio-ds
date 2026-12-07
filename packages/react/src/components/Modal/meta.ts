@@ -23,6 +23,7 @@ export const meta: ComponentMeta = {
     "When it opens, focus goes to its first field, or to the dialog itself; a child with `autoFocus` wins. `initialFocus` (a ref, a function, or `'dialog'`) sends it elsewhere, e.g. to a tree's current row so a picker doesn't start in a text field. When it closes, focus returns to what opened it.",
     'Clicking the scrim never closes it, and Escape only does when `dismissible`: a form is not lost by accident.',
     'While it is open, `isBlockingOverlayOpen()` is true, so an app can pause its shortcuts.',
+    'For a gamepad (`performIntent`): Back closes it when `dismissible`; when not, Back goes to the Close button (marked `data-ps-intent="back"`) and a second Back presses it, so a form is not lost by one press either.',
   ],
   related: ['Popover', 'Button'],
 };

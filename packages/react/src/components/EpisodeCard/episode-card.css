@@ -21,7 +21,8 @@
   text-align: start;
 }
 /* The ring is the picture's, not the whole card's. */
-.ps-episode-card:focus-visible { outline: none; }
+.ps-episode-card:focus-visible,
+:root[data-ps-input='pad'] .ps-episode-card:focus { outline: none; }
 
 /* Which episode, and how long it is at the line's end. */
 .ps-episode-card-meta {

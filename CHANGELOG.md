@@ -519,3 +519,27 @@ is a breaking change.
   shown above the time in the bar's preview (a `SheetFrame`). A moment that answers nothing shows the time alone, as before.
 - `Slider`: the preview stays within the slider's two ends. Centred on the value as before, and moved in near an end,
   so a wide preview (a picture) is not cut off by what is around the slider.
+- A gamepad or a remote, with no code in the components: `createGamepadSource` reads the browser's gamepads once a
+  frame (standard layout, only while the window has the keyboard) and says what each button means as an `InputIntent`:
+  the D-pad and the left stick move (held, they repeat like a key), A accepts, B and View go back, X is the quick
+  action, Y the menu, Menu a row's "See all", the shoulders and the triggers are the app's (sections, seeking); the
+  right stick scrolls. `performIntent` does an intent the way the components already know: as the key they listen for,
+  sent to what has the focus (`sendKey`), with a click where a browser would have pressed a button. `scrollFocused`
+  scrolls what the focus is in. `notePadInput` marks the document (`data-ps-input="pad"`) so the focus ring shows
+  where a browser would not call the focus visible; a pointer or a keyboard takes the mark away.
+- `useSpatialFocus`: a field to type in and a slider are now stops. The arrows come to them and go on (the control is
+  only passed: `data-ps-spatial-state="passing"`); Enter goes into one (`entered`, a wider ring), where the arrows are
+  its own again, and Esc comes out. Typing in a field that is being passed goes into it. One that got the focus with
+  Tab or a click is as before. A list of choices (a `select`, a combobox button) is opened by Enter, not gone into.
+- `data-ps-intent`: a mark for what a gamepad's button means near the focus, looked for in the nearest
+  `data-ps-intent-scope` (`intentTarget`). `TitleTile` marks its `action` as `play` and its `menu` as `menu`;
+  `MediaRow` marks "See all" as `options`; `Modal` marks its Close button as `back`. `menu` without a mark asks for the
+  menu of a right-click, as the menu key of a keyboard does. A menu opened this way gets the focus, and once it has
+  closed the next move brings the focus back to where it was (or, when that left, to what is left around it).
+- With a dialog or a menu open over the focus (opened with a pointer), moving goes into it and nothing under it is
+  pressed. `back` in a `Modal` that Esc does not close goes to its Close button, and from there presses it.
+- `Modal`: Esc that closes it (`dismissible`) is now marked as used (`preventDefault`).
+- `HeroBanner`: when ← or → changes the item, the focus goes to the button at the same place in the new item (Play
+  stays under the hand); to the banner, as before, when that item has no buttons.
+- `TitleTile`, `EpisodeCard` and `Menu`: their own look for the focus (the ring on the picture, the highlighted row)
+  also shows for a gamepad.

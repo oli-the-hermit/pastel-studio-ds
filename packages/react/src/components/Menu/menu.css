@@ -24,7 +24,8 @@
 .ps-menu-item.is-danger { color: var(--ps-danger); }
 .ps-menu-item.is-danger .ps-menu-item-icon { color: var(--ps-danger); }
 .ps-menu-item.is-danger:hover:not(:disabled) { background: var(--ps-danger-container); }
-.ps-menu-item:focus-visible { outline: none; background: var(--ps-menu-hover); }
+.ps-menu-item:focus-visible,
+:root[data-ps-input='pad'] .ps-menu-item:focus { outline: none; background: var(--ps-menu-hover); }
 .ps-menu-item:disabled { color: var(--ps-text-3); }
 .ps-menu-item:disabled .ps-menu-item-icon { color: var(--ps-text-3); }
 .ps-menu-item-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

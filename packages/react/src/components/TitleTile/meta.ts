@@ -43,6 +43,7 @@ export const meta: ComponentMeta = {
     'The progress bar is decorative: when how far it has been played matters, say it in the subtitle ("12 min left").',
     'TitleGrid is a `list` and wraps each child in a list item; name it with `aria-label` or `aria-labelledby`. It gives one tile `tabindex="0"` and the others `-1`, and the tile that takes the focus scrolls into view.',
     'A tile with the keyboard focus grows a little with its ring; not with reduced motion.',
+    'For a gamepad (`performIntent`): the tile\'s frame is a `data-ps-intent-scope`, with `action` marked `play` and `menu` marked `menu`, so a button of the pad presses each from the tile without moving the focus there.',
     '`action` and `menu` are buttons beside the tile\'s button, never inside it. Name each with the title ("Play Polar Nights"), since several tiles have one.',
   ],
   related: ['MediaTile', 'CoverArt', 'MediaGrid', 'EpisodeCard'],

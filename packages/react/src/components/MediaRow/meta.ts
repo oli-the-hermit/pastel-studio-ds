@@ -30,6 +30,7 @@ export const meta: ComponentMeta = {
     'See all and the arrows are described by the heading, so "See all" is read with the row it belongs to; the arrows say which list they move with `aria-controls`.',
     'An arrow pressed at the last page hands the focus to the other one before it is disabled.',
     'The row scrolls smoothly, and at once with reduced motion.',
+    'For a gamepad (`performIntent`): the row is a `data-ps-intent-scope` and See all is marked `options`, so a button of the pad presses it from any item of the row.',
   ],
   related: ['TitleTile', 'EpisodeCard', 'HeroBanner', 'TextButton', 'IconButton'],
 };

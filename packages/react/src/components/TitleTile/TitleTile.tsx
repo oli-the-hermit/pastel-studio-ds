@@ -89,11 +89,12 @@ export const TitleTile = forwardRef<HTMLButtonElement, TitleTileProps>(
     );
     if (!action && !menu) return tile;
     return (
-      <span className={cx('ps-title-tile-frame', shape !== 'cover' && `ps-title-tile-frame--${shape}`)}>
+      // The quick action and the menu are also reached from the tile without the pointer: `intentTarget`.
+      <span className={cx('ps-title-tile-frame', shape !== 'cover' && `ps-title-tile-frame--${shape}`)} data-ps-intent-scope="">
         {tile}
         <span className="ps-title-tile-over">
-          {action && <span className="ps-title-tile-action">{action}</span>}
-          {menu && <span className="ps-title-tile-menu">{menu}</span>}
+          {action && <span className="ps-title-tile-action" data-ps-intent="play">{action}</span>}
+          {menu && <span className="ps-title-tile-menu" data-ps-intent="menu">{menu}</span>}
         </span>
       </span>
     );

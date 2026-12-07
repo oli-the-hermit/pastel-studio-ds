@@ -19,11 +19,19 @@ export interface SpatialFocusProps {
 
 const KEYS: Record<string, SpatialDirection> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable="true"]';
-/** Controls whose arrow keys are their own (a caret, a value): the arrows neither leave them nor go to them. */
+/**
+ * Controls whose arrow keys are their own (a caret, a value). The arrows stop on one and go on past it; Enter
+ * goes into it, and from then on its arrows are its own until Esc comes out of it. One that got the focus
+ * another way (Tab, a click) keeps its arrows as always.
+ */
 const OWN_ARROWS =
   'input:not([type="checkbox"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"], [role="searchbox"]';
 /** Something open inside the page that keeps the keyboard to itself. */
 const OWN_LAYER = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="menubar"], [role="listbox"], [role="tree"], [role="grid"]';
+/** Of those, the ones Enter opens (a list of choices): there is nothing to go into, so they are only passed. */
+const OPENS = 'select, [role="combobox"]:not(input)';
+const TEXT = 'input, textarea, [contenteditable=""], [contenteditable="true"], [role="textbox"], [role="searchbox"]';
+const STATE = 'data-ps-spatial-state';
 const OUT = '[hidden], [inert], [aria-hidden="true"], [data-ps-spatial="skip"]';
 const GROUP = '[data-ps-spatial="group"]';
 /** Positions land a fraction of a pixel off on scaled displays. */
@@ -51,9 +59,36 @@ const drawn = (box: Box) => box.right - box.left > 0 || box.bottom - box.top > 0
 const shown = (el: HTMLElement) =>
   typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true }) : true;
 
-/** Whether the arrows may stop on it: it takes the focus with Tab, is not switched off, and does not keep the arrows. */
+/**
+ * Where a control that keeps its arrow keys stands: `passing` (the arrows stopped on it and go on), `entered`
+ * (Enter went into it: its arrows are its own, Esc comes out), or `null` (it has the focus another way, or not at all).
+ */
+export type SpatialState = 'passing' | 'entered' | null;
+
+/** Whether its arrow keys are its own: a field to type in, a slider and the like. */
+export const keepsArrows = (el: Element | null | undefined): el is HTMLElement => !!el && el.matches(OWN_ARROWS);
+/** Whether Enter opens it (a list of choices) rather than going into it. */
+export const opensOnEnter = (el: Element): boolean => el.matches(OPENS);
+
+export function spatialStateOf(el: Element | null | undefined): SpatialState {
+  const state = el?.getAttribute(STATE);
+  return state === 'passing' || state === 'entered' ? state : null;
+}
+
+const watched = new WeakSet<Element>();
+
+/** Says where a control that keeps its arrows stands. The mark goes when the focus leaves it. */
+export function setSpatialState(el: HTMLElement, state: SpatialState): void {
+  if (!state) return el.removeAttribute(STATE);
+  el.setAttribute(STATE, state);
+  if (watched.has(el)) return;
+  watched.add(el);
+  el.addEventListener('blur', () => el.removeAttribute(STATE));
+}
+
+/** Whether the arrows may stop on it: it takes the focus with Tab and is not switched off. */
 function isStop(el: HTMLElement, root: HTMLElement): boolean {
-  if (el.tabIndex < 0 || el.matches(':disabled, [aria-disabled="true"]') || el.matches(OWN_ARROWS)) return false;
+  if (el.tabIndex < 0 || el.matches(':disabled, [aria-disabled="true"]')) return false;
   const out = el.closest(OUT);
   return !out || !root.contains(out) || out === root;
 }
@@ -140,12 +175,15 @@ export function nextSpatialStop(root: HTMLElement, direction: SpatialDirection, 
 
 /**
  * Moves the focus as an arrow key would and keeps it in view; returns the element that took it,
- * or null when there was nowhere to go. For another kind of input than the keyboard (a gamepad).
+ * or null when there was nowhere to go. For another kind of input than the keyboard (a gamepad:
+ * `performIntent`). A control that keeps its arrow keys is only passed: see `SpatialState`.
  */
 export function moveSpatialFocus(root: HTMLElement, direction: SpatialDirection, from: Element | null = root.ownerDocument.activeElement): HTMLElement | null {
   const to = nextSpatialStop(root, direction, from);
   if (!to) return null;
-  to.focus({ preventScroll: true });
+  // `focusVisible` (where the browser knows it) shows the ring even when the last input was a pointer.
+  to.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+  if (keepsArrows(to)) setSpatialState(to, 'passing');
   // A group that fits on screen is shown whole (its `scroll-margin` can make room for a heading);
   // then the element itself, which in a row may still be off to a side.
   const group = groupOf(to, root);
@@ -174,7 +212,9 @@ const radioOfGroup = (target: Element, root: HTMLElement): boolean => target.mat
  * SegmentedControl are): the focus
  * goes to its tab stop. Mark one `data-ps-spatial="skip"` to keep what is in it out of the arrows'
  * way (a row's "See all"); Tab still reaches it. Fields to type in, sliders and the like keep
- * their arrows: the focus neither leaves them nor goes to them this way. In a group of radio
+ * their arrows, so the arrows only pass them: they stop on one and go on. Enter goes into it (so
+ * does typing in a field), then its arrows are its own, and Esc comes out again. One that got the
+ * focus with Tab or a click is as always: its arrows are its own. In a group of radio
  * buttons (FilterChips and SegmentedControl are groups) ← and → stay theirs and ↑ and ↓ move on.
  *
  * Never from a dialog, a menu or anything else drawn outside the root. `moveSpatialFocus` does
@@ -192,8 +232,39 @@ export function useSpatialFocus({ disabled = false }: SpatialFocusOptions = {}):
       if (layer && layer !== e.currentTarget && e.currentTarget.contains(layer)) return null;
       return direction;
     };
+    /** A control that keeps its arrows, reached with them: true when the key was the page's. */
+    const passed = (e: React.KeyboardEvent<HTMLElement>): boolean => {
+      const target = e.target;
+      if (disabled || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return false;
+      if (!(target instanceof HTMLElement) || !e.currentTarget.contains(target) || !keepsArrows(target)) return false;
+      const state = spatialStateOf(target);
+      if (state === 'entered') {
+        if (e.key !== 'Escape' || e.shiftKey) return false;
+        setSpatialState(target, 'passing');
+        return true;
+      }
+      if (state !== 'passing') return false;
+      const direction = e.shiftKey ? undefined : KEYS[e.key];
+      if (direction) {
+        moveSpatialFocus(e.currentTarget, direction, target);
+        return true;
+      }
+      if (opensOnEnter(target)) return false;
+      if (e.key === 'Enter' && !e.shiftKey) {
+        setSpatialState(target, 'entered');
+        return true;
+      }
+      // Typing goes into a field by itself; the key is still the field's.
+      if (e.key.length === 1 && target.matches(TEXT)) setSpatialState(target, 'entered');
+      return false;
+    };
     return {
       onKeyDownCapture: (e) => {
+        if (passed(e)) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         const direction = directionOf(e);
         if ((direction !== 'up' && direction !== 'down') || !radioOfGroup(e.target as Element, e.currentTarget)) return;
         // The key is the page's even with nowhere to go: at the top of a page ↑ must not choose another chip.
