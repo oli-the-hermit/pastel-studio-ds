@@ -1,0 +1,69 @@
+/* ── OnScreenKeyboard: keys on the screen, for a TV ─────────────
+   Lies over the bottom of the window, centred, on a raised panel. Ten columns; the last row's keys
+   take two of them, Space four. The key the arrows are on carries the focus ring (the mode's). */
+.ps-on-screen-keyboard {
+  position: fixed;
+  right: 0;
+  bottom: var(--ps-space-24);
+  left: 0;
+  z-index: var(--ps-z-popover);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-8);
+  width: min(100% - var(--ps-space-24) * 2, var(--ps-keyboard-width));
+  margin: 0 auto;
+  padding: var(--ps-space-16);
+  border-radius: var(--ps-radius-2xl);
+  background: var(--ps-surface-2);
+  color: var(--ps-text-1);
+  box-shadow: var(--ps-elev-overlay);
+  animation: ps-on-screen-keyboard-in var(--ps-dur-3) var(--ps-ease-emphasized);
+}
+@keyframes ps-on-screen-keyboard-in { from { transform: translateY(var(--ps-space-24)); } }
+/* In a page: where it is put, as wide as its place (up to its own width), with no shadow. */
+.ps-on-screen-keyboard--inline { position: static; width: min(100%, var(--ps-keyboard-width)); margin: 0; box-shadow: none; animation: none; }
+
+/* What is typed, where the eyes are while typing. */
+.ps-on-screen-keyboard-value {
+  display: flex;
+  align-items: center;
+  gap: var(--ps-space-2);
+  min-height: var(--ps-field-height);
+  padding: 0 var(--ps-space-16);
+  margin-bottom: var(--ps-space-4);
+  overflow: hidden;
+  border-radius: var(--ps-radius-pill);
+  background: var(--ps-bg);
+  font-size: var(--ps-font-size-lg);
+  white-space: pre;
+}
+.ps-on-screen-keyboard-value.is-empty { color: var(--ps-text-3); }
+.ps-on-screen-keyboard-value.is-empty .ps-on-screen-keyboard-caret { order: -1; }
+.ps-on-screen-keyboard-text { overflow: hidden; text-overflow: ellipsis; }
+.ps-on-screen-keyboard-caret {
+  flex: none;
+  width: var(--ps-space-2);
+  height: 1.2em;
+  border-radius: var(--ps-radius-pill);
+  background: var(--ps-accent);
+  animation: ps-on-screen-keyboard-caret var(--ps-dur-pulse) steps(2, jump-none) infinite;
+}
+@keyframes ps-on-screen-keyboard-caret { to { opacity: 0; } }
+
+.ps-on-screen-keyboard-row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--ps-space-6); }
+.ps-on-screen-keyboard-key {
+  height: var(--ps-keyboard-key);
+  border-radius: var(--ps-radius-md);
+  background: var(--ps-surface-3);
+  color: var(--ps-text-1);
+  font-size: var(--ps-font-size-lg);
+  font-weight: var(--ps-font-weight-semibold);
+  transition: background var(--ps-transition), color var(--ps-transition);
+}
+.ps-on-screen-keyboard-key:hover { background: var(--ps-surface-4); }
+.ps-on-screen-keyboard-key--wide { grid-column: span 2; font-size: var(--ps-font-size-md); }
+.ps-on-screen-keyboard-key--space { grid-column: span 4; font-size: var(--ps-font-size-md); }
+.ps-on-screen-keyboard-key--done,
+.ps-on-screen-keyboard-key.is-on { background: var(--ps-accent); color: var(--ps-on-accent); }
+.ps-on-screen-keyboard-key--done:hover,
+.ps-on-screen-keyboard-key.is-on:hover { background: var(--ps-accent-hover); }

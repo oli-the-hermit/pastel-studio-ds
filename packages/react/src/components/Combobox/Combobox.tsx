@@ -237,7 +237,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
             disabled={disabled}
             onChange={(e) => {
               onChange(e.target.value);
-              setOpen(true);
+              // Written from elsewhere (an on-screen keyboard has the focus while it types here): the list
+              // would lie over it, with nobody in the field to pick from it or to close it.
+              if (e.target.ownerDocument.activeElement === e.target) setOpen(true);
             }}
             onFocus={(e) => {
               onFocus?.(e);

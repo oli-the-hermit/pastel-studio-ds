@@ -2,7 +2,7 @@
 // become intents (`gamepadSource`), and an intent is done here the way the components already
 // know: as the key they listen for, sent to whatever has the focus. So a row, a grid, a menu or a
 // dialog needs no code of its own for a gamepad.
-import { keepsArrows, moveSpatialFocus, opensOnEnter, setSpatialState, spatialStateOf, type SpatialDirection } from './useSpatialFocus';
+import { enterSpatialControl, keepsArrows, leavesOnEnter, moveSpatialFocus, opensOnEnter, setSpatialState, spatialStateOf, type SpatialDirection } from './useSpatialFocus';
 
 export type InputIntent =
   | SpatialDirection
@@ -186,6 +186,9 @@ export function pressIntentTarget(intent: InputIntent, from: Element | null): bo
   return true;
 }
 
+/** Whether a gamepad or a remote is what is in use now (`notePadInput`). */
+export const padInUse = (doc: Document = document): boolean => doc.documentElement.getAttribute(INPUT) === 'pad';
+
 let watching: WeakSet<Document> | undefined;
 
 /**
@@ -226,8 +229,14 @@ function accept(options: IntentOptions): boolean {
   const el = focusedIn(doc);
   if (settle(el, options)) return true;
   if (!el) return false;
-  if (spatialStateOf(el) === 'passing' && keepsArrows(el) && !opensOnEnter(el)) {
-    setSpatialState(el, 'entered');
+  const state = spatialStateOf(el);
+  if (state === 'passing' && keepsArrows(el) && !opensOnEnter(el)) {
+    enterSpatialControl(el);
+    return true;
+  }
+  // A slider that was gone into: accept comes out again (a remote may have no Back).
+  if (state === 'entered' && leavesOnEnter(el)) {
+    setSpatialState(el, 'passing');
     return true;
   }
   if (sendKey('Enter', el, doc)) return true;
@@ -262,7 +271,8 @@ function back({ doc = document }: IntentOptions): boolean {
  *   inside `root`. With the focus nowhere it goes to the first stop. With a dialog or a menu open
  *   over the focus (a menu opened with a click), it goes into that instead;
  * - `accept` is Enter, and a click on a button or a link (a made key presses nothing by itself);
- *   on a slider or a field the arrows stopped on, it goes into it;
+ *   on a slider or a field the arrows stopped on, it goes into it (`SPATIAL_ENTER_EVENT` says so),
+ *   and out of a slider again;
  * - `back` is Esc, and first comes out of a slider or a field that was gone into. In a dialog
  *   that Esc does not close it goes to what is marked `data-ps-intent="back"` (a Modal's Close
  *   button), and from there presses it;

@@ -15,6 +15,7 @@ export const meta: ComponentMeta = {
   keyboard: [
     { keys: 'Tab', action: 'Moves through the controls of the dialog and stays inside it.' },
     { keys: 'Shift + Tab', action: 'The same, backwards.' },
+    { keys: '← ↑ → ↓', action: 'To the nearest control that way, when what has the focus has no use for the key (`useSpatialFocus`).' },
     { keys: 'Escape', action: 'Closes it, only when `dismissible`.' },
   ],
   labels: ['close'],

@@ -6,7 +6,7 @@
    --ps-episode-card-ring-room is the room around the picture where its focus ring is drawn,
    taken back by a negative margin, so the picture still lines up with what is around it. */
 .ps-episode-card {
-  --ps-episode-card-width: 256px;
+  --ps-episode-card-width: var(--ps-title-tile-width-wide);
   --ps-episode-card-ring-room: var(--ps-space-6);
   display: flex;
   flex: none;

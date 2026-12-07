@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AppShell, AppShellPage, Button, IconButton, IconFolder, IconHelp, IconHome, IconMusic, IconSearch, IconSparkle, NavRail, TopBar, type AppShellProps, type NavRailItem } from '@pastel-studio/react';
+import { AppShell, AppShellPage, Button, IconButton, IconFolder, IconHelp, IconHome, IconMusic, IconSearch, IconSparkle, NavRail, SectionBar, TopBar, type AppShellProps, type NavRailItem } from '@pastel-studio/react';
 import { ScaledStage } from '../blocks/ScaledStage';
 import type { ComponentDemo } from './types';
 
@@ -94,6 +94,15 @@ export const demo: ComponentDemo = {
     'Drawer and page': stage({}),
     'With bottom bar': stage({ bottomBar }),
     'Expanded drawer': stage({}, 'library', 'expanded'),
+    'Without a drawer': (
+      <div className="docs-gallery-span">
+        <ScaledStage width={1200} height={520}>
+          <AppShell topBar={<SectionBar label="Main" items={items} activeKey="library" onSelect={noop} />}>
+            <AppShellPage active>{cards}</AppShellPage>
+          </AppShell>
+        </ScaledStage>
+      </div>
+    ),
   },
   dos: [
     'Give it the whole window (or a frame with a height); put cards and lists inside the page, not around the shell.',

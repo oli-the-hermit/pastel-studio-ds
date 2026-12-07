@@ -6,6 +6,7 @@ import { cx } from '../../lib/cx';
 import { useBlockingOverlay } from '../../lib/overlays';
 import { InPortal } from '../../lib/portal';
 import { deepActiveElement } from '../../lib/shadowDom';
+import { useSpatialFocus } from '../../lib/useSpatialFocus';
 import { IconButton } from '../IconButton';
 
 export interface ModalProps {
@@ -52,6 +53,12 @@ export function Modal({ isOpen, title, onClose, wide = false, dismissible = fals
   const lastRef = useRef({ title, children });
   if (isOpen) lastRef.current = { title, children };
 
+  // What had the focus when it opened, noted before a child takes it (`autoFocus` does so before any effect).
+  const openerRef = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
+  if (isOpen && !wasOpen.current) openerRef.current = deepActiveElement() as HTMLElement | null;
+  wasOpen.current = isOpen;
+
   useEffect(() => {
     if (isOpen) {
       setMounted(true);
@@ -77,7 +84,7 @@ export function Modal({ isOpen, title, onClose, wide = false, dismissible = fals
   useEffect(() => {
     if (!isOpen) return;
     // Focus goes back to whatever opened the modal once it closes.
-    const opener = deepActiveElement() as HTMLElement | null;
+    const opener = openerRef.current;
 
     // Focus the first field (or what `initialFocus` names), or the dialog itself, unless a child
     // already claimed focus (autoFocus).
@@ -102,9 +109,11 @@ export function Modal({ isOpen, title, onClose, wide = false, dismissible = fals
     };
   }, [isOpen]);
 
+  // The arrow keys go from one control of the dialog to the next, as on a page (and as a gamepad's do).
+  const arrows = useSpatialFocus();
   // Tab stays inside the dialog: the page behind it is not reachable while it is open.
   const keepFocusInside = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Tab') return;
+    if (e.key !== 'Tab') return arrows.onKeyDown(e);
     const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE));
     if (!items.length) {
       e.preventDefault();
@@ -136,6 +145,7 @@ export function Modal({ isOpen, title, onClose, wide = false, dismissible = fals
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={keepFocusInside}
+        onKeyDownCapture={arrows.onKeyDownCapture}
       >
         <div className="ps-modal-header">
           <h3 className="ps-modal-title" id={titleId}>{shown.title}</h3>

@@ -14,8 +14,11 @@ export const meta: ComponentMeta = {
     { name: 'Drawer and page', description: '`nav`, `topBar` and the page: Focus Space\'s window.' },
     { name: 'With bottom bar', description: '`bottomBar` runs across the column under the page: a now-playing bar.' },
     { name: 'Expanded drawer', description: 'A NavRail with `variant="expanded"` widens the first column; the page gives way.' },
+    { name: 'Without a drawer', description: 'No `nav`: the column is the whole window, with the sections in a SectionBar as its `topBar`. For a TV.' },
   ],
-  keyboard: [],
+  keyboard: [
+    { keys: '← ↑ → ↓', action: 'With `useSpatialFocus` spread on the shell: the page is a region, walked to its top or bottom before a bar takes the focus.' },
+  ],
   labels: [],
   aria: [
     'The page is the `<main>` landmark; give the drawer and the bar their own landmarks (NavRail is a `<nav>`, TopBar a `<header>`).',
@@ -23,5 +26,5 @@ export const meta: ComponentMeta = {
     'It measures itself, not the screen, so it fits a window inside a page as well as the whole window. Give it a height (`height: 100%` of a parent that has one).',
     'Inactive pages are `display: none`, so they leave the reading order and the tab order.',
   ],
-  related: ['NavRail', 'TopBar', 'NowPlayingBar'],
+  related: ['NavRail', 'TopBar', 'SectionBar', 'NowPlayingBar'],
 };

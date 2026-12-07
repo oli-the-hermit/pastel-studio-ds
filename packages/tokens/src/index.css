@@ -11,12 +11,14 @@
      themes/*.css      semantic roles per theme (tier 2); themes override these only
      aliases.css       roles derived from roles, re-resolved inside nested themes
      scales.css        type, space, shape, size, motion, layers
+     modes.css         the scales at another distance: data-ps-mode="tv" on the root
    Component tokens (tier 3) live with each component in @pastel-studio/react.
  ═══════════════════════════════════════════════════════════ */
 @layer ps.tokens, ps.reset, ps.base, ps.components, ps.utilities;
 
 @import url('./reference.css') layer(ps.tokens);
 @import url('./scales.css') layer(ps.tokens);
+@import url('./modes.css') layer(ps.tokens);
 @import url('./themes/dark.css') layer(ps.tokens);
 @import url('./themes/light.css') layer(ps.tokens);
 @import url('./aliases.css') layer(ps.tokens);

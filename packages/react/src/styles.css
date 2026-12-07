@@ -41,6 +41,8 @@
 @import url('./components/FilterChips/filter-chips.css') layer(ps.components);
 @import url('./components/FilterMenu/filter-menu.css') layer(ps.components);
 @import url('./components/FilterToggle/filter-toggle.css') layer(ps.components);
+@import url('./components/SectionBar/section-bar.css') layer(ps.components);
+@import url('./components/OnScreenKeyboard/on-screen-keyboard.css') layer(ps.components);
 @import url('./components/Field/field.css') layer(ps.components);
 @import url('./components/FieldLock/field-lock.css') layer(ps.components);
 @import url('./components/PasswordField/password-field.css') layer(ps.components);

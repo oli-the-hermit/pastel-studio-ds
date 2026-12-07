@@ -18,11 +18,12 @@ h1, h2, h3, h4 { font-weight: var(--ps-font-weight-bold); letter-spacing: var(--
 
 /* ── Focus ──────────────────────────────────────────────── */
 :focus { outline: none; }
-:focus-visible { outline: var(--ps-ring-width) solid var(--ps-focus-ring); outline-offset: var(--ps-ring-width); }
+:focus-visible { outline: var(--ps-focus-ring-width) solid var(--ps-focus-ring); outline-offset: var(--ps-focus-ring-width); }
 /* A gamepad or a remote moves the focus without a key, so a browser may not call it visible: the ring shows all the same (lib/intents.ts, `notePadInput`). */
-:root[data-ps-input='pad'] :focus { outline: var(--ps-ring-width) solid var(--ps-focus-ring); outline-offset: var(--ps-ring-width); }
-/* A slider or a field that was gone into (its arrows are its own until Esc): a wider ring. */
-[data-ps-spatial-state='entered']:focus { outline-width: calc(var(--ps-ring-width) * 2); }
+:root[data-ps-input='pad'] :focus { outline: var(--ps-focus-ring-width) solid var(--ps-focus-ring); outline-offset: var(--ps-focus-ring-width); }
+/* The ring's width is the mode's: heavier on a TV (tokens, modes.css).
+   A slider or a field that was gone into (its arrows are its own until Esc): a wider ring. */
+[data-ps-spatial-state='entered']:focus { outline-width: calc(var(--ps-focus-ring-width) * 2); }
 /* What floats over video is dark in both themes, so its ring is the dark theme's (a light page's ring is too dark there). */
 :is(.is-on-overlay, .ps-media-controls--overlay, .ps-menu--overlay, .ps-video-player--overlay, .ps-pip-player, .ps-video-surface) { --ps-focus-ring: var(--ps-media-focus-ring); }
 

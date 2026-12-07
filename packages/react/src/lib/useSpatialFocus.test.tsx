@@ -6,7 +6,7 @@ import { HeroBanner } from '../components/HeroBanner';
 import { MediaRow } from '../components/MediaRow';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { TitleGrid, TitleTile } from '../components/TitleTile';
-import { moveSpatialFocus, nextSpatialStop, spatialStateOf, useSpatialFocus } from './useSpatialFocus';
+import { moveSpatialFocus, nextSpatialStop, SPATIAL_ENTER_EVENT, spatialStateOf, useSpatialFocus } from './useSpatialFocus';
 
 /** jsdom lays nothing out: says where an element is. One that is given no place is not drawn, so it is no stop. */
 const place = (el: Element, left: number, top: number, width: number, height: number) => {
@@ -393,5 +393,155 @@ describe('moveSpatialFocus', () => {
     expect(document.activeElement).toBe(button('Add'));
     expect(moveSpatialFocus(root, 'right')).toBeNull();
     expect(nextSpatialStop(root, 'down', button('Add'))).toBe(button('Play Heat'));
+  });
+
+  it('comes out of a slider with Enter as with Esc, and says when a control was gone into', () => {
+    const onSlider = vi.fn();
+    const entered = vi.fn();
+    render(
+      <Page>
+        <div role="slider" tabIndex={0} aria-label="Volume" aria-valuenow={5} onKeyDown={(e) => onSlider(e.key)} />
+      </Page>
+    );
+    layOut();
+    const root = screen.getByTestId('page');
+    root.addEventListener(SPATIAL_ENTER_EVENT, (e) => entered((e.target as HTMLElement).getAttribute('aria-label')));
+    const slider = screen.getByRole('slider', { name: 'Volume' });
+    const search = screen.getByRole('textbox', { name: 'Search' });
+    place(slider, 0, 2100, 300, 24);
+
+    button('Title 4').focus();
+    press('ArrowDown');
+    expect(press('Enter')).toBe(false);
+    expect(spatialStateOf(slider)).toBe('entered');
+    expect(entered.mock.calls).toEqual([['Volume']]);
+    // Enter again comes out: a remote may have no key for Esc.
+    expect(press('Enter')).toBe(false);
+    expect(spatialStateOf(slider)).toBe('passing');
+    expect(onSlider).not.toHaveBeenCalled();
+
+    // A field says so with Enter, not when it is gone into by typing; and its Enter stays its own once in.
+    radio('Home').focus();
+    press('ArrowDown');
+    press('a');
+    expect(spatialStateOf(search)).toBe('entered');
+    expect(entered).toHaveBeenCalledTimes(1);
+    expect(press('Enter')).toBe(true);
+    expect(spatialStateOf(search)).toBe('entered');
+    press('Escape');
+    press('Enter');
+    expect(entered.mock.calls).toEqual([['Volume'], ['Search']]);
+  });
+
+  it('asks a function whether it is switched off, at each key', () => {
+    let off = true;
+    function Sometimes() {
+      const keys = useSpatialFocus({ disabled: () => off });
+      return (
+        <div {...keys}>
+          <button type="button">One</button>
+          <button type="button">Two</button>
+        </div>
+      );
+    }
+    render(<Sometimes />);
+    place(button('One'), 0, 0, 100, 32);
+    place(button('Two'), 0, 48, 100, 32);
+    button('One').focus();
+    expect(press('ArrowDown')).toBe(true);
+    expect(focused()).toBe(button('One'));
+    off = false;
+    expect(press('ArrowDown')).toBe(false);
+    expect(focused()).toBe(button('Two'));
+  });
+
+  it('walks a region to its edge before it leaves it', () => {
+    function Shell() {
+      const keys = useSpatialFocus();
+      return (
+        <div data-testid="shell" {...keys}>
+          <button type="button">Sections</button>
+          <main data-ps-spatial="region">
+            <button type="button">Row 1</button>
+            <button type="button">Row 2</button>
+            <button type="button">Row 3</button>
+          </main>
+          <button type="button">Now playing</button>
+        </div>
+      );
+    }
+    render(<Shell />);
+    // The page is scrolled: its first row lies under the bar over it, and nearer to Row 2 the bar is.
+    place(button('Sections'), 0, 0, 1000, 60);
+    place(button('Row 1'), 0, -130, 1000, 180);
+    place(button('Row 2'), 0, 64, 1000, 180);
+    place(button('Row 3'), 0, 258, 1000, 180);
+    place(button('Now playing'), 0, 450, 1000, 60);
+    const shell = screen.getByTestId('shell');
+    expect(nextSpatialStop(shell, 'up', button('Row 2'))).toBe(button('Row 1'));
+    // Down: the row under it; from the last row, the bar under the page.
+    expect(nextSpatialStop(shell, 'down', button('Row 2'))).toBe(button('Row 3'));
+    expect(nextSpatialStop(shell, 'down', button('Row 3'))).toBe(button('Now playing'));
+    // From outside it the nearest stop counts, wherever it is.
+    expect(nextSpatialStop(shell, 'down', button('Sections'))).toBe(button('Row 2'));
+    button('Row 2').focus();
+    expect(press('ArrowUp')).toBe(false);
+    expect(focused()).toBe(button('Row 1'));
+    // The page scrolled with the focus: at its top, the bar is next.
+    place(button('Row 1'), 0, 64, 1000, 180);
+    place(button('Row 2'), 0, 258, 1000, 180);
+    place(button('Row 3'), 0, 452, 1000, 180);
+    expect(press('ArrowUp')).toBe(false);
+    expect(focused()).toBe(button('Sections'));
+  });
+
+  it('never moves to what the focus is inside of', () => {
+    render(
+      <div data-testid="page">
+        <div tabIndex={0} aria-label="Player" data-testid="player">
+          <button type="button">Mute</button>
+          <button type="button">Settings</button>
+        </div>
+      </div>,
+    );
+    place(screen.getByTestId('player'), 0, 0, 1000, 600);
+    place(button('Mute'), 100, 540, 40, 40);
+    place(button('Settings'), 900, 540, 40, 40);
+    // The player's own box starts nearer than the button at the far end, and is not where → goes.
+    expect(nextSpatialStop(screen.getByTestId('page'), 'right', button('Mute'))).toBe(button('Settings'));
+    expect(nextSpatialStop(screen.getByTestId('page'), 'up', button('Mute'))).toBeNull();
+  });
+
+  it('leaves a field of a dialog inside the root to the dialog', () => {
+    function Dialog() {
+      const keys = useSpatialFocus();
+      return (
+        <div role="dialog" aria-label="PIN" {...keys}>
+          <input aria-label="Code" />
+          <button type="button">OK</button>
+        </div>
+      );
+    }
+    function Shell() {
+      const keys = useSpatialFocus();
+      return (
+        <div data-testid="shell" {...keys}>
+          <button type="button">Sections</button>
+          <button type="button">Under the dialog</button>
+          <Dialog />
+        </div>
+      );
+    }
+    render(<Shell />);
+    const code = screen.getByRole('textbox', { name: 'Code' });
+    place(button('Sections'), 0, 0, 1000, 60);
+    place(code, 300, 200, 400, 40);
+    place(button('Under the dialog'), 300, 250, 400, 40);
+    place(button('OK'), 300, 300, 400, 40);
+    // The dialog's own arrows stopped on the field: the next one goes on inside the dialog.
+    expect(moveSpatialFocus(screen.getByRole('dialog'), 'down', null)).toBe(code);
+    expect(spatialStateOf(code)).toBe('passing');
+    expect(press('ArrowDown')).toBe(false);
+    expect(focused()).toBe(button('OK'));
   });
 });

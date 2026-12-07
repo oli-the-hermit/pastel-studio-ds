@@ -5,8 +5,8 @@ import { MediaRow } from '../components/MediaRow';
 import { Menu } from '../components/Menu';
 import { Modal } from '../components/Modal';
 import { TitleTile } from '../components/TitleTile';
-import { intentTarget, notePadInput, performIntent, pressIntentTarget, scrollFocused, sendKey } from './intents';
-import { spatialStateOf, useSpatialFocus } from './useSpatialFocus';
+import { intentTarget, notePadInput, padInUse, performIntent, pressIntentTarget, scrollFocused, sendKey } from './intents';
+import { SPATIAL_ENTER_EVENT, spatialStateOf, useSpatialFocus } from './useSpatialFocus';
 
 /** jsdom lays nothing out: says where an element is. */
 const place = (el: Element, left: number, top: number, width: number, height: number) => {
@@ -430,5 +430,26 @@ describe('scrollFocused', () => {
     expect(scrollFocused(0, 40, options)).toBe(true);
     expect(body.scrollBy).toHaveBeenCalledTimes(2);
     expect(page.scrollBy).not.toHaveBeenCalled();
+  });
+
+  it('comes out of a slider with accept too, and says that a gamepad is in use', () => {
+    show();
+    const entered = vi.fn();
+    document.addEventListener(SPATIAL_ENTER_EVENT, entered);
+    const slider = screen.getByRole('slider', { name: 'Volume' });
+    button('Settings').focus();
+    act('down');
+    expect(act('accept')).toBe(true);
+    expect(spatialStateOf(slider)).toBe('entered');
+    expect(entered).toHaveBeenCalledTimes(1);
+    // A remote with no Back: accept is the way out as well.
+    expect(act('accept')).toBe(true);
+    expect(spatialStateOf(slider)).toBe('passing');
+    expect(slider.getAttribute('aria-valuenow')).toBe('5');
+    document.removeEventListener(SPATIAL_ENTER_EVENT, entered);
+
+    expect(padInUse()).toBe(false);
+    notePadInput();
+    expect(padInUse()).toBe(true);
   });
 });

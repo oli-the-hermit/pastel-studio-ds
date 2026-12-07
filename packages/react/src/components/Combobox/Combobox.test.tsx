@@ -50,6 +50,23 @@ describe('Combobox', () => {
     expect(options()).toEqual(['PhotosD:\\Photos', 'ProjectsD:\\Projects']);
   });
 
+  it('stays closed when the text is written from elsewhere, as an on-screen keyboard does', () => {
+    render(
+      <>
+        <Harness />
+        <button type="button">A key</button>
+      </>,
+    );
+    screen.getByRole('button', { name: 'A key' }).focus();
+    fireEvent.change(input(), { target: { value: 'P' } });
+    expect(input().value).toBe('P');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    // Typed in the field itself, it opens as always.
+    input().focus();
+    fireEvent.change(input(), { target: { value: 'Ph' } });
+    expect(options().length).toBe(1);
+  });
+
   it('Tab into the field leaves the list closed', async () => {
     const user = userEvent.setup();
     render(

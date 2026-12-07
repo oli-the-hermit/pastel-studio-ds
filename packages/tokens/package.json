@@ -19,6 +19,7 @@
     "./fonts.css": "./src/fonts.css",
     "./reference.css": "./src/reference.css",
     "./scales.css": "./src/scales.css",
+    "./modes.css": "./src/modes.css",
     "./aliases.css": "./src/aliases.css",
     "./themes/dark.css": "./src/themes/dark.css",
     "./themes/light.css": "./src/themes/light.css",

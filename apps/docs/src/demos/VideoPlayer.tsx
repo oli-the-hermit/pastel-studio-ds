@@ -51,6 +51,7 @@ export const demo: ComponentDemo = {
     Filled: <div className="docs-gallery-span"><VideoPlayer media={still()} variant="movie" title="Tidal Lines" chapters={chapters}><SimulatedVideo time={52} /></VideoPlayer></div>,
     Overlay: <div className="docs-gallery-span"><VideoPlayer media={still()} controls="overlay" variant="movie" overline="Coastlines · Episode 2" title="Tidal Lines" chapters={chapters} onBack={noop}><SimulatedVideo time={52} /></VideoPlayer></div>,
     'With a panel': <div className="docs-gallery-span"><VideoPlayer media={still()} controls="overlay" variant="movie" overline="Coastlines · Episode 2" title="Tidal Lines" panel={<div className="docs-demo-stack"><p>Season 1</p></div>}><SimulatedVideo time={52} /></VideoPlayer></div>,
+    'D-pad': <div className="docs-gallery-span"><VideoPlayer media={still()} controls="overlay" variant="movie" overline="Coastlines · Episode 2" title="Tidal Lines" chapters={chapters} onBack={noop} dpad><SimulatedVideo time={52} /></VideoPlayer></div>,
     Fill: <div className="docs-gallery-span docs-video-pane"><VideoPlayer media={still()} controls="overlay" title="Tidal Lines" fill><SimulatedVideo time={52} /></VideoPlayer></div>,
   },
   dos: [

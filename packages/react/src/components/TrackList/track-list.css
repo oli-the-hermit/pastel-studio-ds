@@ -49,7 +49,7 @@
 }
 .ps-track-list-row:hover,
 .ps-track-list-row:focus-within { background: var(--ps-row-hover); }
-.ps-track-list-row:focus-visible { outline-offset: calc(var(--ps-ring-width) * -1); }
+.ps-track-list-row:focus-visible { outline-offset: calc(var(--ps-focus-ring-width) * -1); }
 .ps-track-list-row.is-current .ps-track-info-title,
 .ps-track-list-row.is-current .ps-track-list-num-text { color: var(--ps-accent-text); }
 /* A track that can't be played: dimmed, with the reason where its artist was. It has no play

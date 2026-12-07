@@ -22,6 +22,9 @@ export interface ToggleAction {
   onToggle: () => void;
 }
 
+/** How far an arrow key on the seek bar goes, in seconds: as ← and → on a VideoPlayer's picture. */
+const SEEK_KEY_S = 5;
+
 /** The chapter playing at time `t`. */
 export const chapterAt = (chapters: Chapter[] | undefined, t: number) =>
   chapters?.reduce<Chapter | undefined>((hit, c) => (c.start <= t ? c : hit), undefined);
@@ -119,6 +122,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
         value={media.currentTime}
         max={media.duration || 1}
         step={1}
+        keyStep={SEEK_KEY_S}
         buffered={media.buffered}
         marks={chapters?.map((c) => ({ value: c.start, label: c.title }))}
         knob={variant === 'audio' ? 'always' : 'hover'}

@@ -52,13 +52,15 @@
   transition: transform var(--ps-dur-2) var(--ps-ease-emphasized);
 }
 .ps-slider--sm .ps-slider-thumb { width: var(--ps-slider-knob-sm); height: var(--ps-slider-knob-sm); }
-.ps-slider-thumb:focus-visible { outline-offset: var(--ps-ring-width-xl); }
+.ps-slider-thumb:focus-visible,
+:root[data-ps-input='pad'] .ps-slider-thumb:focus { outline-offset: var(--ps-ring-width-xl); }
 
 /* A thin bar until you reach for it. */
 .ps-slider--knob-hover .ps-slider-thumb { transform: translate(-50%, -50%) scale(0); }
 .ps-slider--knob-hover:hover .ps-slider-thumb,
 .ps-slider--knob-hover.is-dragging .ps-slider-thumb,
-.ps-slider--knob-hover .ps-slider-thumb:focus-visible { transform: translate(-50%, -50%) scale(1); }
+.ps-slider--knob-hover .ps-slider-thumb:focus-visible,
+:root[data-ps-input='pad'] .ps-slider--knob-hover .ps-slider-thumb:focus { transform: translate(-50%, -50%) scale(1); }
 .ps-slider--knob-hover:hover .ps-slider-track,
 .ps-slider--knob-hover.is-dragging .ps-slider-track { height: calc(var(--ps-slider-height) + var(--ps-space-2)); }
 .ps-slider--sm.ps-slider--knob-hover:hover .ps-slider-track,

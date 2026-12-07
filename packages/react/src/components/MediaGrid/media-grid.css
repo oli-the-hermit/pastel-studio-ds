@@ -32,5 +32,5 @@
 .ps-media-grid-cell {
   border-radius: var(--ps-radius-xl);
   cursor: default;
-  outline-offset: var(--ps-ring-width);
+  outline-offset: var(--ps-focus-ring-width);
 }
