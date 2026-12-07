@@ -71,6 +71,7 @@ export * from './components/Equalizer';
 export * from './components/EqualizerBands';
 export * from './components/Spinner';
 export * from './components/CoverArt';
+export * from './components/Picture';
 export * from './components/TrackInfo';
 export * from './components/MediaTime';
 export * from './components/TransportControls';

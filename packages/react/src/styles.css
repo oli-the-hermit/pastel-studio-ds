@@ -55,6 +55,7 @@
 @import url('./components/EqualizerBands/equalizer-bands.css') layer(ps.components);
 @import url('./components/Spinner/spinner.css') layer(ps.components);
 @import url('./components/CoverArt/cover-art.css') layer(ps.components);
+@import url('./components/Picture/picture.css') layer(ps.components);
 @import url('./components/TrackInfo/track-info.css') layer(ps.components);
 @import url('./components/MediaTime/media-time.css') layer(ps.components);
 @import url('./components/TransportControls/transport-controls.css') layer(ps.components);

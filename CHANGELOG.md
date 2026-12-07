@@ -576,3 +576,9 @@ is a breaking change.
   from one of its controls).
 - `Combobox`: its list opens on a change only while the field has the focus, so text written from elsewhere (an
   on-screen keyboard) does not open it over the keys.
+- `Picture` (new): an image that arrives softly. It fades in once it is loaded, over whatever its frame shows
+  meanwhile; one the browser already holds is there at once, with no fade, so a page drawn again does not flicker.
+  Asked for only when it comes near the screen (`lazy`, on by default; off for what a page opens with). It is the
+  image alone: its size, shape and fit are its frame's.
+- `TitleTile`, `CoverArt`, `PersonCard` and the pictures made of several (a playlist's, a folder's) draw with
+  `Picture`: their pictures fade in as they arrive. Nothing to change where they are used.

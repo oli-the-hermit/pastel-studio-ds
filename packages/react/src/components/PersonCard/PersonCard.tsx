@@ -1,5 +1,6 @@
 import React, { forwardRef, useId, useState } from 'react';
 import { cx } from '../../lib/cx';
+import { Picture } from '../Picture';
 
 export interface PersonCardProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'role'> {
   /** The person's name. */
@@ -35,7 +36,7 @@ export const PersonCard = forwardRef<HTMLButtonElement, PersonCardProps>(({ name
       {...rest}
     >
       <span className="ps-person-card-face" aria-hidden="true">
-        {shown ? <img src={shown} alt="" draggable={false} loading="lazy" onError={() => setFailed(shown)} /> : initialsOf(name)}
+        {shown ? <Picture src={shown} onError={() => setFailed(shown)} /> : initialsOf(name)}
       </span>
       <span id={`${id}-name`} className="ps-person-card-name">{name}</span>
       {part && <span id={`${id}-part`} className="ps-person-card-part">{part}</span>}

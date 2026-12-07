@@ -1,6 +1,7 @@
 import React from 'react';
 import { IconCheck, IconWarning } from '../../icons';
 import { Mosaic, usePictures } from '../../lib/mosaic';
+import { Picture } from '../Picture';
 
 export interface TitlePictureProps {
   image?: string;
@@ -29,7 +30,7 @@ export function TitlePicture({ image, images, icon, progress, watched = false, w
       {pictures.length > 1 ? (
         <Mosaic className="ps-title-tile-mosaic" pictures={pictures} onError={onError} lazy />
       ) : pictures.length ? (
-        <img src={pictures[0]} alt="" loading="lazy" decoding="async" draggable={false} onError={() => onError(pictures[0])} />
+        <Picture src={pictures[0]} onError={() => onError(pictures[0])} />
       ) : (
         <span className="ps-title-tile-icon">{icon}</span>
       )}
