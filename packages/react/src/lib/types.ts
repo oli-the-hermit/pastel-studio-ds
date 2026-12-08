@@ -10,8 +10,10 @@ export interface Track {
   cover?: string;
   year?: number;
   explicit?: boolean;
-  /** Its number on its album. */
+  /** Its number on its album (on its disc, for an album of several). */
   number?: number;
+  /** The disc it is on, counted from 1, for an album of several. */
+  disc?: number;
   /** When it was added to a playlist (ISO date). */
   addedAt?: string;
   /** Why it can't be played, in a few words: "Can't find this file". Lists dim it and say why. */

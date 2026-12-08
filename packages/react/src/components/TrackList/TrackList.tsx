@@ -13,7 +13,7 @@ import { PlayerControl } from '../PlayerControl';
 import { useSortable } from '../SortableList';
 import { TrackInfo } from '../TrackInfo';
 
-type TrackListWords = 'trackNumber' | 'trackTitle' | 'album' | 'dateAdded' | 'duration' | 'playTrack' | 'pauseTrack' | 'trackActions' | 'dragToReorder' | 'movedTo' | 'like' | 'unlike';
+type TrackListWords = 'trackNumber' | 'trackTitle' | 'album' | 'dateAdded' | 'duration' | 'playTrack' | 'pauseTrack' | 'trackActions' | 'dragToReorder' | 'movedTo' | 'like' | 'unlike' | 'disc';
 
 export interface TrackListProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onPlay' | 'onPause'> {
   tracks: Track[];
@@ -47,6 +47,8 @@ export interface TrackListProps extends Omit<React.HTMLAttributes<HTMLDivElement
 /**
  * A list of tracks: the number (a play button on hover, the bars while playing), title and artist,
  * an optional cover, album and date, a heart, the length and a ⋮ menu. Columns fold away as it narrows.
+ * An album of several discs has a heading over each disc's tracks ("Disc 2"), and a track with no
+ * number of its own is counted on its disc.
  * With more than 200 tracks it draws only the rows near the screen, as the page or the panel
  * around it scrolls, so a library of thousands of songs stays quick.
  */
@@ -93,6 +95,18 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
       count: tracks.length,
       keep: tracks.length > WINDOWED_ROWS_THRESHOLD ? [indexOf(focusId), indexOf(sortable.draggedId)] : undefined,
     });
+    // Each track's place on its disc, for one with no number of its own; and whether there are discs to head.
+    const { onDisc, discs } = useMemo(() => {
+      const counted = new Map<number, number>();
+      const onDisc = tracks.map((t) => {
+        const n = (counted.get(t.disc ?? 1) ?? 0) + 1;
+        counted.set(t.disc ?? 1, n);
+        return n;
+      });
+      return { onDisc, discs: counted.size > 1 };
+    }, [tracks]);
+    // A long list draws only some rows, all of one height: it has no headings.
+    const headed = discs && !rows.windowed;
     return (
       <div
         ref={ref}
@@ -138,7 +152,12 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
             // A track that can't be played says why where its artist was, and is never played.
             const unavailable = t.unavailable || undefined;
             const activate = () => (unavailable ? onUnavailable?.(t) : onPlay(t));
-            return (
+            const disc = headed && (i === 0 || (tracks[i - 1].disc ?? 1) !== (t.disc ?? 1)) && (
+              <li key={`disc-${i}`} className="ps-track-list-disc" role="none">
+                <span role="heading" aria-level={3}>{labels.disc.replace('{disc}', String(t.disc ?? 1))}</span>
+              </li>
+            );
+            const row = (
               <li
                 key={t.id}
                 className={cx(
@@ -165,7 +184,7 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
               >
                 {drag && <IconGrip className="ps-track-list-grip" title={labels.dragToReorder} />}
                 <span className="ps-track-list-num">
-                  <span className="ps-track-list-num-text">{current ? <Equalizer playing={isPlaying} size={14} /> : t.number ?? i + 1}</span>
+                  <span className="ps-track-list-num-text">{current ? <Equalizer playing={isPlaying} size={14} /> : t.number ?? onDisc[i]}</span>
                   {!unavailable && (
                     <PlayerControl
                       className="ps-track-list-num-play"
@@ -195,6 +214,14 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
                   {rowActions && <Menu ariaLabel={named(labels.trackActions, t)} items={rowActions(t)} triggerSize="xs" />}
                 </span>
               </li>
+            );
+            return disc ? (
+              <React.Fragment key={t.id}>
+                {disc}
+                {row}
+              </React.Fragment>
+            ) : (
+              row
             );
           })}
         </ol>

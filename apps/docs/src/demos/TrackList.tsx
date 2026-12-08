@@ -60,6 +60,7 @@ export const demo: ComponentDemo = {
       tracks: playlist.map((t, i) => (i % 2 ? { ...t, unavailable: i === 1 ? "Can't find this file" : 'The drive is not connected' } : t)),
       columns: { cover: true, album: true },
     }),
+    Discs: still({ tracks: album.tracks.slice(0, 4).map((t, i) => ({ ...t, disc: i < 2 ? 1 : 2, number: undefined })) }),
   },
   variants: {
     Album: still({ tracks: album.tracks }),

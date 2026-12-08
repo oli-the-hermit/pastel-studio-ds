@@ -11,6 +11,7 @@ export const meta: ComponentMeta = {
     { name: 'Liked', description: 'A liked track keeps its filled heart showing; the others show the heart on hover.' },
     { name: 'Long list', description: 'With more than 200 tracks only the rows near the screen are drawn, as the page or the panel around the list scrolls; the rest are stood for by empty space of their height. Nothing else changes: the focused row and a dragged row stay drawn, and rows can be played, liked and moved as before.' },
     { name: 'Unavailable', description: 'A track with `unavailable` (the reason, e.g. "Can\'t find this file") is dimmed and shows the reason where its artist was. It has no play button; a double click or Enter calls `onUnavailable` in place of `onPlay`. Its menu, its heart and reordering still work.' },
+    { name: 'Discs', description: 'Tracks of more than one `disc`: a heading ("Disc 2") over each disc\'s tracks, and a track with no `number` is counted on its own disc. A long list (more than 200 tracks) has no headings.' },
   ],
   variants: [
     { name: 'Album', description: 'Number, title, heart, length and menu.' },
@@ -22,7 +23,7 @@ export const meta: ComponentMeta = {
     { keys: 'Enter', action: 'Plays the focused row; on an unavailable one, calls `onUnavailable`.' },
     { keys: 'Alt + ↑ / ↓', action: 'Moves the focused row, when `onReorder` is given, and says where it went.' },
   ],
-  labels: ['trackNumber', 'trackTitle', 'album', 'dateAdded', 'duration', 'playTrack', 'pauseTrack', 'trackActions', 'dragToReorder', 'movedTo', 'like', 'unlike'],
+  labels: ['trackNumber', 'trackTitle', 'album', 'dateAdded', 'duration', 'playTrack', 'pauseTrack', 'trackActions', 'dragToReorder', 'movedTo', 'like', 'unlike', 'disc'],
   aria: [
     'An ordered list; each row is focusable and named "Title, Artist, 3:20".',
     'In a long list only some rows are in the page, so each has `aria-posinset` and `aria-setsize` and says its place in the whole list; the space that stands for the others is hidden from assistive technology.',
@@ -31,6 +32,7 @@ export const meta: ComponentMeta = {
     'The loaded track has `aria-current`. A double click also plays a row.',
     'A move from the keyboard is announced in a polite live region: "Moved to position 2 of 12".',
     'An unavailable row adds the reason to its name: "Title, Artist, 3:20, Can\'t find this file".',
+    'A disc\'s heading is a level 3 heading in an item of no role of its own, so the list counts only its tracks.',
   ],
   related: ['PlayQueue', 'LikeButton', 'SortableList'],
 };
