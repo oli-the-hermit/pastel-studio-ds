@@ -1,0 +1,457 @@
+// Runs in the page (headless Chromium): reads what the browser drew under an element into a tree
+// the Figma plugin can rebuild. Every box keeps its place and size as drawn (relative to the root),
+// its fills, borders, corners, shadows and blur; text keeps its words and each run's font and
+// colour; an <svg> is kept as SVG with its colours written in; a picture is kept as a JPEG or
+// PNG. A flex row or column also says how it is laid out, so the plugin can try auto layout and
+// keep it only when it puts everything where the browser did.
+//
+// Exposed as window.__figmaWalk(root, { skipRootBox }) → { node, images }.
+(() => {
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'LINK', 'META', 'HEAD', 'TITLE']);
+  const INLINE = new Set(['inline', 'contents']);
+  const round = (v) => Math.round(v * 100) / 100;
+
+  // ── Colours ──
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const ctx2d = canvas.getContext('2d', { willReadFrequently: true });
+  /** Any CSS colour → [r, g, b, a] (0–1), or null when it draws nothing. */
+  function rgba(css) {
+    if (!css || css === 'transparent' || css === 'none') return null;
+    let m = css.match(/^rgba?\(([^)]+)\)$/);
+    if (!m) {
+      // color(srgb …), oklch(…), color-mix(…): let the canvas resolve it.
+      ctx2d.clearRect(0, 0, 1, 1);
+      ctx2d.fillStyle = '#000';
+      ctx2d.fillStyle = css;
+      ctx2d.fillRect(0, 0, 1, 1);
+      const d = ctx2d.getImageData(0, 0, 1, 1).data;
+      if (d[3] === 0) return null;
+      return [d[0] / 255, d[1] / 255, d[2] / 255, round(d[3] / 255)];
+    }
+    const p = m[1].split(/[\s,/]+/).filter(Boolean).map((v, i) => (v.endsWith('%') ? (parseFloat(v) / 100) * (i < 3 ? 255 : 1) : Number(v)));
+    if (p.some((v) => Number.isNaN(v))) return null;
+    const a = p.length > 3 ? p[3] : 1;
+    if (a === 0) return null;
+    return [p[0] / 255, p[1] / 255, p[2] / 255, round(a)];
+  }
+
+  /** Splits a comma list at the top level (not inside parentheses). */
+  function splitTop(s) {
+    const out = []; let depth = 0, start = 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (c === '(') depth++;
+      else if (c === ')') depth--;
+      else if (c === ',' && depth === 0) { out.push(s.slice(start, i).trim()); start = i + 1; }
+    }
+    out.push(s.slice(start).trim());
+    return out.filter(Boolean);
+  }
+
+  function shadows(css) {
+    if (!css || css === 'none') return [];
+    return splitTop(css).map((one) => {
+      const color = one.match(/(rgba?\([^)]*\)|#[0-9a-f]+|color\([^)]*\))/i);
+      const rest = one.replace(color ? color[0] : '', '').trim();
+      const inset = /\binset\b/.test(rest);
+      const n = rest.replace('inset', '').trim().split(/\s+/).map(parseFloat).filter((v) => !Number.isNaN(v));
+      const c = rgba(color ? color[0] : 'rgba(0,0,0,1)');
+      if (!c) return null;
+      return { inset, x: n[0] || 0, y: n[1] || 0, blur: n[2] || 0, spread: n[3] || 0, color: c };
+    }).filter(Boolean);
+  }
+
+  /** linear-gradient(…) → { angle (CSS degrees), stops: [{ at: 0–1, color }] }, or null. */
+  function linearGradient(css) {
+    const m = css.match(/^linear-gradient\((.*)\)$/);
+    if (!m) return null;
+    const parts = splitTop(m[1]);
+    let angle = 180;
+    const first = parts[0];
+    if (/^-?[\d.]+(deg|turn|rad)$/.test(first)) {
+      const v = parseFloat(first);
+      angle = first.endsWith('turn') ? v * 360 : first.endsWith('rad') ? (v * 180) / Math.PI : v;
+      parts.shift();
+    } else if (first.startsWith('to ')) {
+      const dir = first.slice(3).trim();
+      angle = { top: 0, right: 90, bottom: 180, left: 270, 'top right': 45, 'right top': 45, 'bottom right': 135, 'right bottom': 135, 'bottom left': 225, 'left bottom': 225, 'top left': 315, 'left top': 315 }[dir] ?? 180;
+      parts.shift();
+    }
+    const stops = parts.map((p) => {
+      const col = p.match(/(rgba?\([^)]*\)|#[0-9a-f]+|color\([^)]*\)|transparent)/i);
+      const at = p.replace(col ? col[0] : '', '').trim();
+      const c = col && col[0] === 'transparent' ? [0, 0, 0, 0] : rgba(col ? col[0] : '') || [0, 0, 0, 0];
+      return { at: at.endsWith('%') ? parseFloat(at) / 100 : null, color: c };
+    });
+    stops.forEach((s, i) => { if (s.at === null) s.at = i === 0 ? 0 : i === stops.length - 1 ? 1 : null; });
+    // Stops without a place are spread evenly between their neighbours.
+    for (let i = 1; i < stops.length - 1; i++) {
+      if (stops[i].at !== null) continue;
+      let j = i; while (stops[j].at === null) j++;
+      const a = stops[i - 1].at, b = stops[j].at;
+      for (let k = i; k < j; k++) stops[k].at = a + ((b - a) * (k - i + 1)) / (j - i + 1);
+    }
+    return { angle, stops };
+  }
+
+  // ── Pictures ──
+  const images = {};
+  let imageCount = 0;
+  const imageKeys = new Map();
+  /**
+   * A picture, by its address: the capture fetches its bytes outside the page (drawing many pictures
+   * into canvases here crashes the page). Each address is kept once.
+   */
+  function picture(src) {
+    if (!src) return null;
+    if (imageKeys.has(src)) return imageKeys.get(src);
+    const id = `img${++imageCount}`;
+    images[id] = new URL(src, location.href).href;
+    imageKeys.set(src, id);
+    return id;
+  }
+  function urlOf(bg) {
+    const m = bg.match(/url\(["']?([^"')]+)["']?\)/);
+    return m ? m[1] : null;
+  }
+
+  // ── Text ──
+  const FONT_STYLE = (w, italic) => {
+    const name = w >= 800 ? 'ExtraBold' : w >= 700 ? 'Bold' : w >= 600 ? 'SemiBold' : w >= 500 ? 'Medium' : w >= 400 ? 'Regular' : w >= 300 ? 'Light' : 'Thin';
+    return italic ? (name === 'Regular' ? 'Italic' : `${name} Italic`) : name;
+  };
+  function fontFamily(css) {
+    const first = css.split(',')[0].trim().replace(/^["']|["']$/g, '');
+    return first.replace(/ Variable$/, '');
+  }
+  function runStyle(cs) {
+    const size = parseFloat(cs.fontSize);
+    const lh = cs.lineHeight === 'normal' ? null : parseFloat(cs.lineHeight);
+    const ls = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing);
+    return {
+      family: fontFamily(cs.fontFamily),
+      style: FONT_STYLE(parseInt(cs.fontWeight, 10) || 400, cs.fontStyle === 'italic'),
+      size,
+      lh,
+      ls,
+      color: rgba(cs.color) || [0, 0, 0, 0],
+      deco: cs.textDecorationLine.includes('underline') ? 'UNDERLINE' : cs.textDecorationLine.includes('line-through') ? 'STRIKETHROUGH' : null,
+      tcase: { uppercase: 'UPPER', lowercase: 'LOWER', capitalize: 'TITLE' }[cs.textTransform] || null,
+    };
+  }
+
+  const visibleStyle = (cs) => cs.display !== 'none' && cs.visibility !== 'hidden' && cs.visibility !== 'collapse';
+
+  /** An element that only holds words (and inline elements without boxes of their own). */
+  function isTextOnly(el, cs) {
+    if (el.tagName === 'svg' || el.tagName === 'IMG' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return false;
+    let hasText = false;
+    for (const child of el.childNodes) {
+      if (child.nodeType === 3) { if (child.textContent.trim()) hasText = true; continue; }
+      if (child.nodeType !== 1) continue;
+      const ccs = getComputedStyle(child);
+      if (!visibleStyle(ccs)) continue;
+      if (!INLINE.has(ccs.display) || child.tagName === 'svg' || child.tagName === 'IMG' || hasBox(ccs)) return false;
+      if (!isTextOnly(child, ccs) && child.textContent.trim()) return false;
+      if (child.textContent.trim()) hasText = true;
+    }
+    return hasText;
+  }
+
+  /** Text runs of an element made only of words: each with its own style. */
+  function runsOf(el, out = []) {
+    for (const child of el.childNodes) {
+      if (child.nodeType === 3) {
+        const t = child.textContent.replace(/\s+/g, ' ');
+        if (t) out.push({ text: t, style: runStyle(getComputedStyle(child.parentElement)) });
+      } else if (child.nodeType === 1) {
+        const ccs = getComputedStyle(child);
+        if (!visibleStyle(ccs)) continue;
+        if (child.tagName === 'BR') { out.push({ text: '\n', style: runStyle(ccs) }); continue; }
+        runsOf(child, out);
+      }
+    }
+    return out;
+  }
+
+  function lineCount(range) {
+    const tops = new Set();
+    for (const r of range.getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
+    return tops.size;
+  }
+
+  function textNode(el, cs, rootBox, name) {
+    const parts = runsOf(el);
+    // White space at the ends is dropped, as the browser does
+    while (parts.length && !parts[0].text.trim()) parts.shift();
+    while (parts.length && !parts[parts.length - 1].text.trim()) parts.pop();
+    if (!parts.length) return null;
+    parts[0].text = parts[0].text.replace(/^\s+/, '');
+    parts[parts.length - 1].text = parts[parts.length - 1].text.replace(/\s+$/, '');
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return null;
+    const lines = lineCount(range);
+    const box = el.getBoundingClientRect();
+    const pad = { l: parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), r: parseFloat(cs.paddingRight) + parseFloat(cs.borderRightWidth) };
+    const ellipsis = cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1;
+    const clamp = parseInt(cs.webkitLineClamp, 10);
+    const fixed = lines > 1 || ellipsis || (cs.textAlign !== 'start' && cs.textAlign !== 'left' && cs.display !== 'inline');
+    const contentW = box.width - pad.l - pad.r;
+    let x = r.left, w = r.width;
+    if (fixed) { x = box.left + pad.l; w = contentW; }
+    let chars = '', runs = [];
+    for (const p of parts) { runs.push({ s: chars.length, e: chars.length + p.text.length, ...p.style }); chars += p.text; }
+    return {
+      t: 'text', n: name, chars, runs,
+      x: round(x - rootBox.left), y: round(r.top - rootBox.top), w: round(Math.max(1, w)), h: round(r.height),
+      align: { center: 'CENTER', right: 'RIGHT', end: 'RIGHT', justify: 'JUSTIFIED' }[cs.textAlign] || 'LEFT',
+      resize: fixed ? 'HEIGHT' : 'WIDTH_AND_HEIGHT', lines,
+      truncate: ellipsis || clamp > 0 ? { lines: clamp > 0 ? clamp : 1 } : null,
+      o: parseFloat(cs.opacity) < 1 ? parseFloat(cs.opacity) : undefined,
+    };
+  }
+
+  // ── Boxes ──
+  function hasBox(cs) {
+    if (rgba(cs.backgroundColor)) return true;
+    if (cs.backgroundImage && cs.backgroundImage !== 'none') return true;
+    if (cs.boxShadow && cs.boxShadow !== 'none') return true;
+    for (const s of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== 'none') return true;
+    if (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) > 0) return true;
+    return false;
+  }
+
+  function boxStyle(el, cs, w, h) {
+    const out = {};
+    const fills = [];
+    const bg = rgba(cs.backgroundColor);
+    // background-image layers are drawn over the colour; Figma lists the bottom first.
+    const layers = cs.backgroundImage && cs.backgroundImage !== 'none' ? splitTop(cs.backgroundImage).reverse() : [];
+    if (bg) fills.push({ k: 'solid', c: bg });
+    for (const layer of layers) {
+      const g = linearGradient(layer);
+      if (g) { fills.push({ k: 'linear', ...g }); continue; }
+      const url = urlOf(layer);
+      if (url) {
+        const id = picture(url);
+        if (id) fills.push({ k: 'image', id, fit: cs.backgroundSize === 'contain' ? 'FIT' : 'FILL' });
+      }
+    }
+    if (fills.length) out.fill = fills;
+    const sides = ['Top', 'Right', 'Bottom', 'Left'].map((s) => (cs[`border${s}Style`] !== 'none' ? parseFloat(cs[`border${s}Width`]) : 0));
+    if (sides.some((v) => v > 0)) {
+      const i = sides.findIndex((v) => v > 0);
+      const c = rgba(cs[`border${['Top', 'Right', 'Bottom', 'Left'][i]}Color`]);
+      if (c) out.stroke = { c, w: sides, dash: /dash|dot/.test(cs.borderTopStyle) ? [4, 3] : null };
+    }
+    const radius = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].map((k) => Math.min(parseFloat(cs[`border${k}Radius`]) || 0, w / 2, h / 2));
+    if (radius.some((v) => v > 0)) out.r = radius.map(round);
+    const fx = shadows(cs.boxShadow);
+    const blur = cs.backdropFilter && cs.backdropFilter.match(/blur\(([\d.]+)px\)/);
+    if (blur) fx.push({ blurBg: parseFloat(blur[1]) });
+    const lblur = cs.filter && cs.filter.match(/blur\(([\d.]+)px\)/);
+    if (lblur) fx.push({ blurLayer: parseFloat(lblur[1]) });
+    if (fx.length) out.fx = fx;
+    const o = parseFloat(cs.opacity);
+    if (o < 1) out.o = o;
+    if (cs.overflow !== 'visible' || cs.overflowX !== 'visible' || cs.overflowY !== 'visible') out.clip = true;
+    if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') out.blend = cs.mixBlendMode.toUpperCase().replace('-', '_');
+    return out;
+  }
+
+  /** How a flex box lays out its children, for the plugin to try as auto layout. */
+  function flexOf(cs) {
+    if (cs.display !== 'flex' && cs.display !== 'inline-flex') return null;
+    if (cs.flexWrap !== 'nowrap') return null;
+    const row = cs.flexDirection === 'row';
+    if (cs.flexDirection !== 'row' && cs.flexDirection !== 'column') return null;
+    const gap = parseFloat(row ? cs.columnGap : cs.rowGap) || 0;
+    const just = { 'flex-start': 'MIN', start: 'MIN', normal: 'MIN', left: 'MIN', center: 'CENTER', 'flex-end': 'MAX', end: 'MAX', right: 'MAX', 'space-between': 'SPACE_BETWEEN' }[cs.justifyContent];
+    const align = { 'flex-start': 'MIN', start: 'MIN', center: 'CENTER', 'flex-end': 'MAX', end: 'MAX', baseline: 'BASELINE', normal: 'STRETCH', stretch: 'STRETCH' }[cs.alignItems];
+    if (!just || !align) return null;
+    return {
+      dir: row ? 'HORIZONTAL' : 'VERTICAL', gap: round(gap), main: just, cross: align,
+      pad: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map((v) => round(parseFloat(v))),
+      border: ['Top', 'Right', 'Bottom', 'Left'].map((s) => (cs[`border${s}Style`] !== 'none' ? round(parseFloat(cs[`border${s}Width`])) : 0)),
+    };
+  }
+
+  function svgNode(el, rootBox, name) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return null;
+    const clone = el.cloneNode(true);
+    const src = [el, ...el.querySelectorAll('*')];
+    const dst = [clone, ...clone.querySelectorAll('*')];
+    src.forEach((s, i) => {
+      const cs = getComputedStyle(s);
+      const d = dst[i];
+      if (cs.display === 'none') { d.remove(); return; }
+      for (const prop of ['fill', 'stroke']) {
+        const v = cs[prop];
+        if (v && v !== 'none' && !v.startsWith('url(')) { const c = rgba(v); d.setAttribute(prop, c ? `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})` : 'none'); if (c && c[3] < 1) d.setAttribute(`${prop}-opacity`, String(c[3])); }
+        else if (v === 'none') d.setAttribute(prop, 'none');
+      }
+      if (cs.strokeWidth && s.tagName !== 'svg') d.setAttribute('stroke-width', cs.strokeWidth.replace('px', ''));
+      for (const a of ['stroke-linecap', 'stroke-linejoin']) { const v = cs.getPropertyValue(a); if (v) d.setAttribute(a, v); }
+      if (parseFloat(cs.opacity) < 1 && s !== el) d.setAttribute('opacity', cs.opacity);
+      d.removeAttribute('class');
+      d.removeAttribute('style');
+    });
+    clone.setAttribute('width', String(round(r.width)));
+    clone.setAttribute('height', String(round(r.height)));
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const cs = getComputedStyle(el);
+    return { t: 'svg', n: name, svg: clone.outerHTML, x: round(r.left - rootBox.left), y: round(r.top - rootBox.top), w: round(r.width), h: round(r.height), o: parseFloat(cs.opacity) < 1 ? parseFloat(cs.opacity) : undefined };
+  }
+
+  function nameOf(el) {
+    const cls = [...el.classList].find((c) => c.startsWith('ps-')) || el.classList[0];
+    const label = el.getAttribute('aria-label');
+    return cls ? cls : label ? `${el.tagName.toLowerCase()} "${label}"` : el.tagName.toLowerCase();
+  }
+
+  /** ::before and ::after that draw something: a box with a colour or a border, or a few characters. */
+  function pseudo(el, which, box, rootBox) {
+    const cs = getComputedStyle(el, which);
+    if (!cs || cs.content === 'none' || cs.content === 'normal' || !visibleStyle(cs)) return null;
+    const text = cs.content.startsWith('"') ? cs.content.slice(1, -1) : '';
+    const w = parseFloat(cs.width), h = parseFloat(cs.height);
+    const style = boxStyle(el, cs, w || 0, h || 0);
+    if (cs.position !== 'absolute' && cs.position !== 'fixed') return null;   // in-flow ones are rare here; skipped
+    if (!(w > 0 && h > 0)) return null;
+    const ecs = getComputedStyle(el);
+    const bl = parseFloat(ecs.borderLeftWidth), bt = parseFloat(ecs.borderTopWidth);
+    let left = parseFloat(cs.left), top = parseFloat(cs.top);
+    if (Number.isNaN(left)) left = box.width - bl - parseFloat(ecs.borderRightWidth) - parseFloat(cs.right) - w;
+    if (Number.isNaN(top)) top = box.height - bt - parseFloat(ecs.borderBottomWidth) - parseFloat(cs.bottom) - h;
+    if (Number.isNaN(left) || Number.isNaN(top)) return null;
+    if (!style.fill && !style.stroke && !text) return null;
+    return { t: 'frame', n: which, x: round(box.left - rootBox.left + bl + left), y: round(box.top - rootBox.top + bt + top), w: round(w), h: round(h), ...style, kids: [], abs: true };
+  }
+
+  function walk(el, rootBox, isRoot, opts) {
+    const cs = getComputedStyle(el);
+    if (!visibleStyle(cs) || SKIP_TAGS.has(el.tagName)) return null;
+    if (cs.display === 'contents') {
+      const kids = [];
+      for (const c of el.children) { const k = walk(c, rootBox, false, opts); if (k) kids.push(...(Array.isArray(k) ? k : [k])); }
+      return kids;
+    }
+    if (parseFloat(cs.opacity) === 0 && !isRoot) return null;
+    const name = nameOf(el);
+    const box = el.getBoundingClientRect();
+    // A screen keeps only what lies on it: a box wholly outside is left out (a library's long grid).
+    if (opts.box && !isRoot && box.width > 0 && box.height > 0 && outside(box, opts.box)) return null;
+    if (el.tagName === 'svg') return svgNode(el, rootBox, name);
+    if (el.tagName === 'IMG') {
+      if (box.width === 0 || box.height === 0) return null;
+      const id = el.naturalWidth ? picture(el.currentSrc || el.src) : null;
+      const style = boxStyle(el, cs, box.width, box.height);
+      const fit = cs.objectFit === 'contain' ? 'FIT' : 'FILL';
+      return { t: 'frame', n: name, x: round(box.left - rootBox.left), y: round(box.top - rootBox.top), w: round(box.width), h: round(box.height), ...style, fill: [...(style.fill || []), ...(id ? [{ k: 'image', id, fit }] : [])], kids: [] };
+    }
+    if (el.tagName === 'VIDEO' || el.tagName === 'CANVAS' || el.tagName === 'IFRAME') {
+      return { t: 'frame', n: name, x: round(box.left - rootBox.left), y: round(box.top - rootBox.top), w: round(box.width), h: round(box.height), fill: [{ k: 'solid', c: [0, 0, 0, 1] }], kids: [] };
+    }
+    const style = isRoot && opts.skipRootBox ? {} : boxStyle(el, cs, box.width, box.height);
+    const drawsPseudo = !!(pseudo(el, '::before', box, rootBox) || pseudo(el, '::after', box, rootBox));
+    if (isTextOnly(el, cs) && !hasBox(cs) && !(style.fx && style.fx.length) && !drawsPseudo) {
+      const t = textNode(el, cs, rootBox, name);
+      if (t) return t;
+    }
+    const node = { t: 'frame', n: name, x: round(box.left - rootBox.left), y: round(box.top - rootBox.top), w: round(box.width), h: round(box.height), ...style, kids: [] };
+    const flex = flexOf(cs);
+    if (flex && !(isRoot && opts.skipRootBox)) node.flex = flex;
+    const before = pseudo(el, '::before', box, rootBox);
+    if (before) node.kids.push(before);
+    // Form fields: what they show (their value or placeholder) as text
+    if ((el.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'color', 'file', 'hidden'].includes(el.type)) || el.tagName === 'TEXTAREA') {
+      const shown = el.value || el.placeholder;
+      if (shown) {
+        const pcs = el.value ? cs : getComputedStyle(el, '::placeholder');
+        const st = runStyle(pcs);
+        const pl = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+        const lh = st.lh || st.size * 1.25;
+        node.kids.push({ t: 'text', n: el.value ? 'value' : 'placeholder', chars: el.type === 'password' ? '•'.repeat(shown.length) : shown, runs: [{ s: 0, e: shown.length, ...st }],
+          x: round(box.left - rootBox.left + pl), y: round(box.top - rootBox.top + (box.height - lh) / 2), w: round(box.width - pl - parseFloat(cs.paddingRight)), h: round(lh), align: 'LEFT', resize: 'HEIGHT', truncate: { lines: 1 } });
+      }
+      delete node.flex;
+    }
+    for (const child of el.childNodes) {
+      if (child.nodeType === 3) {
+        // Words beside boxes: each piece of text is its own layer
+        const text = child.textContent.replace(/\s+/g, ' ').trim();
+        if (!text) continue;
+        const range = document.createRange();
+        range.selectNodeContents(child);
+        const r = range.getBoundingClientRect();
+        if (r.width === 0) continue;
+        const st = runStyle(cs);
+        node.kids.push({ t: 'text', n: 'text', chars: text, runs: [{ s: 0, e: text.length, ...st }], x: round(r.left - rootBox.left), y: round(r.top - rootBox.top), w: round(r.width), h: round(r.height), align: 'LEFT', resize: lineCount(range) > 1 ? 'HEIGHT' : 'WIDTH_AND_HEIGHT', lines: lineCount(range) });
+        // In a flex box loose words are a flex item of their own, so auto layout can still hold them
+        continue;
+      }
+      if (child.nodeType !== 1) continue;
+      const k = walk(child, rootBox, false, opts);
+      if (!k) continue;
+      for (const one of Array.isArray(k) ? k : [k]) {
+        const ccs = child.nodeType === 1 ? getComputedStyle(child) : null;
+        // Children taken out of the flow, or with margins, are placed by hand
+        if (ccs && (ccs.position === 'absolute' || ccs.position === 'fixed' || ccs.position === 'sticky')) one.abs = true;
+        if (ccs && ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(ccs[`margin${s}`]) !== 0)) one.margin = true;
+        if (ccs && ccs.position === 'relative' && (parseFloat(ccs.top) || parseFloat(ccs.left))) one.margin = true;
+        if (ccs) { one.grow = parseFloat(ccs.flexGrow) > 0 ? 1 : 0; one.self = ccs.alignSelf; }
+        node.kids.push(one);
+      }
+    }
+    const after = pseudo(el, '::after', box, rootBox);
+    if (after) node.kids.push(after);
+    // A box that draws nothing and holds one thing of its own size is that thing
+    if (!isRoot && !node.fill && !node.stroke && !node.fx && !node.clip && node.o === undefined && node.kids.length === 1) {
+      const only = node.kids[0];
+      if (Math.abs(only.x - node.x) < 0.5 && Math.abs(only.y - node.y) < 0.5 && Math.abs(only.w - node.w) < 0.5 && Math.abs(only.h - node.h) < 0.5) {
+        if (only.t === 'frame' && !only.n.startsWith('ps-') && node.n.startsWith('ps-')) only.n = node.n;
+        return only;
+      }
+    }
+    if (!isRoot && node.kids.length === 0 && !node.fill && !node.stroke && !node.fx) return null;
+    return node;
+  }
+
+  const outside = (b, area) => b.right <= area.left || b.bottom <= area.top || b.left >= area.left + area.width || b.top >= area.top + area.height;
+
+  window.__figmaWalk = async (root, opts = {}) => {
+    // Wait for the pictures that are shown (at most 8 s): a lazy picture off screen never loads, and
+    // waiting on hundreds of them at once crashes the page.
+    const shown = [...root.querySelectorAll('img')].filter((img) => !img.complete && !(opts.box && outside(img.getBoundingClientRect(), opts.box)));
+    await Promise.race([
+      Promise.all(shown.map((img) => img.decode().catch(() => null))),
+      new Promise((r) => setTimeout(r, 8000)),
+    ]);
+    for (const k of Object.keys(images)) delete images[k];
+    imageKeys.clear();
+    const rootBox = opts.box || root.getBoundingClientRect();
+    const node = walk(root, rootBox, true, opts);
+    return { node: Array.isArray(node) ? { t: 'frame', n: 'root', x: 0, y: 0, w: rootBox.width, h: rootBox.height, kids: node } : node, images: { ...images } };
+  };
+
+  /** Every --ps-* custom property that the stylesheets declare, with its value on the root now. */
+  window.__figmaTokens = () => {
+    const names = new Set();
+    const visit = (rules) => {
+      for (const rule of rules) {
+        if (rule.style) for (const p of rule.style) if (p.startsWith('--ps-')) names.add(p);
+        if (rule.cssRules) visit(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) { try { visit(sheet.cssRules); } catch { /* another origin */ } }
+    const cs = getComputedStyle(document.documentElement);
+    const out = {};
+    for (const n of names) out[n] = cs.getPropertyValue(n).trim();
+    return out;
+  };
+  window.__figmaColor = rgba;
+})();
