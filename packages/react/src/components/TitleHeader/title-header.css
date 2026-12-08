@@ -153,6 +153,8 @@
 }
 /* A title as it is drawn: wide ones and tall ones take about the same room. */
 .ps-title-header-title.is-drawn { line-height: 0; }
+/* Light and dark turned over; turning the hues half way round keeps the colours what they were. */
+.ps-title-header-title.is-inverted > img { filter: invert(1) hue-rotate(180deg); }
 .ps-title-header-title > img { max-width: min(100%, clamp(420px, 28cqi, 640px)); max-height: clamp(128px, 9cqi, 208px); object-fit: contain; object-position: left bottom; }
 .ps-title-header-facts {
   display: flex;

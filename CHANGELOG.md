@@ -584,3 +584,5 @@ is a breaking change.
   `Picture`: their pictures fade in as they arrive. Nothing to change where they are used.
 - `Track` has `disc`, the disc it is on. `TrackList` heads each disc of an album of several ("Disc 2", the new word
   `disc`), and counts a track with no `number` on its own disc. A long list (more than 200 tracks) has no headings.
+- `TitleHeader` has `logoInverted`: the logo's light and dark turned over, its colours kept, for a logo picked by the
+  person whose tone does not read on the theme (a dark one on the dark theme).
