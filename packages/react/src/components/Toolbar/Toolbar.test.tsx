@@ -40,4 +40,17 @@ describe('Toolbar', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Search'));
     expect(onKeyDown).toHaveBeenCalled();
   });
+
+  it('leaves an arrow that a control inside has already used', async () => {
+    const user = userEvent.setup();
+    render(
+      <Toolbar label="Music">
+        <button type="button" onKeyDown={(e) => { if (e.key === 'ArrowRight') e.preventDefault(); }}>Songs</button>
+        <button type="button">Sort</button>
+      </Toolbar>,
+    );
+    screen.getByText('Songs').focus();
+    await user.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(screen.getByText('Songs'));
+  });
 });
