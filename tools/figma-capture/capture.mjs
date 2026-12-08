@@ -103,7 +103,7 @@ async function fetchImages(page, images) {
       if (!kind) { notes.add(`A picture Figma can't read (${type || 'unknown'}) was left out: ${url.slice(0, 80)}`); continue; }
       out[id] = `data:${kind};base64,${body.toString('base64')}`;
     } catch (err) {
-      notes.add(`A picture could not be fetched: ${url.slice(0, 80)}`);
+      notes.add(`A picture could not be fetched (${err.message}): ${url.slice(0, 80)}`);
     }
   }
   return out;

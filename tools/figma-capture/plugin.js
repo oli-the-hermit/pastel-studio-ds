@@ -23,7 +23,7 @@ async function font(family, style) {
   if (fontCache.has(key)) return fontCache.get(key);
   const tries = [{ family, style }, { family, style: style.replace(' Italic', '') }, { family, style: 'Regular' }, { family: 'Inter', style }, { family: 'Inter', style: 'Regular' }];
   for (const f of tries) {
-    try { await figma.loadFontAsync(f); fontCache.set(key, f); if (f.family !== family || f.style !== style) warn(`Font ${family} ${style} is not in Figma here: ${f.family} ${f.style} used instead.`); return f; } catch (e) { /* next */ }
+    try { await figma.loadFontAsync(f); fontCache.set(key, f); if (f.family !== family || f.style !== style) warn(`Font ${family} ${style} is not in Figma here: ${f.family} ${f.style} used instead.`); return f; } catch { /* next */ }
   }
   throw new Error(`No font could be loaded for ${family} ${style}`);
 }
@@ -110,7 +110,7 @@ function colorPaint(c, cl, app) {
   else { const list = byDark[app].get(key(c)); if (list && list.length === 1) v = list[0]; }
   if (!v) return p;
   p.opacity = 1;
-  try { return figma.variables.setBoundVariableForPaint(p, 'color', v); } catch (e) { return paint(c); }
+  try { return figma.variables.setBoundVariableForPaint(p, 'color', v); } catch { return paint(c); }
 }
 
 // ── Pictures ──
@@ -163,7 +163,7 @@ function effectsOf(n) {
 function setEffects(node, list) {
   if (!list.length) return;
   try { node.effects = list; }
-  catch (e) {
+  catch {
     // Newer Figma wants blurType on blurs, older refuses it
     try { node.effects = list.map((x) => (x.type.endsWith('BLUR') ? Object.assign({}, x, { blurType: 'NORMAL' }) : x)); } catch (e2) { warn(`Effects left out on ${node.name}: ${e2.message}`); }
   }
@@ -198,7 +198,7 @@ async function buildText(n, px, py, app) {
   const y = n.y - (lh - content) / 2;
   if (n.resize === 'HEIGHT') { t.textAutoResize = 'HEIGHT'; t.resize(size(n.w + 0.5), size(lines * lh)); }
   else t.textAutoResize = 'WIDTH_AND_HEIGHT';
-  if (n.truncate) { try { t.textTruncation = 'ENDING'; t.maxLines = n.truncate.lines; t.textAutoResize = 'NONE'; t.resize(size(n.w), size(n.truncate.lines * lh)); } catch (e) { /* older Figma */ } }
+  if (n.truncate) { try { t.textTruncation = 'ENDING'; t.maxLines = n.truncate.lines; t.textAutoResize = 'NONE'; t.resize(size(n.w), size(n.truncate.lines * lh)); } catch { /* older Figma */ } }
   t.x = n.x - px; t.y = y - py;
   if (n.o !== undefined) t.opacity = n.o;
   // The browser's size, for checks outside Figma (Figma measures its text itself)
@@ -237,12 +237,12 @@ async function buildFrame(n, px, py, app, make) {
     if (tl === tr && tr === br && br === bl) {
       f.cornerRadius = tl;
       const v = sizeVars.radius.get(tl);
-      if (v) { try { for (const c of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']) f.setBoundVariable(c, v); } catch (e) { /* kept as a number */ } }
+      if (v) { try { for (const c of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']) f.setBoundVariable(c, v); } catch { /* kept as a number */ } }
     } else { f.topLeftRadius = tl; f.topRightRadius = tr; f.bottomRightRadius = br; f.bottomLeftRadius = bl; }
   }
   setEffects(f, effectsOf(n));
   if (n.o !== undefined) f.opacity = n.o;
-  if (n.blend) { try { f.blendMode = n.blend; } catch (e) { /* not a Figma blend */ } }
+  if (n.blend) { try { f.blendMode = n.blend; } catch { /* not a Figma blend */ } }
   for (const k of n.kids || []) {
     const child = await build(k, n.x, n.y, app);
     if (child) f.appendChild(child);
@@ -287,10 +287,10 @@ function tryAutoLayout(f, n) {
     const off = expect.some((e) => Math.abs(e.c.x - e.x) > 1.5 || Math.abs(e.c.y - e.y) > 1.5 || Math.abs(e.c.width - e.w) > 1.5 || Math.abs(e.c.height - e.h) > 1.5);
     if (!off) {
       const g = sizeVars.space.get(fl.gap);
-      if (g && fl.gap > 0) { try { f.setBoundVariable('itemSpacing', g); } catch (e) { /* kept as a number */ } }
+      if (g && fl.gap > 0) { try { f.setBoundVariable('itemSpacing', g); } catch { /* kept as a number */ } }
       return;
     }
-  } catch (e) { /* fall through: drawn by hand */ }
+  } catch { /* fall through: drawn by hand */ }
   f.layoutMode = 'NONE';
   for (const e of expect) { e.c.x = e.x; e.c.y = e.y; if (e.c.type !== 'TEXT') e.c.resizeWithoutConstraints(size(e.w), size(e.h)); }
 }
@@ -353,7 +353,7 @@ async function components(only) {
     if (x > 0 && x + section.width > ROW) { x = 0; y += rowH + GAP; rowH = 0; }
     section.x = x; section.y = y;
     x += section.width + GAP; rowH = Math.max(rowH, section.height);
-    if (modes['studio-dark']) { try { section.setExplicitVariableModeForCollection(colorCollection, modes['studio-dark']); } catch (e) { /* default mode */ } }
+    if (modes['studio-dark']) { try { section.setExplicitVariableModeForCollection(colorCollection, modes['studio-dark']); } catch { /* default mode */ } }
     if (++done % 4 === 0) { figma.notify(`Components: ${done}…`, { timeout: 800 }); await tick(); }
   }
   return done;
@@ -372,7 +372,7 @@ async function screens() {
         f.name = s.name;
         f.x = x; f.y = 0; x += f.width + 160;
         p.appendChild(f);
-        if (modes[`${id}-dark`]) { try { f.setExplicitVariableModeForCollection(colorCollection, modes[`${id}-dark`]); } catch (e) { /* default mode */ } }
+        if (modes[`${id}-dark`]) { try { f.setExplicitVariableModeForCollection(colorCollection, modes[`${id}-dark`]); } catch { /* default mode */ } }
         count++;
         await tick();
       } catch (e) { warn(`${app.app} / ${s.name}: ${e.message}`); }

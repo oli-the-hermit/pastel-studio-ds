@@ -25,12 +25,12 @@ class Node {
     this.layoutGrow = 0; this.layoutAlign = 'INHERIT'; this._positioning = 'AUTO'; this.boundVariables = {}; this.explicitModes = {};
     if (['PAGE', 'FRAME', 'COMPONENT', 'COMPONENT_SET', 'SECTION'].includes(type)) this.children = [];
   }
-  get x() { this.parent && this.parent._relayout(); return this._x; }
+  get x() { this.parent?._relayout(); return this._x; }
   set x(v) { this._x = num(v, `${this.name}.x`); }
-  get y() { this.parent && this.parent._relayout(); return this._y; }
+  get y() { this.parent?._relayout(); return this._y; }
   set y(v) { this._y = num(v, `${this.name}.y`); }
-  get width() { this.parent && this.parent._relayout(); return this._w; }
-  get height() { this.parent && this.parent._relayout(); return this._h; }
+  get width() { this.parent?._relayout(); return this._w; }
+  get height() { this.parent?._relayout(); return this._h; }
   setPluginData(k, v) { (this._pd || (this._pd = {}))[k] = v; if (k === 'browserSize' && this.type === 'TEXT') { const [w, h] = v.split(' ').map(Number); if (this.textAutoResize === 'WIDTH_AND_HEIGHT') this._w = w; if (this.textAutoResize !== 'NONE') this._h = h; } }
   getPluginData(k) { return (this._pd || {})[k] || ''; }
   get layoutMode() { return this._layoutMode; }
@@ -184,7 +184,7 @@ export function toSvg(node) {
   const draw = (n) => {
     if (!n.visible) return '';
     const x = n._x, y = n._y, w = n._w, h = n._h;
-    n.parent && n.parent._relayout && n.parent._relayout();
+    n.parent?._relayout?.();
     if (n.type === 'TEXT') {
       const spans = (n._spans || []);
       const at = (i, k) => { let v; for (const s of spans) if (s.k === k && s.s <= i && i < s.e) v = s.v; return v; };

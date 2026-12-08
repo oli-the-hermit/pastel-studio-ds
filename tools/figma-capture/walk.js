@@ -144,7 +144,7 @@
   const visibleStyle = (cs) => cs.display !== 'none' && cs.visibility !== 'hidden' && cs.visibility !== 'collapse';
 
   /** An element that only holds words (and inline elements without boxes of their own). */
-  function isTextOnly(el, cs) {
+  function isTextOnly(el, _cs) {
     if (el.tagName === 'svg' || el.tagName === 'IMG' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return false;
     let hasText = false;
     for (const child of el.childNodes) {
