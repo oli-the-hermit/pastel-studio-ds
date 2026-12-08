@@ -32,6 +32,14 @@ describe('TitleHeader', () => {
     expect(heading().querySelector('img')).toBeNull();
   });
 
+  it('turns a logo’s light and dark over when asked, and only a drawn one', () => {
+    const { rerender } = render(<TitleHeader title="Harbour at dusk" logo="logo.png" logoInverted />);
+    const heading = () => screen.getByRole('heading', { name: 'Harbour at dusk' });
+    expect(heading().className).toBe('ps-title-header-title is-drawn is-inverted');
+    rerender(<TitleHeader title="Harbour at dusk" logoInverted />);
+    expect(heading().className).toBe('ps-title-header-title');
+  });
+
   it('shows only what it is given', () => {
     const { container } = render(<TitleHeader title="Harbour at dusk" />);
     expect(part(container, 'text')?.children).toHaveLength(1);

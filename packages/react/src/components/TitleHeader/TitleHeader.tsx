@@ -12,6 +12,11 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
    * that shows on the page's surface: a white one needs the dark theme. When it fails to load, the name.
    */
   logo?: string;
+  /**
+   * The logo drawn with its light and dark turned over, its colours kept: a dark one on the dark theme, a white one
+   * on the light. For a logo the person picked themselves that does not read on the page's surface as it is.
+   */
+  logoInverted?: boolean;
   /** A short line above the title, in capitals: the kind of title, e.g. "Film", "Series". */
   overline?: string;
   /** Short facts under the title, joined with a middle dot: "2001", "1 h 52 min", "Drama, Mystery". */
@@ -88,7 +93,7 @@ const given = (node: React.ReactNode) => node !== undefined && node !== null && 
  * rating, the overview and the buttons, over a wide picture that fades into the page.
  */
 export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
-  ({ title, logo, overline, facts, badges, rating, summary, backdrop, backdropFocus, poster, icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
+  ({ title, logo, logoInverted, overline, facts, badges, rating, summary, backdrop, backdropFocus, poster, icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
     // A picture that failed is not asked for again; another address is.
     const [failed, setFailed] = useState(NONE);
     const fail = (address: string) => setFailed((now) => (now.has(address) ? now : new Set(now).add(address)));
@@ -127,7 +132,7 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
           )}
           <div className="ps-title-header-text">
             {overline && <p className="ps-title-header-overline">{overline}</p>}
-            <Title className={cx('ps-title-header-title', drawn && 'is-drawn')}>
+            <Title className={cx('ps-title-header-title', drawn && 'is-drawn', drawn && logoInverted && 'is-inverted')}>
               {drawn ? <img src={drawn} alt={title} draggable={false} onError={() => fail(drawn)} /> : title}
             </Title>
             {(!!facts?.length || !!badges?.length || chip) && (

@@ -77,6 +77,19 @@ describe('TrackList', () => {
     expect(screen.getByRole('menuitem', { name: 'Find the file' })).toBeTruthy();
   });
 
+  it('heads each disc of an album of several and counts a track with no number on its own disc', () => {
+    const { container, rerender } = render(
+      <TrackList tracks={[tracks[0], { ...tracks[1], disc: 1, number: undefined }, { ...tracks[2], disc: 2, number: undefined }, { ...t('d', 'Harbor Lights', 2), disc: 2 }]} onPlay={noop} labels={{ disc: 'Disque {disc}' }} />
+    );
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Disque 1', 'Disque 2']);
+    // The headings are not tracks: the list counts four items, in order after their heading.
+    expect(rows()).toHaveLength(4);
+    expect([...container.querySelectorAll('.ps-track-list-rows > li')].map((li) => li.textContent?.slice(0, 8))).toEqual(['Disque 1', '1Signal ', '2Low Tid', 'Disque 2', '1Northbo', '2Harbor ']);
+    // One disc: no heading.
+    rerender(<TrackList tracks={tracks.map((x) => ({ ...x, disc: 1 }))} onPlay={noop} />);
+    expect(screen.queryAllByRole('heading')).toHaveLength(0);
+  });
+
   it('leaves an unavailable track alone when nothing handles it, and still moves it', async () => {
     const onPlay = vi.fn();
     const user = userEvent.setup();

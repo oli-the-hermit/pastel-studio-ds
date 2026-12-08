@@ -38,6 +38,16 @@
 /* A gap is never what the browser holds still when the page changes (scroll anchoring): as the
    rows around it change, it would take the scroll position with it. */
 .ps-track-list-gap { flex: none; overflow-anchor: none; }
+/* The heading over a disc's tracks, on an album of several: as quiet as the row of column names. */
+.ps-track-list-disc {
+  padding: var(--ps-space-16) var(--ps-space-8) var(--ps-space-4);
+  color: var(--ps-text-2);
+  font-size: var(--ps-font-size-xs);
+  font-weight: var(--ps-font-weight-bold);
+  letter-spacing: var(--ps-tracking-caps);
+  text-transform: uppercase;
+}
+.ps-track-list-disc:first-child { padding-top: var(--ps-space-4); }
 
 .ps-track-list-row {
   position: relative;

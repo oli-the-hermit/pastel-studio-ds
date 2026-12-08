@@ -129,6 +129,7 @@ export const defaultLabels = {
   playTrack: 'Play {title}',
   pauseTrack: 'Pause {title}',
   trackActions: 'More actions for {title}',
+  disc: 'Disc {disc}',
   player: 'Player',
   nothingPlaying: 'Nothing playing',
   seek: 'Seek',

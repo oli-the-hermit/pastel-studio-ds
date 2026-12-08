@@ -10,7 +10,7 @@ export const meta: ComponentMeta = {
     { name: 'Without a backdrop', description: 'No `backdrop`, or one that fails to load: the same poster and text with nothing behind, and no empty band above them.' },
     { name: 'No poster', description: 'Without `poster`, or when it fails to load, `icon` sits in its place on a quiet surface. With neither, the text starts at the left edge.' },
     { name: 'With a rating', description: '`rating` is a chip beside the facts: the source, then the score in the primary text color.' },
-    { name: 'With a logo', description: '`logo` shows the title as it is drawn in place of its name in type; the heading is still named by `title`. One that fails to load gives way to the name.' },
+    { name: 'With a logo', description: '`logo` shows the title as it is drawn in place of its name in type; the heading is still named by `title`. One that fails to load gives way to the name. With `logoInverted` its light and dark are turned over, its colours kept: a logo picked by the person whose tone does not read on this theme.' },
     { name: 'With stars', description: '`rating.stars` (0 to 5) puts the score on a line of its own: five ochre stars filled that far, the score, then its source.' },
     { name: 'With tools', description: '`tools` sit in a dock at the top right corner, over the picture: what can be done about the title itself.' },
     { name: 'With a second column', description: '`aside` is a column at the far end, a fifth of the width, standing on the same line as the text\'s end; under the text when there is no room beside it.' },

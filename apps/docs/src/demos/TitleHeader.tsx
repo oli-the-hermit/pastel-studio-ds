@@ -64,7 +64,12 @@ export const demo: ComponentDemo = {
       </>
     ),
     'With a rating': frame(<TitleHeader overline="Series" title="A walk in the dunes" facts={['2024', '2 seasons']} rating={{ value: '92%', source: 'Critics', label: 'Critics score 92 percent' }} headingLevel={3} />),
-    'With a logo': frame(<TitleHeader {...film} logo={wordmark} headingLevel={3} actions={play} />),
+    'With a logo': (
+      <>
+        {frame(<TitleHeader {...film} logo={wordmark} headingLevel={3} actions={play} />)}
+        {frame(<TitleHeader {...film} logo={wordmark} logoInverted headingLevel={3} actions={play} />)}
+      </>
+    ),
     'With stars': frame(<TitleHeader {...film} rating={{ ...film.rating, stars: 3.9 }} headingLevel={3} actions={play} />),
     'With tools': frame(
       <TitleHeader
