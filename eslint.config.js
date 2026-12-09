@@ -6,7 +6,7 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', 'documentation/**', '**/src-tauri/**', 'apps/comfyui/pack/web/**', 'tools/figma-file/code.js']
+    ignores: ['**/dist/**', '**/node_modules/**', 'documentation/**', '**/src-tauri/**', 'apps/comfyui/pack/web/**', 'tools/figma-file/code.js', 'tools/figma-capture/code.js']
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -45,5 +45,19 @@ export default tseslint.config(
     // A Figma development plugin: one classic script run inside Figma, where `figma` is a global
     files: ['tools/figma-library/**/*.js'],
     languageOptions: { sourceType: 'script', globals: { figma: 'readonly', console: 'readonly' } }
+  },
+  {
+    // figma-capture: walk.js runs in the page, capture.mjs hands functions to the page too, and
+    // plugin.js runs in Figma after the captured DATA (code.js = DATA + plugin.js)
+    files: ['tools/figma-capture/walk.js'],
+    languageOptions: { sourceType: 'script', globals: globals.browser }
+  },
+  {
+    files: ['tools/figma-capture/capture.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } }
+  },
+  {
+    files: ['tools/figma-capture/plugin.js'],
+    languageOptions: { sourceType: 'script', globals: { figma: 'readonly', DATA: 'readonly', console: 'readonly', setTimeout: 'readonly' } }
   }
 );
