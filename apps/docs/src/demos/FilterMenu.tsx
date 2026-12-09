@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { FilterChips, FilterMenu } from '@pastel-studio/react';
+import { FilterChips, FilterMenu, MediaBadge } from '@pastel-studio/react';
 import type { ComponentDemo } from './types';
 
 const noop = () => {};
 const decades = ['1970s', '1980s', '1990s', '2000s', '2010s', '2020s'].map((label) => ({ value: label, label }));
 const pictures = [
-  { value: 'uhd', label: '4K', count: 18 },
-  { value: 'fhd', label: 'Full HD', count: 231 },
-  { value: 'hd', label: 'HD', count: 96 },
-  { value: 'sd', label: 'SD', count: 40 },
-  { value: 'hdr', label: 'HDR', count: 12 },
+  { value: 'uhd', label: 'Ultra HD', count: 18, icon: <MediaBadge>4K</MediaBadge> },
+  { value: 'fhd', label: 'Full HD', count: 231, icon: <MediaBadge>1080p</MediaBadge> },
+  { value: 'hd', label: 'HD', count: 96, icon: <MediaBadge>720p</MediaBadge> },
+  { value: 'sd', label: 'SD', count: 40, icon: <MediaBadge>SD</MediaBadge> },
+  { value: 'hdr', label: 'High dynamic range', count: 12, icon: <MediaBadge>HDR</MediaBadge> },
 ];
 const watch = [
   { value: 'all', label: 'All' },
@@ -26,7 +26,7 @@ function Demo() {
       <div className="docs-demo-row">
         <FilterChips ariaLabel="Watched" options={watch} value={seen} onChange={setSeen} />
         <FilterMenu label="Decade" options={decades} value={decade} onChange={setDecade} />
-        <FilterMenu label="Picture" options={pictures} value={picture} onChange={setPicture} />
+        <FilterMenu label="Resolution" options={pictures} value={picture} onChange={setPicture} />
       </div>
       <span className="docs-demo-status" role="status">
         {[...decade, ...picture].join(', ') || 'Nothing filtered'}
@@ -41,7 +41,8 @@ export const demo: ComponentDemo = {
     'Nothing chosen': <FilterMenu label="Decade" options={decades} value={[]} onChange={noop} />,
     'In use': <FilterMenu label="Decade" options={decades} value={['1990s', '2000s']} onChange={noop} />,
     Open: <FilterMenu label="Decade" options={decades} value={['1990s']} onChange={noop} />,
-    'With counts': <FilterMenu label="Picture" options={pictures} value={['uhd']} onChange={noop} />,
+    'With counts': <FilterMenu label="Resolution" options={pictures.map(({ icon: _, ...o }) => o)} value={['uhd']} onChange={noop} />,
+    'With logos': <FilterMenu label="Resolution" options={pictures} value={['uhd', 'hdr']} onChange={noop} />,
     'Many chosen': <FilterMenu label="Decade" options={decades} value={decades.map((d) => d.value)} onChange={noop} />,
   },
   variants: {

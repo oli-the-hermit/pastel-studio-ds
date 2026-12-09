@@ -10,6 +10,7 @@ export const meta: ComponentMeta = {
     { name: 'In use', description: 'With values chosen the chip takes the accent container and names them, in the options\' order: "1990s, 2000s".' },
     { name: 'Open', description: 'A list with a tick for each value. It stays open while values are ticked; Escape or a click outside closes it.' },
     { name: 'With counts', description: 'An option\'s `count` shows as a quieter number at the end of its row.' },
+    { name: 'With logos', description: 'An option\'s `icon` (a MediaBadge: "4K", "HDR") comes before its words; the tick then sits at the row\'s end.' },
     { name: 'Many chosen', description: 'Words past the chip\'s width limit end with an ellipsis; the tooltip has them all.' },
   ],
   variants: [

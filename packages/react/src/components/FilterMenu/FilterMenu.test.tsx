@@ -70,4 +70,18 @@ describe('FilterMenu', () => {
     const chip = screen.getByRole('button', { name: 'Decade: 1990s' });
     expect(chip.className).toBe('ps-filter-menu ps-filter-menu--lg is-chosen mine');
   });
+
+  it('puts an option\'s icon before its words and keeps the tick', async () => {
+    const user = userEvent.setup();
+    const options = [
+      { value: 'uhd', label: 'Ultra HD', icon: <b>4K</b> },
+      { value: 'hd', label: 'HD', icon: <b>720p</b> },
+    ];
+    render(<FilterMenu label="Resolution" options={options} value={['uhd']} onChange={() => {}} />);
+    await user.click(screen.getByRole('button', { name: 'Resolution: Ultra HD' }));
+    const rows = screen.getAllByRole('menuitemcheckbox');
+    expect(rows.map((r) => r.querySelector('.ps-menu-item-icon')?.textContent)).toEqual(['4K', '720p']);
+    expect(rows.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    expect(rows[0].querySelector('.ps-menu-item-check')).not.toBeNull();
+  });
 });
