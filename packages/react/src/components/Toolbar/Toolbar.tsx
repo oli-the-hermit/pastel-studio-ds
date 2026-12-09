@@ -18,7 +18,8 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(({ label, classN
     className={cx('ps-toolbar', className)}
     onKeyDown={(e) => {
       onKeyDown?.(e);
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      // A control inside that moves on the arrows itself (chips, a segmented control) has the key already
+      if (e.defaultPrevented || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
       if ((e.target as HTMLElement).closest('input, [role="slider"]')) return;
       const list = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)'));
       const i = list.indexOf(e.target as HTMLElement);

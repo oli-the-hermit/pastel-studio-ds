@@ -47,6 +47,7 @@ export * from './components/MenuBar';
 export * from './components/ContextMenu';
 export * from './components/Modal';
 export * from './components/Card';
+export * from './components/BrowseLayout';
 export * from './components/Chip';
 export * from './components/IconSwap';
 export * from './components/ProgressBar';

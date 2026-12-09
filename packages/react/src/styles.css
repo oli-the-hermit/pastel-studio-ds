@@ -96,6 +96,7 @@
 @import url('./components/Checkbox/checkbox.css') layer(ps.components);
 @import url('./components/StatusChip/status-chip.css') layer(ps.components);
 @import url('./components/ActionRow/action-row.css') layer(ps.components);
+@import url('./components/BrowseLayout/browse-layout.css') layer(ps.components);
 @import url('./components/ConfirmModal/confirm-modal.css') layer(ps.components);
 @import url('./components/FormLayout/form-layout.css') layer(ps.components);
 @import url('./components/FormActions/form-actions.css') layer(ps.components);
