@@ -71,6 +71,7 @@ export const defaultLabels = {
   colorSlate: 'Slate',
   copy: 'Copy',
   back: 'Back',
+  backTo: 'Back to {name}',
   actions: 'Actions',
   moreActions: 'More actions',
   menuBar: 'Menu bar',

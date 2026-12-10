@@ -19,6 +19,8 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
   logoInverted?: boolean;
   /** A short line above the title, in capitals: the kind of title, e.g. "Film", "Series". */
   overline?: string;
+  /** Right under the title, before the facts: where it belongs, as a `Breadcrumb` (its section, its category, its saga). */
+  path?: React.ReactNode;
   /** Short facts under the title, joined with a middle dot: "2001", "1 h 52 min", "Drama, Mystery". */
   facts?: string[];
   /** After the facts, each in an outline: "PG-13", "4K", "HDR10", "5.1". */
@@ -93,7 +95,7 @@ const given = (node: React.ReactNode) => node !== undefined && node !== null && 
  * rating, the overview and the buttons, over a wide picture that fades into the page.
  */
 export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
-  ({ title, logo, logoInverted, overline, facts, badges, rating, summary, backdrop, backdropFocus, poster, icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
+  ({ title, logo, logoInverted, overline, path, facts, badges, rating, summary, backdrop, backdropFocus, poster, icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
     // A picture that failed is not asked for again; another address is.
     const [failed, setFailed] = useState(NONE);
     const fail = (address: string) => setFailed((now) => (now.has(address) ? now : new Set(now).add(address)));
@@ -135,6 +137,7 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
             <Title className={cx('ps-title-header-title', drawn && 'is-drawn', drawn && logoInverted && 'is-inverted')}>
               {drawn ? <img src={drawn} alt={title} draggable={false} onError={() => fail(drawn)} /> : title}
             </Title>
+            {given(path) && <div className="ps-title-header-path">{path}</div>}
             {(!!facts?.length || !!badges?.length || chip) && (
               <div className="ps-title-header-facts">
                 {!!facts?.length && <span>{facts.join(' · ')}</span>}

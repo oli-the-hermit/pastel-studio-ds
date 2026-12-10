@@ -586,3 +586,9 @@ is a breaking change.
   `disc`), and counts a track with no `number` on its own disc. A long list (more than 200 tracks) has no headings.
 - `TitleHeader` has `logoInverted`: the logo's light and dark turned over, its colours kept, for a logo picked by the
   person whose tone does not read on the theme (a dark one on the dark theme).
+- `HistoryNav`: Back and Forward for pages that open one over another. Back is a chevron with the name of where it
+  goes (`backLabel`; a bare chevron without it), Forward a chevron that is disabled while nothing is ahead
+  (`forward={false}` leaves it out); `size="sm"` for smaller chevrons. New word `backTo` ("Back to {name}", the
+  tooltip). The page keeps the history and the keys.
+- `Breadcrumb`: where a page belongs, as a line of quiet links with a chevron between them. `TitleHeader` has `path`,
+  a line right under the title and before the facts, for one.

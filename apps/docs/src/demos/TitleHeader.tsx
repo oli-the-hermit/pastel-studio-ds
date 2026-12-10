@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, IconButton, IconFileVideo, IconInfo, IconPlay, IconRefresh, IconSearch, IconSettings, TextButton, TitleHeader } from '@pastel-studio/react';
+import { Breadcrumb, Button, IconButton, IconFileVideo, IconInfo, IconPlay, IconRefresh, IconSearch, IconSettings, TextButton, TitleHeader } from '@pastel-studio/react';
 import { covers } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
 
@@ -105,6 +105,14 @@ export const demo: ComponentDemo = {
   variants: {
     'Title only': frame(<TitleHeader title="Untitled film" headingLevel={3} />),
     Narrow: frame(<TitleHeader {...film} headingLevel={3} actions={play} />, true),
+    'With its path': frame(
+      <TitleHeader
+        {...film}
+        headingLevel={3}
+        actions={play}
+        path={<Breadcrumb label="Where it belongs" items={[{ id: 'movies', label: 'Movies' }, { id: 'drama', label: 'Drama' }, { id: 'saga', label: 'The harbour films' }]} onNavigate={() => {}} />}
+      />
+    ),
   },
   dos: [
     'Put one at the top of a film or series page, with `headingLevel={1}` when its title is the page\'s title.',

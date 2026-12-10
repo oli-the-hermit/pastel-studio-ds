@@ -20,6 +20,7 @@ export const meta: ComponentMeta = {
   variants: [
     { name: 'Title only', description: 'Only `title` is required: the overline, the facts, the rating, the overview, the pictures, the actions and the last line are each optional.' },
     { name: 'Narrow', description: 'Under 640px wide the poster is smaller and sits above the text, and the backdrop is the band above them.' },
+    { name: 'With its path', description: '`path` is a line right under the title, before the facts: where it belongs, as a `Breadcrumb` (its section, its category, its saga).' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves through the buttons in `actions`, then anything in the last line and in the second column, then the tools.' },

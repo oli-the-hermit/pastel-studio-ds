@@ -156,6 +156,8 @@
 /* Light and dark turned over; turning the hues half way round keeps the colours what they were. */
 .ps-title-header-title.is-inverted > img { filter: invert(1) hue-rotate(180deg); }
 .ps-title-header-title > img { max-width: min(100%, clamp(420px, 28cqi, 640px)); max-height: clamp(128px, 9cqi, 208px); object-fit: contain; object-position: left bottom; }
+/* Where the title belongs: part of its name, so closer to it than the facts are. */
+.ps-title-header-path { max-width: 100%; margin-top: calc(var(--ps-space-8) * -1); }
 .ps-title-header-facts {
   display: flex;
   flex-wrap: wrap;

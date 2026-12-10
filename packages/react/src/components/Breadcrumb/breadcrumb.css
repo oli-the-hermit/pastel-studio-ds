@@ -1,0 +1,27 @@
+/* ── Breadcrumb: where a page belongs, as a line of quiet links ── */
+.ps-breadcrumb { min-width: 0; max-width: 100%; }
+/* The first link's words start where the text around it starts: its padding hangs out to the left. */
+.ps-breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  margin-inline-start: calc(var(--ps-space-8) * -1);
+  list-style: none;
+}
+.ps-breadcrumb-item { display: flex; align-items: center; min-width: 0; }
+.ps-breadcrumb-link {
+  min-width: 0;
+  height: var(--ps-button-height-xs);
+  padding: 0 var(--ps-space-8);
+  overflow: hidden;
+  border-radius: var(--ps-radius-pill);
+  color: var(--ps-text-2);
+  font-size: var(--ps-font-size-sm);
+  font-weight: var(--ps-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background var(--ps-transition), color var(--ps-transition);
+}
+.ps-breadcrumb-link:hover { background: var(--ps-field-hover); color: var(--ps-text-1); }
+.ps-breadcrumb-separator { display: grid; flex: none; place-items: center; width: var(--ps-space-12); height: var(--ps-button-height-xs); color: var(--ps-text-3); }
