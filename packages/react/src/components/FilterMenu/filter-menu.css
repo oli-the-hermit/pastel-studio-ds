@@ -28,3 +28,6 @@
 .ps-filter-menu.is-chosen { background: var(--ps-accent-container); color: var(--ps-on-accent-container); }
 .ps-filter-menu-words { max-width: var(--ps-filter-menu-words); overflow: hidden; text-overflow: ellipsis; }
 .ps-filter-menu > svg { flex: none; }
+/* A list whose values have logos (a resolution's "1080p"): the logos get a column as wide as the widest, so the words
+   line up after them. */
+.ps-filter-menu-list--logos .ps-menu-item-icon { width: auto; min-width: 48px; justify-items: start; }

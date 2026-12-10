@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { IconChevronDown } from '../../icons';
 import { cx } from '../../lib/cx';
 import { Menu } from '../Menu';
@@ -7,6 +8,8 @@ export interface FilterMenuOption<T extends string> {
   label: string;
   /** How many items it would leave: a quieter number at the row's end. */
   count?: number;
+  /** A small picture before the words (a MediaBadge for a resolution: "4K"); the tick then goes to the row's end. */
+  icon?: ReactNode;
 }
 
 export interface FilterMenuProps<T extends string> {
@@ -32,10 +35,12 @@ export interface FilterMenuProps<T extends string> {
 export function FilterMenu<T extends string>({ label, options, value, onChange, size = 'md', align = 'start', className }: FilterMenuProps<T>) {
   const chosen = options.filter((o) => value.includes(o.value));
   const words = chosen.map((o) => o.label).join(', ');
+  const logos = options.some((o) => o.icon != null);
   const toggled = (v: T) => options.filter((o) => (o.value === v ? !value.includes(v) : value.includes(o.value))).map((o) => o.value);
   return (
     <Menu
       align={align}
+      menuClassName={logos ? 'ps-filter-menu-list--logos' : undefined}
       ariaLabel={chosen.length > 0 ? `${label}: ${words}` : label}
       triggerClassName={cx('ps-filter-menu', size === 'lg' && 'ps-filter-menu--lg', chosen.length > 0 && 'is-chosen', className)}
       trigger={
@@ -47,6 +52,7 @@ export function FilterMenu<T extends string>({ label, options, value, onChange, 
       items={options.map((o) => ({
         key: o.value,
         label: o.label,
+        icon: o.icon,
         hint: o.count === undefined ? undefined : String(o.count),
         checked: value.includes(o.value),
         keepOpen: true,
