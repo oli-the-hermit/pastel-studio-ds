@@ -1,0 +1,11 @@
+/* ── HistoryNav: Back, with the name of where it goes, and Forward ── */
+.ps-history-nav { display: inline-flex; align-items: center; gap: var(--ps-space-2); min-width: 0; max-width: 100%; }
+/* The chevron stands closer to the edge than the words would. */
+.ps-history-nav-back { min-width: 0; padding-inline-start: var(--ps-space-6); }
+.ps-history-nav-back > svg { flex: none; }
+.ps-history-nav-back:disabled { color: var(--ps-text-3); }
+.ps-history-nav-back:disabled:hover { background: none; color: var(--ps-text-3); }
+/* Small: Back with a name is as high as the small chevron beside it. */
+.ps-history-nav--sm .ps-history-nav-back { min-height: var(--ps-icon-button-size-sm); padding-block: 0; }
+/* A long name is cut: the tooltip says it whole. */
+.ps-history-nav-name { max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

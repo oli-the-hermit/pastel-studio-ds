@@ -40,6 +40,8 @@ export * from './icons';
 export * from './components/Button';
 export * from './components/IconButton';
 export * from './components/TextButton';
+export * from './components/HistoryNav';
+export * from './components/Breadcrumb';
 export * from './components/Popover';
 export * from './components/Combobox';
 export * from './components/Menu';

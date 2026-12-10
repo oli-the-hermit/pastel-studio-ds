@@ -60,6 +60,14 @@ describe('TitleHeader', () => {
     expect(part(container, 'facts')).toBeNull();
   });
 
+  it('puts where it belongs right under the title, before the facts', () => {
+    const { container } = render(<TitleHeader title="Alien" overline="Film" path={<nav aria-label="Where it belongs">Movies</nav>} facts={['1979']} />);
+    expect(screen.getByRole('navigation', { name: 'Where it belongs' }).parentElement?.className).toBe('ps-title-header-path');
+    expect(Array.from(part(container, 'text')!.children, (el) => el.className)).toEqual([
+      'ps-title-header-overline', 'ps-title-header-title', 'ps-title-header-path', 'ps-title-header-facts',
+    ]);
+  });
+
   it('shows the rating as a chip beside the facts, named by its label when it has one', () => {
     const { container, rerender } = render(<TitleHeader title="a" facts={['2001']} rating={{ value: '7.8', source: 'IMDb', label: 'IMDb rating 7.8 out of 10' }} />);
     const chip = screen.getByRole('img', { name: 'IMDb rating 7.8 out of 10' });
