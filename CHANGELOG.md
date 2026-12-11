@@ -592,3 +592,15 @@ is a breaking change.
   tooltip). The page keeps the history and the keys.
 - `Breadcrumb`: where a page belongs, as a line of quiet links with a chevron between them. `TitleHeader` has `path`,
   a line right under the title and before the facts, for one.
+- `ListRow`: `actions` puts a row's own controls at its end, beside its button and in the chevron's place (a ⋮
+  `Menu`, one or two small buttons); `as="div"` is a row that shows something and opens nothing, with `children`
+  for a line of chips under the description; `pictureShape="square"` for an album's cover.
+- `Modal`: `size` (`md`, `lg`, `xl`; `wide` stays as `lg`) with the new token `--ps-modal-max-width-xl`, and
+  `description`, a line under the title that also describes the dialog to a screen reader.
+- `Checkbox`: `label` writes what it checks off beside it, the box and the words in one `<label>`.
+- `TitleHeader`: `posterShape="round"` for someone's face: a circle, smaller than a poster.
+- `FactList`: what is known about one thing as names and values, beside each other or in rows. `DetailsPane` draws
+  its facts with it (the classes `ps-details-pane-facts` and `ps-details-pane-fact` are gone).
+- `Notice`: a sentence that stays on the page where it applies, in four tones, with what to do about it.
+- `ShortcutList`: every key an app knows, in groups, for the Shortcuts page of Help.
+- A `ListPickerPanel` in a `Modal` fills the dialog's width by itself.

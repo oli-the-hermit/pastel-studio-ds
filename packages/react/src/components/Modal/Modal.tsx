@@ -14,7 +14,14 @@ export interface ModalProps {
   title: string;
   /** Called by the close button, and by Escape when `dismissible`. */
   onClose: () => void;
-  /** A wider dialog, for content with two columns or a long form. */
+  /** A line under the title, in quieter type: what the dialog is about ("3 files in Harbour at dusk"). */
+  description?: string;
+  /**
+   * How wide it may be: `md` for a question or a short form, `lg` for two columns or a long form, `xl` for a table
+   * or a grid of pictures. It never passes the window's width.
+   */
+  size?: 'md' | 'lg' | 'xl';
+  /** The same as `size="lg"`; `size` wins when both are given. */
   wide?: boolean;
   /**
    * When true, Escape also closes the modal. Form modals leave this off so typed
@@ -38,11 +45,13 @@ export interface ModalProps {
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 /** A dialog over the page: a title, a close button and whatever it asks or shows. */
-export function Modal({ isOpen, title, onClose, wide = false, dismissible = false, children, className, initialFocus, labels: ownLabels }: ModalProps) {
+export function Modal({ isOpen, title, description, onClose, size, wide = false, dismissible = false, children, className, initialFocus, labels: ownLabels }: ModalProps) {
   const labels = useLabels(ownLabels);
   const initialFocusRef = useRef(initialFocus);
   initialFocusRef.current = initialFocus;
   const titleId = useId();
+  const descriptionId = useId();
+  const width = size ?? (wide ? 'lg' : 'md');
   const modalRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -50,8 +59,8 @@ export function Modal({ isOpen, title, onClose, wide = false, dismissible = fals
   // Keep the last content on screen while the exit animation plays.
   const [mounted, setMounted] = useState(isOpen);
   useBlockingOverlay(isOpen || mounted);
-  const lastRef = useRef({ title, children });
-  if (isOpen) lastRef.current = { title, children };
+  const lastRef = useRef({ title, description, children });
+  if (isOpen) lastRef.current = { title, description, children };
 
   // What had the focus when it opened, noted before a child takes it (`autoFocus` does so before any effect).
   const openerRef = useRef<HTMLElement | null>(null);
@@ -132,23 +141,27 @@ export function Modal({ isOpen, title, onClose, wide = false, dismissible = fals
   };
 
   if (!isOpen && !mounted) return null;
-  const shown = isOpen ? { title, children } : lastRef.current;
+  const shown = isOpen ? { title, description, children } : lastRef.current;
 
   return (
     <InPortal>
     <div className={cx('ps-modal-backdrop', !isOpen && 'is-closing')} aria-hidden={!isOpen || undefined}>
       <div
         ref={modalRef}
-        className={cx('ps-modal', wide && 'ps-modal--wide', className)}
+        className={cx('ps-modal', width === 'lg' && 'ps-modal--wide', width === 'xl' && 'ps-modal--xl', className)}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={shown.description ? descriptionId : undefined}
         tabIndex={-1}
         onKeyDown={keepFocusInside}
         onKeyDownCapture={arrows.onKeyDownCapture}
       >
         <div className="ps-modal-header">
-          <h3 className="ps-modal-title" id={titleId}>{shown.title}</h3>
+          <div className="ps-modal-heading">
+            <h3 className="ps-modal-title" id={titleId}>{shown.title}</h3>
+            {shown.description && <p className="ps-modal-description" id={descriptionId}>{shown.description}</p>}
+          </div>
           {/* The way back out for a gamepad when Escape does not close it: `performIntent('back')`. */}
           <IconButton label={labels.close} onClick={onClose} data-ps-intent="back">
             <IconClose size={18} strokeWidth={2.2} />

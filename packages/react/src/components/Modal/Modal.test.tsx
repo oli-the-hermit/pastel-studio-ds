@@ -169,4 +169,30 @@ describe('Modal', () => {
     expect(document.activeElement).toBe(leave);
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   });
+
+
+  it('is described by its description, under the title', () => {
+    render(<Modal isOpen title="Choose pictures" description="Harbour at dusk (2001)" onClose={() => {}}><p>content</p></Modal>);
+    const dialog = screen.getByRole('dialog', { name: 'Choose pictures', description: 'Harbour at dusk (2001)' });
+    expect(dialog.querySelector('.ps-modal-heading .ps-modal-description')?.textContent).toBe('Harbour at dusk (2001)');
+  });
+
+  it('has no description without one', () => {
+    render(<Modal isOpen title="Rename list" onClose={() => {}}><p>content</p></Modal>);
+    const dialog = screen.getByRole('dialog', { name: 'Rename list' });
+    expect(dialog.hasAttribute('aria-describedby')).toBe(false);
+    expect(dialog.querySelector('.ps-modal-description')).toBeNull();
+  });
+
+  it('comes in three widths; wide is the middle one', () => {
+    const { rerender } = render(<Modal isOpen title="a" onClose={() => {}}><p>content</p></Modal>);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.className).toBe('ps-modal');
+    rerender(<Modal isOpen title="a" wide onClose={() => {}}><p>content</p></Modal>);
+    expect(dialog.className).toBe('ps-modal ps-modal--wide');
+    rerender(<Modal isOpen title="a" size="lg" onClose={() => {}}><p>content</p></Modal>);
+    expect(dialog.className).toBe('ps-modal ps-modal--wide');
+    rerender(<Modal isOpen title="a" size="xl" wide onClose={() => {}}><p>content</p></Modal>);
+    expect(dialog.className).toBe('ps-modal ps-modal--xl');
+  });
 });

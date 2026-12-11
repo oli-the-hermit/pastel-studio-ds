@@ -22,6 +22,7 @@
 /* It takes focus when it has no field to give it to; the dialog itself needs no ring. */
 .ps-modal:focus { outline: none; }
 .ps-modal--wide { width: min(var(--ps-modal-max-width-wide), 100%); }
+.ps-modal--xl { width: min(var(--ps-modal-max-width-xl), 100%); }
 .ps-modal-header {
   flex: none;
   display: flex;
@@ -30,7 +31,10 @@
   gap: var(--ps-space-12);
   padding: var(--ps-space-22) var(--ps-space-18) var(--ps-space-6) var(--ps-space-28);
 }
+.ps-modal-heading { display: flex; flex-direction: column; gap: var(--ps-space-2); min-width: 0; }
 .ps-modal-title { font-size: var(--ps-font-size-xl); font-weight: var(--ps-font-weight-bold); }
+/* What it is about, under the title: quieter, and a long name breaks. */
+.ps-modal-description { color: var(--ps-text-2); font-size: var(--ps-font-size-sm); overflow-wrap: anywhere; }
 /* The content scrolls inside the dialog's padding, so it's cut before the edge, not at it. The
    scrollbar sits half a padding from the content and half a padding from the edge. A ring's
    width of padding is kept inside, so a focused field's ring is never cut off. */

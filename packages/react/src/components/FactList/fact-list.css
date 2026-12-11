@@ -1,0 +1,36 @@
+/* ── FactList: what is known about one thing ─────────────────
+   Names and values. --beside: the names in a column (--ps-fact-list-label wide, two fifths of a narrow
+   list at most), the values beside them.
+   --rows: each fact a tonal row, the first and the last rounded as one block. */
+.ps-fact-list {
+  --ps-fact-list-label: calc(var(--ps-space-48) * 3);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  user-select: text;
+}
+.ps-fact-list dt { color: var(--ps-text-2); }
+.ps-fact-list dd { min-width: 0; overflow-wrap: anywhere; }
+
+.ps-fact-list--beside { gap: var(--ps-space-10); }
+.ps-fact-list--beside > .ps-fact-list-fact {
+  display: grid;
+  grid-template-columns: min(var(--ps-fact-list-label), 40%) 1fr;
+  gap: var(--ps-space-4) var(--ps-space-16);
+}
+.ps-fact-list--beside dd { grid-column: 2; }
+
+.ps-fact-list--rows { gap: var(--ps-space-2); }
+.ps-fact-list--rows > .ps-fact-list-fact {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ps-space-2) var(--ps-space-12);
+  padding: var(--ps-space-8) var(--ps-space-12);
+  border-radius: var(--ps-radius-2xs);
+  background: var(--ps-surface-2);
+  font-size: var(--ps-font-size-sm);
+}
+.ps-fact-list--rows > .ps-fact-list-fact:first-child { border-radius: var(--ps-radius-lg) var(--ps-radius-lg) var(--ps-radius-2xs) var(--ps-radius-2xs); }
+.ps-fact-list--rows > .ps-fact-list-fact:last-child { border-radius: var(--ps-radius-2xs) var(--ps-radius-2xs) var(--ps-radius-lg) var(--ps-radius-lg); }
+.ps-fact-list--rows > .ps-fact-list-fact:only-child { border-radius: var(--ps-radius-lg); }
+.ps-fact-list--rows dd { grid-column: 2; font-weight: var(--ps-font-weight-medium); text-align: right; }

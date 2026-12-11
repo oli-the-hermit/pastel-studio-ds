@@ -11,7 +11,9 @@ export const meta: ComponentMeta = {
     { name: 'Searching', description: 'The typed text filters the list; when nothing has exactly that name, "Create" offers it.' },
     { name: 'No matches', description: 'Nothing matches and nothing can be created: "No matches".' },
   ],
-  variants: [],
+  variants: [
+    { name: 'In a dialog', description: 'A `ListPickerPanel` in a `Modal` fills the dialog\'s width by itself: no class is needed. End the dialog with a primary Done.' },
+  ],
   keyboard: [
     { keys: 'Typing', action: 'Filters the list' },
     { keys: '↓ / ↑, Home / End', action: 'Move between the search field and the rows' },

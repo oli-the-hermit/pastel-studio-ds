@@ -49,6 +49,7 @@ export const demo: ComponentDemo = {
   Demo,
   states: {
     Open: <ModalStage><Modal isOpen title="Delete this list?" onClose={noop}>{question}</Modal></ModalStage>,
+    'With a description': <ModalStage><Modal isOpen title="Delete this list?" description="Weekend errands" onClose={noop}>{question}</Modal></ModalStage>,
     'Long content': (
       <ModalStage>
         <Modal isOpen title="What's new" onClose={noop}>
@@ -59,9 +60,21 @@ export const demo: ComponentDemo = {
   },
   variants: {
     wide: <ModalStage><Modal isOpen wide title="Delete this list?" onClose={noop}>{question}</Modal></ModalStage>,
+    xl: (
+      <ModalStage>
+        <Modal isOpen size="xl" title="Review what was found" description="214 files in D:\Films" onClose={noop}>
+          <p>A table of files, or a grid of pictures to choose from, needs the room.</p>
+          <div className="docs-demo-actions">
+            <Button>Cancel</Button>
+            <Button variant="primary">Add 214 files</Button>
+          </div>
+        </Modal>
+      </ModalStage>
+    ),
   },
   dos: [
     'Write the title as the question or the task: "Delete this list?", "Rename list".',
+    'Say what it acts on in `description`: the file, the title, how many.',
     'End with the actions on the right: Cancel first, then the one that does the thing.',
     'Leave `dismissible` off for forms, so Escape can\'t throw away what was typed.',
   ],

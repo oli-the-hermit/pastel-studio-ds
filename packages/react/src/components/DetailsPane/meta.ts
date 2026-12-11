@@ -18,5 +18,5 @@ export const meta: ComponentMeta = {
     'An `<aside>` named "Details"; the name is a heading and the facts a description list.',
     'Put the actions an app offers for the selection in `actions`: they follow the facts in reading order.',
   ],
-  related: ['FileView', 'FileIcon'],
+  related: ['FileView', 'FileIcon', 'FactList'],
 };

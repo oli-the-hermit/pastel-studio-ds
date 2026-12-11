@@ -119,6 +119,9 @@
 @import url('./components/PicturePicker/picture-picker.css') layer(ps.components);
 @import url('./components/ListPicker/list-picker.css') layer(ps.components);
 @import url('./components/ListRow/list-row.css') layer(ps.components);
+@import url('./components/FactList/fact-list.css') layer(ps.components);
+@import url('./components/Notice/notice.css') layer(ps.components);
+@import url('./components/ShortcutList/shortcut-list.css') layer(ps.components);
 
 /* Utilities (last: they beat components) */
 @import url('./foundation/utilities.css') layer(ps.utilities);

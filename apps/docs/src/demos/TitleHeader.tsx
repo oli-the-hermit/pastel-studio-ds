@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Breadcrumb, Button, IconButton, IconFileVideo, IconInfo, IconPlay, IconRefresh, IconSearch, IconSettings, TextButton, TitleHeader } from '@pastel-studio/react';
+import { Breadcrumb, Button, IconButton, IconFileVideo, IconInfo, IconPlay, IconRefresh, IconSearch, IconSettings, IconUser, TextButton, TitleHeader } from '@pastel-studio/react';
 import { covers } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
 
@@ -105,6 +105,18 @@ export const demo: ComponentDemo = {
   variants: {
     'Title only': frame(<TitleHeader title="Untitled film" headingLevel={3} />),
     Narrow: frame(<TitleHeader {...film} headingLevel={3} actions={play} />, true),
+    'Round picture': frame(
+      <TitleHeader
+        overline="Actor"
+        title="Mara Lind"
+        headingLevel={3}
+        facts={['Born 1971', '14 titles in the library']}
+        summary="Stage actor turned screen lead, best known for the harbour films and a decade of radio plays."
+        poster={covers.dune}
+        posterShape="round"
+        icon={<IconUser />}
+      />
+    ),
     'With its path': frame(
       <TitleHeader
         {...film}
@@ -118,6 +130,7 @@ export const demo: ComponentDemo = {
     'Put one at the top of a film or series page, with `headingLevel={1}` when its title is the page\'s title.',
     'Use a backdrop with its subject to the right or at the top: the lower left is where the text is.',
     'Give `icon` the kind of title, so a missing poster leaves a placeholder and not a gap.',
+    'Use `posterShape="round"` for a person: an artist, an actor, a director.',
     'Keep the first action the one most people want: "Resume" when it is half watched, "Play" otherwise.',
   ],
   donts: [

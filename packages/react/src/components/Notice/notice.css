@@ -1,0 +1,22 @@
+/* ── Notice: a sentence that stays where it applies ──────────
+   A tonal bar: a mark in the tone's color, the sentence, then what to do about it. Short of room the
+   buttons go under the sentence. */
+.ps-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ps-space-10);
+  padding: var(--ps-space-10) var(--ps-space-16);
+  border-radius: var(--ps-radius-lg);
+  background: var(--ps-surface-2);
+  color: var(--ps-text-1);
+}
+.ps-notice--warning { background: var(--ps-warning-container); }
+.ps-notice--danger { background: var(--ps-danger-container); }
+.ps-notice--success { background: var(--ps-success-container); }
+.ps-notice-icon { display: grid; flex: none; place-items: center; color: var(--ps-text-2); }
+.ps-notice--warning > .ps-notice-icon { color: var(--ps-warning); }
+.ps-notice--danger > .ps-notice-icon { color: var(--ps-danger); }
+.ps-notice--success > .ps-notice-icon { color: var(--ps-success); }
+.ps-notice-text { flex: 1; min-width: calc(var(--ps-space-48) * 4); }
+.ps-notice-actions { display: flex; flex: none; flex-wrap: wrap; gap: var(--ps-space-6); }

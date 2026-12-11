@@ -10,6 +10,9 @@
   width: var(--ps-list-picker-width);
   max-width: 100%;
 }
+/* In a dialog (a `ListPickerPanel` in a `Modal`) it fills the dialog's width; the dialog's surface is 1, so the
+   field and the check boxes keep their step down. */
+.ps-modal .ps-list-picker { width: 100%; }
 .ps-list-picker-search { flex: none; padding: var(--ps-space-8) var(--ps-space-8) var(--ps-space-4); }
 .ps-list-picker-list {
   display: flex;

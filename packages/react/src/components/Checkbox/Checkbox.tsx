@@ -6,21 +6,27 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
   onChange: (checked: boolean) => void;
   /** Some but not all of what it stands for is checked: a dash. Checking it checks all. */
   mixed?: boolean;
+  /**
+   * What it checks off, written beside it: the box and the words are one `<label>`, so a click on either checks it.
+   * `className` then goes on that label.
+   */
+  label?: React.ReactNode;
 }
 
 /**
  * A square check box, recessed into the row it sits on: a filled square a step darker than its
  * surface, with a thin ring so its edge stays visible; checked, it fills with the accent and a
- * check; mixed, with a dash. Without a visible label, give it an `aria-label` naming what it
- * checks off.
+ * check; mixed, with a dash. With `label` its words stand beside it; without a visible label,
+ * give it an `aria-label` naming what it checks off.
  */
-export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({ className, onChange, mixed = false, ...rest }, ref) => {
+export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({ className, onChange, mixed = false, label, ...rest }, ref) => {
   const own = useRef<HTMLInputElement | null>(null);
   // The mixed state exists only as a DOM property; the browser reads it out as "mixed".
   useEffect(() => {
     if (own.current) own.current.indeterminate = mixed;
   }, [mixed]);
-  return (
+  const labelled = label !== undefined && label !== null && label !== false && label !== '';
+  const box = (
     <input
       ref={(node) => {
         own.current = node;
@@ -28,10 +34,17 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({ className
         else if (ref) ref.current = node;
       }}
       type="checkbox"
-      className={cx('ps-checkbox', className)}
+      className={cx('ps-checkbox', !labelled && className)}
       onChange={(e) => onChange(e.target.checked)}
       {...rest}
     />
+  );
+  if (!labelled) return box;
+  return (
+    <label className={cx('ps-checkbox-field', rest.disabled && 'is-disabled', className)}>
+      {box}
+      <span className="ps-checkbox-label">{label}</span>
+    </label>
   );
 });
 Checkbox.displayName = 'Checkbox';

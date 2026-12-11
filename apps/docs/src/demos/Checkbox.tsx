@@ -34,9 +34,17 @@ export const demo: ComponentDemo = {
     'Read-only': <div className="docs-check-list">{row(<Checkbox checked={false} onChange={noop} aria-disabled="true" title="Done when its sessions are" />, 'Follows its sessions')}</div>,
     Disabled: <div className="docs-check-list">{row(<Checkbox checked={false} onChange={noop} disabled />, 'Not available')}</div>,
   },
-  variants: {},
+  variants: {
+    'With a label': (
+      <div className="docs-demo-stack">
+        <Checkbox checked onChange={noop} label="Skip trailers and extras" />
+        <Checkbox checked={false} onChange={noop} label="Hide what is already in the library" />
+        <Checkbox checked={false} onChange={noop} label="Not available here" disabled />
+      </div>
+    ),
+  },
   dos: [
-    'Put the label beside it, and let the whole row toggle it.',
+    'Put the label beside it (`label`), and let the whole row toggle it.',
     'On a surface where the default fill is too close to the row, set `--ps-checkbox-fill` a step further down.',
   ],
   donts: [

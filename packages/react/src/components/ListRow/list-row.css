@@ -1,5 +1,6 @@
-/* ── ListRow: a destination in a list ─────────────────────────
-   A tonal row: the icon in an accent tile, the title over a short description, a chevron. */
+/* ── ListRow: a row in a list ─────────────────────────────────
+   A tonal row: the icon in an accent tile (or a picture), the title over a short description, a chevron.
+   --split: its button is beside its own controls. --static: it shows, and opens nothing. */
 .ps-list-row {
   display: flex;
   align-items: center;
@@ -34,9 +35,36 @@
   background: var(--ps-surface-3);
   color: var(--ps-text-3);
 }
+.ps-list-row-picture--square { aspect-ratio: 1; }
 .ps-list-row-picture > img { width: 100%; height: 100%; object-fit: cover; }
 .ps-list-row-text { display: flex; flex: 1; flex-direction: column; gap: var(--ps-space-2); min-width: 0; }
 .ps-list-row-title { color: var(--ps-text-1); font-size: var(--ps-font-size-md); font-weight: var(--ps-font-weight-semibold); }
 .ps-list-row-description { color: var(--ps-text-2); font-size: var(--ps-font-size-xs); }
+.ps-list-row-more { display: flex; flex-wrap: wrap; gap: var(--ps-space-6); margin-top: var(--ps-space-4); }
 .ps-list-row-trail { display: grid; flex: none; place-items: center; color: var(--ps-text-3); }
 .ps-list-row:hover .ps-list-row-trail { color: var(--ps-text-1); }
+.ps-list-row-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--ps-space-6); }
+
+/* Its button beside its own controls: the row is the surface, the button fills what the controls leave. */
+.ps-list-row--split { gap: 0; padding: 0; }
+.ps-list-row--split:active { transform: none; }
+.ps-list-row--split:has(> .ps-list-row-main:active) { transform: scale(0.99); }
+.ps-list-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ps-space-14);
+  min-width: 0;
+  padding: var(--ps-space-12) var(--ps-space-14);
+  border-radius: inherit;
+  text-align: start;
+}
+.ps-list-row--split > .ps-list-row-actions { padding-inline-end: var(--ps-space-10); }
+
+/* It shows and opens nothing: no hover, no press. Long words (a file's name) break, and short of room its
+   controls go under the text. */
+.ps-list-row--static { flex-wrap: wrap; }
+.ps-list-row--static > .ps-list-row-text { flex-basis: calc(var(--ps-space-48) * 3); }
+.ps-list-row--static:hover { background: var(--ps-surface-2); }
+.ps-list-row--static:active { transform: none; }
+.ps-list-row--static .ps-list-row-description { overflow-wrap: anywhere; }

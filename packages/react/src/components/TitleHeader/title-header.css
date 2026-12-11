@@ -124,6 +124,10 @@
   background: var(--ps-surface-2);
 }
 .ps-title-header-poster > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Someone's face: a circle, smaller than a poster, the upper part of the picture kept (where the face is). */
+.ps-title-header--round { --ps-title-header-poster: clamp(200px, 12cqi, 320px); }
+.ps-title-header--round .ps-title-header-poster { aspect-ratio: 1; border-radius: var(--ps-radius-round); }
+.ps-title-header--round .ps-title-header-poster > img { object-position: center 20%; }
 .ps-title-header-icon { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ps-text-3); }
 .ps-title-header-icon > svg { width: 34%; height: 34%; }
 
