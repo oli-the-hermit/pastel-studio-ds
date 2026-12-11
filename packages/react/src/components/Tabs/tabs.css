@@ -50,7 +50,11 @@
 .ps-tabs-tab.is-active:first-child::before { content: none; }
 .ps-tabs-tab:focus-visible { z-index: 1; }
 
+/* The panel is a tinted container: what is filled in on it sits one step above it (fields here; a segmented
+   control's track and a list picker's search field in their own files). */
 .ps-tabs-panel {
+  --ps-field-bg: var(--ps-surface-3);
+  --ps-field-hover: var(--ps-surface-4);
   flex: 1;
   min-height: 0;
   padding: var(--ps-space-20);

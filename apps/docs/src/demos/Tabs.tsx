@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { IconBell, IconDownload, IconMusic, IconUser, Switch, Tabs, type TabItem } from '@pastel-studio/react';
+import { Field, IconBell, IconDownload, IconMusic, IconUser, Switch, Tabs, TextInput, type TabItem } from '@pastel-studio/react';
 import type { ComponentDemo } from './types';
 
 const noop = () => {};
@@ -19,10 +19,14 @@ const panels: Record<string, string> = {
 
 function Panel({ tab }: { tab: string }) {
   const [on, setOn] = useState(true);
+  const [name, setName] = useState('');
   return (
     <div className="docs-tabs-panel">
       <p>{panels[tab]}</p>
       <Switch label="A setting in this tab" checked={on} onChange={setOn} />
+      <Field label="A field in this tab">
+        <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="One step above the panel" />
+      </Field>
     </div>
   );
 }
@@ -56,6 +60,7 @@ export const demo: ComponentDemo = {
     'Use it inside a dialog or a card whose surface is one step below the panel, so the folder reads.',
     'Keep the labels short and the tabs few (two to five); give the dialog a fixed height so switching tabs doesn\'t make it jump.',
     'Keep every panel quick to show: tabs open as the arrow keys move.',
+    'Put fields, a segmented control or a list picker straight in the panel: they sit one step above it by themselves.',
   ],
   donts: [
     'Don\'t use tabs to switch views of the same data (a week or a month): a SegmentedControl does that.',

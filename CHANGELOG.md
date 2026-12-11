@@ -604,3 +604,6 @@ is a breaking change.
 - `Notice`: a sentence that stays on the page where it applies, in four tones, with what to do about it.
 - `ShortcutList`: every key an app knows, in groups, for the Shortcuts page of Help.
 - A `ListPickerPanel` in a `Modal` fills the dialog's width by itself.
+- `Tabs`: what is filled in on a tab's panel sits one step above it: text fields, selects and comboboxes
+  (`--ps-field-bg`), a `SegmentedControl`'s track, and a `ListPicker`'s search field. Before, they had the panel's
+  own colour and only the focused one showed its edge.
