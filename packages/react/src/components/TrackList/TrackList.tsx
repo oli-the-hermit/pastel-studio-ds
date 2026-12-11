@@ -152,6 +152,10 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
             // A track that can't be played says why where its artist was, and is never played.
             const unavailable = t.unavailable || undefined;
             const activate = () => (unavailable ? onUnavailable?.(t) : onPlay(t));
+            // A track with nothing to do to it has no menu; one that also can't play is only listed, without a
+            // heart either (a song of an album that is not in the library).
+            const actions = rowActions?.(t);
+            const listedOnly = !!unavailable && actions?.length === 0;
             const disc = headed && (i === 0 || (tracks[i - 1].disc ?? 1) !== (t.disc ?? 1)) && (
               <li key={`disc-${i}`} className="ps-track-list-disc" role="none">
                 <span role="heading" aria-level={3}>{labels.disc.replace('{disc}', String(t.disc ?? 1))}</span>
@@ -205,13 +209,13 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
                 {columns.album && <span className="ps-track-list-album">{t.album}</span>}
                 {columns.added && <span className="ps-track-list-added">{t.addedAt ? new Date(t.addedAt).toLocaleDateString() : ''}</span>}
                 <span className="ps-track-list-like">
-                  {onLikedChange && (
+                  {onLikedChange && !listedOnly && (
                     <LikeButton liked={liked} onLikedChange={(v) => onLikedChange(t, v)} labels={{ like: labels.like, unlike: labels.unlike }} className={cx(liked && 'ps-track-list-liked')} />
                   )}
                 </span>
                 <span className="ps-track-list-duration">{formatTime(t.duration)}</span>
                 <span className="ps-track-list-more">
-                  {rowActions && <Menu ariaLabel={named(labels.trackActions, t)} items={rowActions(t)} triggerSize="xs" />}
+                  {actions && actions.length > 0 && <Menu ariaLabel={named(labels.trackActions, t)} items={actions} triggerSize="xs" />}
                 </span>
               </li>
             );
