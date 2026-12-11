@@ -3,6 +3,7 @@ import { useLabels, type LabelOverrides } from '../../labels';
 import { cx } from '../../lib/cx';
 import { formatBytes, formatDateTime } from '../../lib/format';
 import { typeLabel, type FsEntry } from '../../lib/fs';
+import { FactList } from '../FactList';
 import { FileIcon } from '../FileIcon';
 import { ProgressBar } from '../ProgressBar';
 
@@ -46,14 +47,7 @@ export const DetailsPane = forwardRef<HTMLElement, DetailsPaneProps>(({ entries,
         <h2 className="ps-details-pane-name">{single ? single.name : labels.itemsSelected.replace('{count}', String(entries.length))}</h2>
       </div>
       {used !== undefined && <ProgressBar value={used} label={labels.usedSpace} size="lg" tone={used > 90 ? 'danger' : used > 75 ? 'warning' : 'accent'} />}
-      <dl className="ps-details-pane-facts">
-        {facts.map(([term, value]) => (
-          <div key={term} className="ps-details-pane-fact">
-            <dt>{term}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <FactList variant="rows" facts={facts.map(([label, value]) => ({ label, value }))} />
       {actions && <div className="ps-details-pane-actions">{actions}</div>}
     </aside>
   );

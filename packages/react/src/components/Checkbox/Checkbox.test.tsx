@@ -44,4 +44,24 @@ describe('Checkbox', () => {
     rerender(<Checkbox aria-label="Beach" checked onChange={onChange} />);
     expect(box.indeterminate).toBe(false);
   });
+
+
+  it('with a label is one label: a click on the words checks it', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { container } = render(<Checkbox checked={false} onChange={onChange} label="Skip the extras" className="mine" />);
+    const field = container.firstElementChild as HTMLElement;
+    expect(field.tagName).toBe('LABEL');
+    expect(field.className).toBe('ps-checkbox-field mine');
+    const box = screen.getByRole('checkbox', { name: 'Skip the extras' });
+    expect(box.className).toBe('ps-checkbox');
+    await user.click(screen.getByText('Skip the extras'));
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it('marks a disabled one with its label', () => {
+    const { container } = render(<Checkbox checked={false} onChange={() => {}} label="Not available" disabled />);
+    expect(container.firstElementChild?.className).toBe('ps-checkbox-field is-disabled');
+    expect((screen.getByRole('checkbox', { name: 'Not available' }) as HTMLInputElement).disabled).toBe(true);
+  });
 });

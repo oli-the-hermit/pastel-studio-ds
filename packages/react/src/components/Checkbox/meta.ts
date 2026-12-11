@@ -12,13 +12,15 @@ export const meta: ComponentMeta = {
     { name: 'Read-only', description: '`aria-disabled="true"`: its state comes from elsewhere, it keeps its tooltip and does not react to hover.' },
     { name: 'Disabled', description: '`disabled`: it cannot be changed.' },
   ],
-  variants: [],
+  variants: [
+    { name: 'With a label', description: '`label` writes what it checks off beside it: the box and the words are one `<label>`, so a click on either checks it.' },
+  ],
   keyboard: [
     { keys: 'Space', action: 'Checks or unchecks it.' },
   ],
   labels: [],
   aria: [
-    'A native `<input type="checkbox">`: name it with a `<label>` or `aria-label`.',
+    'A native `<input type="checkbox">`: name it with `label` (its words beside it), a `<label>` of your own, or `aria-label`.',
     'Its thin ring in `--ps-text-3` gives the box\'s edge at least 4.8:1 on the page, a card, a row or a panel (WCAG 1.4.11 asks 3:1); the fill alone would be about 1.1:1.',
   ],
   related: ['Switch', 'SortableList', 'ListPicker'],

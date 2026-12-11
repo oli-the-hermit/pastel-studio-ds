@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Button, Chip, CoverArt, IconPlus, ListPicker, ListPickerPanel, type ListPickerState } from '@pastel-studio/react';
-import { StaticPopover } from '../blocks/StaticOverlay';
+import { Button, Chip, CoverArt, IconPlus, ListPicker, ListPickerPanel, Modal, type ListPickerState } from '@pastel-studio/react';
+import { ModalStage, StaticPopover } from '../blocks/StaticOverlay';
 import { covers } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
 
@@ -73,7 +73,23 @@ export const demo: ComponentDemo = {
     ),
     'No matches': panel({ options: [] }),
   },
-  variants: {},
+  variants: {
+    'In a dialog': (
+      <ModalStage height={520}>
+        <Modal isOpen title="Add to collections" description="Harbour at dusk (2001)" onClose={noop}>
+          <ListPickerPanel
+            label="Collections"
+            options={toOptions(['Coast', 'Cooking', 'Pets', 'Winter films'], { Coast: 48, Cooking: 9, Pets: 30, 'Winter films': 12 })}
+            stateOf={(v) => v === 'Coast'}
+            onChange={noop}
+          />
+          <div className="docs-demo-actions">
+            <Button variant="primary">Done</Button>
+          </div>
+        </Modal>
+      </ModalStage>
+    ),
+  },
   dos: [
     'Use it for many-to-many choices: tags, collections, people on a photo.',
     'Pass `mixed` states when it applies to a selection, so the person sees what is already partly there.',

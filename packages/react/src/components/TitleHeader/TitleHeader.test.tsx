@@ -196,4 +196,13 @@ describe('TitleHeader', () => {
     expect(ref.current?.dataset.titleId).toBe('t1');
     expect(ref.current?.getAttribute('aria-label')).toBe('About the film');
   });
+
+
+  it('shows someone’s face in a circle when asked', () => {
+    const { container, rerender } = render(<TitleHeader title="Mara Lind" poster="face.jpg" posterShape="round" />);
+    expect(header(container).className).toBe('ps-title-header ps-title-header--poster ps-title-header--round');
+    // Without a picture or an icon there is no circle to draw.
+    rerender(<TitleHeader title="Mara Lind" posterShape="round" />);
+    expect(header(container).className).toBe('ps-title-header');
+  });
 });

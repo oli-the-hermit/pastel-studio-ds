@@ -138,4 +138,7 @@ export * from './components/MediaBadge';
 export * from './components/PicturePicker';
 export * from './components/ListPicker';
 export * from './components/ListRow';
+export * from './components/FactList';
+export * from './components/Notice';
+export * from './components/ShortcutList';
 export * from './theme';

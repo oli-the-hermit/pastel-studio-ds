@@ -144,6 +144,7 @@
   --ps-media-overlay-blur:  12px;      /* the blur behind a see-through dock over a picture */
   --ps-modal-max-width:     520px;     /* dialogs */
   --ps-modal-max-width-wide: 620px;    /* dialogs with two columns or a long form */
+  --ps-modal-max-width-xl:  1040px;    /* dialogs with a table or a grid of pictures */
   --ps-menu-max-width:      280px;     /* menus grow with their content up to here (Material 3's limit) */
   --ps-tooltip-max-width:   260px;     /* a tooltip's line about a control wraps past this */
   --ps-list-picker-width:   300px;     /* a searchable list to check items off: tags, collections */

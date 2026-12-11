@@ -47,6 +47,8 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
   backdropFocus?: { x: number; y: number };
   /** A 2:3 picture beside the text. */
   poster?: string;
+  /** The picture's shape: a 2:3 poster, or `round` for someone's face (an artist, an actor): smaller, and a circle. */
+  posterShape?: 'poster' | 'round';
   /** Shown in the poster's place when there is no poster or it fails: the kind of title, e.g. `<IconFileVideo />`. */
   icon?: React.ReactNode;
   /** Its buttons: Play, Resume, Start over. */
@@ -95,7 +97,7 @@ const given = (node: React.ReactNode) => node !== undefined && node !== null && 
  * rating, the overview and the buttons, over a wide picture that fades into the page.
  */
 export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
-  ({ title, logo, logoInverted, overline, path, facts, badges, rating, summary, backdrop, backdropFocus, poster, icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
+  ({ title, logo, logoInverted, overline, path, facts, badges, rating, summary, backdrop, backdropFocus, poster, posterShape = 'poster', icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
     // A picture that failed is not asked for again; another address is.
     const [failed, setFailed] = useState(NONE);
     const fail = (address: string) => setFailed((now) => (now.has(address) ? now : new Set(now).add(address)));
@@ -114,7 +116,7 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
     );
     const chip = rating && rating.stars === undefined;
     return (
-      <header ref={ref} className={cx('ps-title-header', hasPoster && 'ps-title-header--poster', given(aside) && 'ps-title-header--aside', behind && 'is-backdropped', className)} {...rest}>
+      <header ref={ref} className={cx('ps-title-header', hasPoster && 'ps-title-header--poster', hasPoster && posterShape === 'round' && 'ps-title-header--round', given(aside) && 'ps-title-header--aside', behind && 'is-backdropped', className)} {...rest}>
         {behind && (
           <div className="ps-title-header-backdrop">
             <img
