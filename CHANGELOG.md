@@ -604,3 +604,11 @@ is a breaking change.
 - `Notice`: a sentence that stays on the page where it applies, in four tones, with what to do about it.
 - `ShortcutList`: every key an app knows, in groups, for the Shortcuts page of Help.
 - A `ListPickerPanel` in a `Modal` fills the dialog's width by itself.
+- `TrackList`: a row whose `rowActions` gives nothing has no ⋮ menu, and one that is also `unavailable` is only
+  listed, without a heart either: a song of an album's track list that is not in the library ("Not in your library" in
+  Pastel Media Pro's albums). An unavailable row that has actions (a file to find) keeps its menu and its heart.
+  `AlbumHeader` counts the time of the tracks that can play: an `unavailable` one adds nothing to it (its count of
+  songs is still every track; an app that lists songs it does not have says "3 of 12 songs" with `labels`).
+- `Tabs`: what is filled in on a tab's panel sits one step above it: text fields, selects and comboboxes
+  (`--ps-field-bg`), a `SegmentedControl`'s track, and a `ListPicker`'s search field. Before, they had the panel's
+  own colour and only the focused one showed its edge.

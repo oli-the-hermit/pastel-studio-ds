@@ -37,7 +37,8 @@ export interface AlbumHeaderProps extends React.HTMLAttributes<HTMLElement> {
 export const AlbumHeader = forwardRef<HTMLElement, AlbumHeaderProps>(
   ({ album, playing = false, onPlayPause, shuffle, onShuffleChange, saved = false, onSavedChange, onArtistClick, onDownload, onShare, actions, labels: ownLabels, className, ...rest }, ref) => {
     const labels = useLabels(ownLabels);
-    const total = album.tracks.reduce((sum, t) => sum + t.duration, 0);
+    // The time is that of what can play: a track that is `unavailable` is listed, and adds nothing to it.
+    const total = album.tracks.reduce((sum, t) => sum + (t.unavailable ? 0 : t.duration), 0);
     const count = album.tracks.length;
     const songs = (count === 1 ? labels.songOne : labels.songOther).replace('{count}', String(count));
     return (

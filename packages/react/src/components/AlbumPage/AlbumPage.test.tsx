@@ -69,6 +69,14 @@ describe('AlbumPage', () => {
     expect(screen.getByRole('region', { name: 'About this album' })).toBeTruthy();
   });
 
+  it('counts the time of the tracks that can play, and says the songs in the words it is given', () => {
+    const absent = { ...album.tracks[1], unavailable: 'Not in your library' };
+    render(<AlbumHeader album={{ ...album, tracks: [album.tracks[0], absent] }} onPlayPause={noop} labels={{ songOther: '1 of 2 songs' }} />);
+    expect(screen.getByText('1 of 2 songs')).toBeTruthy();
+    expect(screen.getByText(/30 min/)).toBeTruthy();
+    expect(screen.queryByText(/1 hr/)).toBeNull();
+  });
+
   it('hands a track that is unavailable to onUnavailable, not to onPlayTrack', () => {
     const onPlayTrack = vi.fn();
     const onUnavailable = vi.fn();

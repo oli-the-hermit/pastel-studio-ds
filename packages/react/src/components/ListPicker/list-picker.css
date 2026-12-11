@@ -13,6 +13,8 @@
 /* In a dialog (a `ListPickerPanel` in a `Modal`) it fills the dialog's width; the dialog's surface is 1, so the
    field and the check boxes keep their step down. */
 .ps-modal .ps-list-picker { width: 100%; }
+/* In a tab's panel (surface 2) the search field is one step above it, as any field there is. */
+.ps-tabs-panel .ps-list-picker { --ps-field-bg: var(--ps-surface-3); }
 .ps-list-picker-search { flex: none; padding: var(--ps-space-8) var(--ps-space-8) var(--ps-space-4); }
 .ps-list-picker-list {
   display: flex;

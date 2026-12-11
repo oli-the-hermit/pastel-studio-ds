@@ -14,6 +14,11 @@
   --ps-segmented-control-track: var(--ps-surface-2);
   --ps-segmented-control-hover: var(--ps-surface-3);
 }
+/* In a tab's panel (surface 2) the track is one step above it, whatever `surface` says. */
+.ps-tabs-panel .ps-segmented-control {
+  --ps-segmented-control-track: var(--ps-surface-3);
+  --ps-segmented-control-hover: var(--ps-surface-4);
+}
 .ps-segmented-control-option {
   height: var(--ps-icon-button-size-sm);
   padding: 0 var(--ps-space-16);

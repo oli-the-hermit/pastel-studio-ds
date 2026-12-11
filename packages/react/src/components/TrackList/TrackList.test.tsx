@@ -90,6 +90,17 @@ describe('TrackList', () => {
     expect(screen.queryAllByRole('heading')).toHaveLength(0);
   });
 
+  it('only lists an unavailable track with nothing to do to it: no menu and no heart', () => {
+    const absent: Track = { ...tracks[1], unavailable: 'Not in your library' };
+    render(<TrackList tracks={[tracks[0], absent]} onPlay={() => {}} onLikedChange={() => {}} rowActions={(t) => (t.unavailable ? [] : [{ key: 'queue', label: 'Add to queue', onSelect: () => {} }])} />);
+    const [here, listed] = rows();
+    expect(here.querySelector('.ps-track-list-more button')).toBeTruthy();
+    expect(here.querySelector('.ps-track-list-like button')).toBeTruthy();
+    expect(listed.querySelector('.ps-track-list-more button')).toBeNull();
+    expect(listed.querySelector('.ps-track-list-like button')).toBeNull();
+    expect(listed.className).toBe('ps-track-list-row is-unavailable');
+  });
+
   it('leaves an unavailable track alone when nothing handles it, and still moves it', async () => {
     const onPlay = vi.fn();
     const user = userEvent.setup();
