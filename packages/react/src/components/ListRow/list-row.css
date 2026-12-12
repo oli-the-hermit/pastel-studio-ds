@@ -67,4 +67,5 @@
 .ps-list-row--static > .ps-list-row-text { flex-basis: calc(var(--ps-space-48) * 3); }
 .ps-list-row--static:hover { background: var(--ps-surface-2); }
 .ps-list-row--static:active { transform: none; }
+.ps-list-row--static .ps-list-row-title,
 .ps-list-row--static .ps-list-row-description { overflow-wrap: anywhere; }
