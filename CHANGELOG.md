@@ -612,3 +612,15 @@ is a breaking change.
 - `Tabs`: what is filled in on a tab's panel sits one step above it: text fields, selects and comboboxes
   (`--ps-field-bg`), a `SegmentedControl`'s track, and a `ListPicker`'s search field. Before, they had the panel's
   own colour and only the focused one showed its edge.
+- Surfaces: a `ListRow` is never the tone of what it stands on. Its two tones are `--ps-list-row-bg` and
+  `--ps-list-row-hover` (surfaces 2 and 3 by default); a `Tabs` panel sets both one step higher for the rows on it,
+  as it does for fields. Before, a row on a tab's panel had the panel's own colour. A static row's long title breaks,
+  like its description.
+- `Tabs`: short of room the tabs get narrower and their names are cut with "…". The line never scrolls sideways.
+- `AccountMenu`: a view may say how wide its dialog is (`size`: `md`, `lg` by default, `xl`), for a Settings view with
+  many tabs.
+- `TitleHeader`: a round picture stays at the top however long the text beside it is. `summaryColumns` sets a long
+  `summary` in two columns where the header is at least 1400px wide.
+- `EmptyState`: `size="page"` for a message that is all a page shows: one figure in the middle, the icon large on a
+  round patch of two tones, the title a page title's size. `action` is the one thing that fixes it, under the words
+  (any size).

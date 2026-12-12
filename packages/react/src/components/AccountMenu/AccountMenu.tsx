@@ -21,6 +21,8 @@ export interface AccountView {
   icon?: React.ReactNode;
   /** The dialog's title; the label by default. */
   title?: string;
+  /** How wide the view's dialog is (`Modal size`): `lg` by default, `xl` for a view with many tabs or a table. */
+  size?: 'md' | 'lg' | 'xl';
   render: () => React.ReactNode;
 }
 
@@ -102,7 +104,7 @@ export const AccountMenu = forwardRef<HTMLDivElement, AccountMenuProps>(({
         }
       />
       {shown && (
-        <Modal isOpen={!!current} title={shown.title ?? shown.label} wide onClose={() => setView(null)}>
+        <Modal isOpen={!!current} title={shown.title ?? shown.label} size={shown.size ?? 'lg'} onClose={() => setView(null)}>
           {shown.render()}
         </Modal>
       )}

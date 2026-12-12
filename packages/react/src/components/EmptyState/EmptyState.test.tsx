@@ -28,4 +28,19 @@ describe('EmptyState', () => {
     rerender(<EmptyState title="Trash is empty" />);
     expect([...(container.firstElementChild as HTMLElement).children].map((el) => el.className)).toEqual(['ps-empty-state-title']);
   });
+
+  it('as a whole page, is one figure with what fixes it under the words', () => {
+    const { container, rerender } = render(
+      <EmptyState size="page" icon={<svg />} title="No music yet" action={<button type="button">Add a folder</button>}>
+        Your albums show here.
+      </EmptyState>
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.className).toBe('ps-empty-state ps-empty-state--page');
+    expect([...root.children].map((el) => el.className)).toEqual(['ps-empty-state-icon', 'ps-empty-state-title', 'ps-empty-state-text', 'ps-empty-state-actions']);
+    expect(root.querySelector('.ps-empty-state-actions button')?.textContent).toBe('Add a folder');
+    // Nothing to do about it: no room is kept for a button
+    rerender(<EmptyState size="page" icon={<svg />} title="Nothing found" />);
+    expect((container.firstElementChild as HTMLElement).querySelector('.ps-empty-state-actions')).toBeNull();
+  });
 });

@@ -128,6 +128,8 @@
 .ps-title-header--round { --ps-title-header-poster: clamp(200px, 12cqi, 320px); }
 .ps-title-header--round .ps-title-header-poster { aspect-ratio: 1; border-radius: var(--ps-radius-round); }
 .ps-title-header--round .ps-title-header-poster > img { object-position: center 20%; }
+/* A face stays at the top however long the text beside it is: it does not slide down to the text's last line. */
+.ps-title-header--round .ps-title-header-poster { align-self: flex-start; }
 .ps-title-header-icon { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ps-text-3); }
 .ps-title-header-icon > svg { width: 34%; height: 34%; }
 
@@ -201,6 +203,13 @@
 }
 /* With nothing behind it, the text keeps out of the dock's way. */
 .ps-title-header:not(.is-backdropped) > .ps-title-header-tools { top: 0; right: 0; }
+
+/* A long text, like a page of a magazine: on a wide page it is set in two columns, each a readable line long, and
+   the text may be wider for it. Short of that width it stays one column at the usual measure. */
+@container ps-title-header (min-width: 1400px) {
+  .ps-title-header--columns > .ps-title-header-body { --ps-title-header-measure: clamp(900px, 66cqi, 1320px); }
+  .ps-title-header--columns .ps-title-header-summary { columns: 2; column-gap: var(--ps-space-40); }
+}
 
 /* A wide page: larger words, for the distance it is read from. */
 @container ps-title-header (min-width: 1900px) {

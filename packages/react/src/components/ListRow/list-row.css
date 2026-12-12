@@ -1,6 +1,9 @@
 /* ── ListRow: a row in a list ─────────────────────────────────
    A tonal row: the icon in an accent tile (or a picture), the title over a short description, a chevron.
-   --split: its button is beside its own controls. --static: it shows, and opens nothing. */
+   --split: its button is beside its own controls. --static: it shows, and opens nothing.
+   A row is never the tone of what it stands on: --ps-list-row-bg and --ps-list-row-hover are surfaces 2 and 3,
+   one step above a page or a card. A tinted container sets both a step higher for the rows on it (a tab's panel
+   does), and anything drawn like a row may read them. */
 .ps-list-row {
   display: flex;
   align-items: center;
@@ -8,11 +11,11 @@
   width: 100%;
   padding: var(--ps-space-12) var(--ps-space-14);
   border-radius: var(--ps-radius-lg);
-  background: var(--ps-surface-2);
+  background: var(--ps-list-row-bg, var(--ps-surface-2));
   text-align: start;
   transition: background var(--ps-transition), transform var(--ps-transition);
 }
-.ps-list-row:hover { background: var(--ps-surface-3); }
+.ps-list-row:hover { background: var(--ps-list-row-hover, var(--ps-surface-3)); }
 .ps-list-row:active { transform: scale(0.99); }
 .ps-list-row-icon {
   display: grid;
@@ -32,7 +35,8 @@
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: var(--ps-radius-sm);
-  background: var(--ps-surface-3);
+  /* A place kept for a picture: one step above the row. */
+  background: var(--ps-list-row-hover, var(--ps-surface-3));
   color: var(--ps-text-3);
 }
 .ps-list-row-picture--square { aspect-ratio: 1; }
@@ -65,6 +69,7 @@
    controls go under the text. */
 .ps-list-row--static { flex-wrap: wrap; }
 .ps-list-row--static > .ps-list-row-text { flex-basis: calc(var(--ps-space-48) * 3); }
-.ps-list-row--static:hover { background: var(--ps-surface-2); }
+.ps-list-row--static:hover { background: var(--ps-list-row-bg, var(--ps-surface-2)); }
 .ps-list-row--static:active { transform: none; }
+.ps-list-row--static .ps-list-row-title,
 .ps-list-row--static .ps-list-row-description { overflow-wrap: anywhere; }

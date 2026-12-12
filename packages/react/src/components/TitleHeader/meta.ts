@@ -15,12 +15,12 @@ export const meta: ComponentMeta = {
     { name: 'With tools', description: '`tools` sit in a dock at the top right corner, over the picture: what can be done about the title itself.' },
     { name: 'With a second column', description: '`aside` is a column at the far end, a fifth of the width, standing on the same line as the text\'s end; under the text when there is no room beside it.' },
     { name: 'With badges', description: '`badges` follow the facts, each in an outline: the age rating, the picture, the sound.' },
-    { name: 'Long text', description: 'A long title wraps. The overview is shown whole, on lines no longer than the text\'s measure.' },
+    { name: 'Long text', description: 'A long title wraps. The overview is shown whole, on lines no longer than the text\'s measure. `summaryColumns` sets a long one (someone\'s life) in two columns where the header is at least 1400px wide; under that it stays one column.' },
   ],
   variants: [
     { name: 'Title only', description: 'Only `title` is required: the overline, the facts, the rating, the overview, the pictures, the actions and the last line are each optional.' },
     { name: 'Narrow', description: 'Under 640px wide the poster is smaller and sits above the text, and the backdrop is the band above them.' },
-    { name: 'Round picture', description: '`posterShape="round"`: someone\'s face in a circle, smaller than a poster, for an artist\'s or an actor\'s page.' },
+    { name: 'Round picture', description: '`posterShape="round"`: someone\'s face in a circle, smaller than a poster, for an artist\'s or an actor\'s page. It stays at the top however long the text beside it is.' },
     { name: 'With its path', description: '`path` is a line right under the title, before the facts: where it belongs, as a `Breadcrumb` (its section, its category, its saga).' },
   ],
   keyboard: [

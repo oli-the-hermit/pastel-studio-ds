@@ -131,6 +131,7 @@ export const demo: ComponentDemo = {
     'Use a backdrop with its subject to the right or at the top: the lower left is where the text is.',
     'Give `icon` the kind of title, so a missing poster leaves a placeholder and not a gap.',
     'Use `posterShape="round"` for a person: an artist, an actor, a director.',
+    'Give a long biography `summaryColumns`: on a wide page it reads as two columns and the page is shorter.',
     'Keep the first action the one most people want: "Resume" when it is half watched, "Play" otherwise.',
   ],
   donts: [

@@ -7,12 +7,13 @@ export const meta: ComponentMeta = {
   status: 'beta',
   states: [
     { name: 'Message', description: 'Muted text, centered, with room around it.' },
-    { name: 'With a picture', description: '`icon` and `title`: a large, thin-lined icon as muted as the text, the line that says what is missing, and under it why, or what to do.' },
+    { name: 'With a picture', description: '`icon` and `title`: a large, thin-lined icon as muted as the text, the line that says what is missing, and under it why, or what to do. `action` is the one thing that fixes it, under the words.' },
     { name: 'Loading', description: 'A `Spinner` as the `icon` while the view is read, so the place never claims to be empty before it is known.' },
   ],
   variants: [
     { name: 'md', description: 'The default, for a page or a card.' },
     { name: 'sm', description: '`size="sm"`: less room, for a list inside a panel.' },
+    { name: 'page', description: '`size="page"`: all a page shows. One figure in the middle of the page: the page\'s own icon, large, on a round patch of two tones; the title a page title\'s size; one sentence; the action. A `Spinner` stands in the same place without the patch, so nothing moves when reading turns into "nothing here".' },
   ],
   keyboard: [],
   labels: [],

@@ -205,4 +205,13 @@ describe('TitleHeader', () => {
     rerender(<TitleHeader title="Mara Lind" posterShape="round" />);
     expect(header(container).className).toBe('ps-title-header');
   });
+
+  it('marks a long text for two columns only when asked, and only with a text', () => {
+    const { container, rerender } = render(<TitleHeader title="Mara Lind" summary="A long life." summaryColumns />);
+    expect(header(container).className).toBe('ps-title-header ps-title-header--columns');
+    rerender(<TitleHeader title="Mara Lind" summaryColumns />);
+    expect(header(container).className).toBe('ps-title-header');
+    rerender(<TitleHeader title="Mara Lind" summary="A long life." />);
+    expect(header(container).className).toBe('ps-title-header');
+  });
 });

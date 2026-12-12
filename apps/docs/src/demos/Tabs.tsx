@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Field, IconBell, IconDownload, IconMusic, IconUser, Switch, Tabs, TextInput, type TabItem } from '@pastel-studio/react';
+import { Field, IconBell, IconDownload, IconFolder, IconMusic, IconUser, ListRow, Switch, Tabs, TextInput, type TabItem } from '@pastel-studio/react';
 import type { ComponentDemo } from './types';
 
 const noop = () => {};
@@ -27,6 +27,7 @@ function Panel({ tab }: { tab: string }) {
       <Field label="A field in this tab">
         <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="One step above the panel" />
       </Field>
+      <ListRow as="div" icon={<IconFolder size={20} />} title="A row in this tab" description="One step above the panel too" />
     </div>
   );
 }
