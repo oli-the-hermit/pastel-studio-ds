@@ -1,0 +1,265 @@
+/* ── CompareView: two duplicates side by side ─────────────────────
+   It fills its container: the bar, the group's strip (more than two files), the two stages (one
+   in swipe mode) with the zoom box over the seam, and the facts with Keep, Remove and Open under
+   each side. The active side (the one K and R act on) carries an accent ring; a kept side a
+   success ring, a removed one a danger ring. What differs between the sides is highlighted. */
+.ps-compare-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-8);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.ps-compare-view:focus { outline: none; }
+
+/* The bar: previous and next group, the group's place, then swipe and close. */
+.ps-compare-view-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--ps-space-12);
+  min-height: var(--ps-icon-button-size);
+}
+.ps-compare-view-group { flex: none; display: flex; align-items: center; gap: var(--ps-space-2); }
+.ps-compare-view-position {
+  color: var(--ps-text-3);
+  font-size: var(--ps-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.ps-compare-view-spacer { flex: 1; }
+
+/* The group's members: small pictures, the compared two marked with their side. */
+.ps-compare-view-members {
+  flex: none;
+  display: flex;
+  gap: var(--ps-space-8);
+  padding: var(--ps-space-2);
+  overflow-x: auto;
+}
+.ps-compare-view-member {
+  position: relative;
+  flex: none;
+  width: var(--ps-cover-size-md);
+  height: var(--ps-cover-size-md);
+  overflow: hidden;
+  border-radius: var(--ps-radius-md);
+  background: var(--ps-media-backdrop);
+  outline: var(--ps-ring-width) solid transparent;
+  outline-offset: var(--ps-ring-width);
+  transition: outline-color var(--ps-dur-1) var(--ps-ease-standard);
+}
+.ps-compare-view-member:hover { outline-color: var(--ps-grid-line); }
+.ps-compare-view-member.is-left,
+.ps-compare-view-member.is-right { outline-color: var(--ps-accent); }
+.ps-compare-view-member:focus-visible { outline-color: var(--ps-focus-ring); }
+.ps-compare-view-member.is-remove > img { opacity: 0.5; }
+.ps-compare-view-member > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ps-compare-view-member-side,
+.ps-compare-view-member-mark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--ps-space-4);
+  border-radius: var(--ps-radius-xs);
+  background: var(--ps-media-overlay-glass);
+  color: var(--ps-media-on-overlay);
+  font-size: var(--ps-font-size-xs);
+  font-weight: var(--ps-font-weight-semibold);
+}
+.ps-compare-view-member-side { left: var(--ps-space-4); bottom: var(--ps-space-4); }
+.ps-compare-view-member-mark { top: var(--ps-space-4); right: var(--ps-space-4); padding: var(--ps-space-2); }
+
+/* The stages: two equal panes, or one in swipe mode. The zoom box sits over the seam. */
+.ps-compare-view-stages {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ps-space-8);
+  min-height: 0;
+}
+.ps-compare-view.is-swipe .ps-compare-view-stages { grid-template-columns: minmax(0, 1fr); }
+
+.ps-compare-view-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ps-radius-xl);
+  background: var(--ps-media-backdrop);
+  outline: var(--ps-ring-width) solid transparent;
+  outline-offset: calc(var(--ps-ring-width) * -1);
+  touch-action: none;
+  cursor: zoom-in;
+  transition: outline-color var(--ps-dur-1) var(--ps-ease-standard);
+}
+.ps-compare-view-stage.is-active { outline-color: var(--ps-accent); }
+.ps-compare-view-stage.is-zoomed { cursor: grab; }
+.ps-compare-view-stage.is-dragging { cursor: grabbing; }
+
+.ps-compare-view-canvas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: transform var(--ps-dur-2) var(--ps-ease-standard);
+}
+.ps-compare-view-stage.is-dragging .ps-compare-view-canvas { transition: none; }
+/* The picture fills its stage and keeps its proportions: as large as it can be, never cropped. */
+.ps-compare-view-canvas > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Swipe: the right picture over the left one, shown right of the divider only. */
+.ps-compare-view-stage.is-swipe { --ps-compare-view-split: 50%; }
+.ps-compare-view-layer { position: absolute; inset: 0; }
+.ps-compare-view-layer.is-over { clip-path: inset(0 0 0 var(--ps-compare-view-split)); }
+.ps-compare-view-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--ps-compare-view-split);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ps-slider-hit);
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.ps-compare-view-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--ps-ring-width);
+  transform: translateX(-50%);
+  background: var(--ps-media-on-overlay);
+}
+.ps-compare-view-divider-grip {
+  position: relative;
+  width: var(--ps-slider-knob);
+  height: calc(var(--ps-slider-knob) * 2);
+  border-radius: var(--ps-radius-pill);
+  background: var(--ps-media-on-overlay);
+}
+.ps-compare-view-divider:focus-visible { outline: none; }
+.ps-compare-view-divider:focus-visible .ps-compare-view-divider-grip {
+  outline: var(--ps-ring-width) solid var(--ps-media-focus-ring);
+  outline-offset: var(--ps-ring-width);
+}
+
+/* Which side a stage shows, in its top corner. */
+.ps-compare-view-side {
+  position: absolute;
+  top: var(--ps-space-8);
+  left: var(--ps-space-8);
+  padding: var(--ps-space-2) var(--ps-space-8);
+  border-radius: var(--ps-radius-pill);
+  background: var(--ps-media-overlay-glass);
+  color: var(--ps-media-on-overlay);
+  font-size: var(--ps-font-size-xs);
+  font-weight: var(--ps-font-weight-semibold);
+  backdrop-filter: blur(var(--ps-media-overlay-blur));
+  pointer-events: none;
+}
+.ps-compare-view-side.is-end { right: var(--ps-space-8); left: auto; }
+
+/* Zoom: a see-through box over the seam, so the pictures show through it. */
+.ps-compare-view-zoom {
+  position: absolute;
+  bottom: var(--ps-space-12);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--ps-space-2);
+  padding: var(--ps-space-4);
+  transform: translateX(-50%);
+  border-radius: var(--ps-radius-lg);
+  background: var(--ps-media-overlay-glass);
+  color: var(--ps-media-on-overlay);
+  backdrop-filter: blur(var(--ps-media-overlay-blur));
+}
+.ps-compare-view-percent {
+  min-width: calc(var(--ps-icon-button-size-sm) * 1.75);
+  height: var(--ps-icon-button-size-sm);
+  border-radius: var(--ps-radius-pill);
+  color: var(--ps-media-on-overlay-2);
+  font-size: var(--ps-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--ps-dur-1) var(--ps-ease-standard);
+}
+.ps-compare-view-percent:hover { background: var(--ps-media-overlay-hover); color: var(--ps-media-on-overlay); }
+.ps-compare-view-percent:focus-visible { outline-color: var(--ps-media-focus-ring); }
+
+/* Under each stage: its name, its facts and its actions. */
+.ps-compare-view-infos {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ps-space-8);
+}
+.ps-compare-view-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-8);
+  min-width: 0;
+  padding: var(--ps-space-12);
+  border-radius: var(--ps-radius-xl);
+  background: var(--ps-surface-2);
+  outline: var(--ps-ring-width) solid transparent;
+  outline-offset: calc(var(--ps-ring-width) * -1);
+  transition: outline-color var(--ps-dur-1) var(--ps-ease-standard);
+}
+.ps-compare-view-info.is-active { outline-color: var(--ps-accent); }
+.ps-compare-view-info.is-keep { outline-color: var(--ps-success); }
+.ps-compare-view-info.is-remove { outline-color: var(--ps-danger); }
+
+.ps-compare-view-info-head { display: flex; align-items: center; gap: var(--ps-space-6); min-width: 0; }
+.ps-compare-view-lock { flex: none; display: flex; color: var(--ps-text-2); }
+.ps-compare-view-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--ps-font-size-md);
+  font-weight: var(--ps-font-weight-semibold);
+}
+
+.ps-compare-view-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--ps-space-4) var(--ps-space-12);
+  font-size: var(--ps-font-size-sm);
+}
+.ps-compare-view-fact { display: contents; }
+.ps-compare-view-fact > dt { color: var(--ps-text-3); }
+.ps-compare-view-fact > dd { display: flex; align-items: center; gap: var(--ps-space-4); min-width: 0; color: var(--ps-text-1); }
+.ps-compare-view-value {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+/* What differs from the other side. */
+.ps-compare-view-fact.is-different .ps-compare-view-value {
+  padding: 0 var(--ps-space-4);
+  border-radius: var(--ps-radius-xs);
+  background: var(--ps-warning-container);
+  color: var(--ps-text-1);
+}
+/* The better side for resolution and size: a quiet arrow. */
+.ps-compare-view-better { flex: none; display: flex; color: var(--ps-success); }
+
+.ps-compare-view-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ps-space-6); }
+.ps-compare-view-open { margin-left: auto; }
