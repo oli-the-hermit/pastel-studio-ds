@@ -34,6 +34,8 @@ export interface TitleHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>
   rating?: { value: string; source?: string; label?: string; stars?: number };
   /** The overview: the whole text, at a readable measure. */
   summary?: string;
+  /** A long `summary` (someone's life) set in two columns where the header is wide enough for two readable ones. */
+  summaryColumns?: boolean;
   /**
    * A wide picture behind the header. It shows above the text and beside it, has faded out
    * where the text is and fades toward the lower edge, so the text stays on the page's own
@@ -97,7 +99,7 @@ const given = (node: React.ReactNode) => node !== undefined && node !== null && 
  * rating, the overview and the buttons, over a wide picture that fades into the page.
  */
 export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
-  ({ title, logo, logoInverted, overline, path, facts, badges, rating, summary, backdrop, backdropFocus, poster, posterShape = 'poster', icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
+  ({ title, logo, logoInverted, overline, path, facts, badges, rating, summary, summaryColumns = false, backdrop, backdropFocus, poster, posterShape = 'poster', icon, actions, aside, tools, toolsLabel, headingLevel = 2, className, children, ...rest }, ref) => {
     // A picture that failed is not asked for again; another address is.
     const [failed, setFailed] = useState(NONE);
     const fail = (address: string) => setFailed((now) => (now.has(address) ? now : new Set(now).add(address)));
@@ -116,7 +118,7 @@ export const TitleHeader = forwardRef<HTMLElement, TitleHeaderProps>(
     );
     const chip = rating && rating.stars === undefined;
     return (
-      <header ref={ref} className={cx('ps-title-header', hasPoster && 'ps-title-header--poster', hasPoster && posterShape === 'round' && 'ps-title-header--round', given(aside) && 'ps-title-header--aside', behind && 'is-backdropped', className)} {...rest}>
+      <header ref={ref} className={cx('ps-title-header', hasPoster && 'ps-title-header--poster', hasPoster && posterShape === 'round' && 'ps-title-header--round', given(aside) && 'ps-title-header--aside', summaryColumns && !!summary && 'ps-title-header--columns', behind && 'is-backdropped', className)} {...rest}>
         {behind && (
           <div className="ps-title-header-backdrop">
             <img

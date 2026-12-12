@@ -23,7 +23,7 @@ export const meta: ComponentMeta = {
   aria: [
     'The badge is a button named by the profile\'s name, with `aria-haspopup="menu"` and `aria-expanded`.',
     'The initials and the picture are decoration; the name carries the meaning. The marker\'s text is its tooltip.',
-    'A view opens in a Modal titled by the view; the exit is disabled while its promise runs, so it can\'t be pressed twice.',
+    'A view opens in a Modal titled by the view, `lg` wide unless the view\'s `size` says otherwise (`xl` for a view with many tabs or a table); the exit is disabled while its promise runs, so it can\'t be pressed twice.',
   ],
   related: ['NavRail', 'Menu', 'Modal', 'AppearancePanel'],
 };

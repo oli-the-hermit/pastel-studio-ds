@@ -54,6 +54,14 @@ describe('AccountMenu', () => {
     expect(screen.getByRole('dialog', { name: 'Look and feel' })).toBeTruthy();
   });
 
+  it('opens a view in a dialog as wide as the view says, wide by default', () => {
+    const settings: AccountView = { key: 'settings', label: 'Settings', size: 'xl', render: () => <p>Seven tabs</p> };
+    const { rerender } = render(<AccountMenu profile={profile} views={[...views, settings]} view="settings" />);
+    expect(screen.getByRole('dialog', { name: 'Settings' }).className).toContain('ps-modal--xl');
+    rerender(<AccountMenu profile={profile} views={[...views, settings]} view="profile" />);
+    expect(screen.getByRole('dialog', { name: 'Profile' }).className).toContain('ps-modal--wide');
+  });
+
   it('leaves out the exit for a local profile', async () => {
     const user = userEvent.setup();
     render(<AccountMenu profile={profile} views={views} />);

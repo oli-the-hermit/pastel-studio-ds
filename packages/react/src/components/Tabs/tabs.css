@@ -11,12 +11,15 @@
   flex-direction: column;
   min-height: 0;
 }
-.ps-tabs-list { display: flex; gap: var(--ps-space-4); }
+.ps-tabs-list { display: flex; gap: var(--ps-space-4); min-width: 0; }
+/* Short of room the tabs get narrower and their names are cut with "…": the line never scrolls sideways. */
 .ps-tabs-tab {
   position: relative;
   display: inline-flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: var(--ps-space-8);
+  min-width: 0;
   height: var(--ps-icon-button-size);
   padding: 0 var(--ps-space-16);
   border-radius: var(--ps-radius-lg) var(--ps-radius-lg) 0 0;
@@ -25,6 +28,8 @@
   font-weight: var(--ps-font-weight-semibold);
   transition: background var(--ps-transition), color var(--ps-transition);
 }
+.ps-tabs-tab > svg { flex: none; }
+.ps-tabs-tab > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ps-tabs-tab:hover { background: var(--ps-tabs-hover); color: var(--ps-text-1); }
 .ps-tabs-tab.is-active { background: var(--ps-tabs-surface); color: var(--ps-text-1); }
 .ps-tabs-tab.is-active::before,
@@ -50,11 +55,13 @@
 .ps-tabs-tab.is-active:first-child::before { content: none; }
 .ps-tabs-tab:focus-visible { z-index: 1; }
 
-/* The panel is a tinted container: what is filled in on it sits one step above it (fields here; a segmented
-   control's track and a list picker's search field in their own files). */
+/* The panel is a tinted container: what is filled in on it sits one step above it (fields and list rows here; a
+   segmented control's track and a list picker's search field in their own files). */
 .ps-tabs-panel {
   --ps-field-bg: var(--ps-surface-3);
   --ps-field-hover: var(--ps-surface-4);
+  --ps-list-row-bg: var(--ps-surface-3);
+  --ps-list-row-hover: var(--ps-surface-4);
   flex: 1;
   min-height: 0;
   padding: var(--ps-space-20);
