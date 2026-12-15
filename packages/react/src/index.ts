@@ -127,6 +127,7 @@ export * from './components/UpdateCard';
 export * from './components/MediaTile';
 export * from './components/MediaGrid';
 export * from './components/MediaViewer';
+export * from './components/CompareView';
 export * from './components/TitleTile';
 export * from './components/MediaRow';
 export * from './components/HeroBanner';
