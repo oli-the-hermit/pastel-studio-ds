@@ -628,3 +628,4 @@ is a breaking change.
   tab (or the one the keyboard is on) always comes into view. `Tabs`, `SegmentedControl`, `FilterChips` and
   `SectionBar` draw their row with it by themselves. Before, short of room, `Tabs` cut its names with "…",
   `SegmentedControl` and `FilterChips` wrapped onto more lines, and `SectionBar` scrolled without showing it.
+- `HeroBanner`: a dot can be pressed to show its item. The dots stay out of the tab order: the keyboard has ← and →.

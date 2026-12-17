@@ -101,6 +101,21 @@ describe('HeroBanner', () => {
     expect(onIndexChange).toHaveBeenLastCalledWith(2);
   });
 
+  it('shows the item of the dot that is pressed, and gives the dots no place in the tab order', () => {
+    const onIndexChange = vi.fn();
+    render(<HeroBanner ariaLabel="Suggested" items={items} onIndexChange={onIndexChange} />);
+    const all = () => Array.from(banner().querySelectorAll<HTMLButtonElement>('button.ps-hero-banner-dot'));
+    expect(all().map((dot) => dot.tabIndex)).toEqual([-1, -1, -1]);
+    const play = screen.getByRole('button', { name: 'Play Polar Nights' });
+    play.focus();
+    // The press leaves the focus where it is
+    expect(fireEvent.mouseDown(all()[2])).toBe(false);
+    fireEvent.click(all()[2]);
+    expect(title()).toBe('Tidal');
+    expect(dots()).toEqual([false, false, true]);
+    expect(onIndexChange).toHaveBeenLastCalledWith(2);
+  });
+
   it('shows at most six items', async () => {
     const user = userEvent.setup();
     render(<HeroBanner ariaLabel="Suggested" items={many(8)} />);

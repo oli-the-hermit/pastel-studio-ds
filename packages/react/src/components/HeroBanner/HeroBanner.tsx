@@ -67,7 +67,7 @@ function useReducedMotion(): boolean {
 
 /**
  * A large banner that suggests one thing at a time: an overline, a title, a few facts, a summary
- * and its buttons, over a picture. With several items it is a carousel: dots show where it is,
+ * and its buttons, over a picture. With several items it is a carousel: dots show where it is (one pressed shows its item),
  * Previous and Next (and ← → while the focus is in it) move between them, round and round.
  */
 export const HeroBanner = forwardRef<HTMLElement, HeroBannerProps>(
@@ -178,7 +178,18 @@ export const HeroBanner = forwardRef<HTMLElement, HeroBannerProps>(
         {several && (
           <div className="ps-hero-banner-controls">
             <div className="ps-hero-banner-dots" aria-hidden="true">
-              {shown.map((each, i) => <span key={each.id} className={cx('ps-hero-banner-dot', i === current && 'is-current')} />)}
+              {shown.map((each, i) => (
+                // The pointer's way to one item: the keyboard has the arrow keys, so a dot takes no focus.
+                <button
+                  key={each.id}
+                  type="button"
+                  className={cx('ps-hero-banner-dot', i === current && 'is-current')}
+                  tabIndex={-1}
+                  onPointerDown={(e) => e.preventDefault()}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setIndex(i)}
+                />
+              ))}
             </div>
             <IconButton label={labels.previous} size="sm" surface={image ? 'overlay' : 2} aria-controls={slidesId} onClick={() => go(-1)}>
               <IconChevronLeft size={18} />
