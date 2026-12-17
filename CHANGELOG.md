@@ -629,3 +629,4 @@ is a breaking change.
   `SectionBar` draw their row with it by themselves. Before, short of room, `Tabs` cut its names with "…",
   `SegmentedControl` and `FilterChips` wrapped onto more lines, and `SectionBar` scrolled without showing it.
 - `HeroBanner`: a dot can be pressed to show its item. The dots stay out of the tab order: the keyboard has ← and →.
+- `BrowseLayout`: `--ps-browse-top` on its class moves the place its toolbar card stays at, for a page with a strip over it.
