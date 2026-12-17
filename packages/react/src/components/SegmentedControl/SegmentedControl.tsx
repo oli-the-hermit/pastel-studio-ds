@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { cx } from '../../lib/cx';
 import { radioKeyTarget } from '../../lib/radioKeys';
+import { OverflowRow } from '../OverflowRow';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -21,7 +22,8 @@ export interface SegmentedControlProps<T extends string> extends Omit<React.HTML
 
 /**
  * A row of pill options, one of which is selected. A radio group: one tab stop; the arrow
- * keys move and select, Home and End jump to the ends.
+ * keys move and select, Home and End jump to the ends. Options that don't fit are hidden behind an
+ * arrow (OverflowRow).
  */
 export const SegmentedControl = <T extends string>({
   options,
@@ -54,24 +56,26 @@ export const SegmentedControl = <T extends string>({
       data-ps-spatial="group"
       {...rest}
     >
-      {options.map((o, i) => {
-        const checked = i === selected;
-        return (
-          <button
-            key={o.value}
-            ref={(el) => { refs.current[i] = el; }}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            tabIndex={i === tabStop ? 0 : -1}
-            className={cx('ps-segmented-control-option', checked && 'is-selected')}
-            onClick={() => onChange(o.value)}
-            onKeyDown={(e) => onKeyDown(e, i)}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+      <OverflowRow>
+        {options.map((o, i) => {
+          const checked = i === selected;
+          return (
+            <button
+              key={o.value}
+              ref={(el) => { refs.current[i] = el; }}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              tabIndex={i === tabStop ? 0 : -1}
+              className={cx('ps-segmented-control-option', checked && 'is-selected')}
+              onClick={() => onChange(o.value)}
+              onKeyDown={(e) => onKeyDown(e, i)}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </OverflowRow>
     </div>
   );
 };

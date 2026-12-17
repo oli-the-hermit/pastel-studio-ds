@@ -616,7 +616,6 @@ is a breaking change.
   `--ps-list-row-hover` (surfaces 2 and 3 by default); a `Tabs` panel sets both one step higher for the rows on it,
   as it does for fields. Before, a row on a tab's panel had the panel's own colour. A static row's long title breaks,
   like its description.
-- `Tabs`: short of room the tabs get narrower and their names are cut with "…". The line never scrolls sideways.
 - `AccountMenu`: a view may say how wide its dialog is (`size`: `md`, `lg` by default, `xl`), for a Settings view with
   many tabs.
 - `TitleHeader`: a round picture stays at the top however long the text beside it is. `summaryColumns` sets a long
@@ -624,3 +623,8 @@ is a breaking change.
 - `EmptyState`: `size="page"` for a message that is all a page shows: one figure in the middle, the icon large on a
   round patch of two tones, the title a page title's size. `action` is the one thing that fixes it, under the words
   (any size).
+- `OverflowRow`: one line of tabs that may not fit. What does not fit is hidden, with no scrollbar, behind an arrow
+  that says how many are hidden on that side; the arrow, a drag, the wheel and a swipe move the line, and the chosen
+  tab (or the one the keyboard is on) always comes into view. `Tabs`, `SegmentedControl`, `FilterChips` and
+  `SectionBar` draw their row with it by themselves. Before, short of room, `Tabs` cut its names with "…",
+  `SegmentedControl` and `FilterChips` wrapped onto more lines, and `SectionBar` scrolled without showing it.

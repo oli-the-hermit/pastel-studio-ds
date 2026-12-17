@@ -1,5 +1,6 @@
 import React, { forwardRef, useRef } from 'react';
 import { cx } from '../../lib/cx';
+import { OverflowRow } from '../OverflowRow';
 
 export interface SectionBarItem {
   key: string;
@@ -44,25 +45,27 @@ export const SectionBar = forwardRef<HTMLElement, SectionBarProps>(({ label, ite
     <nav ref={ref} className={cx('ps-section-bar', className)} aria-label={label} {...rest}>
       {start && <div className="ps-section-bar-start">{start}</div>}
       <div className="ps-section-bar-items" data-ps-spatial="group">
-        {items.map((item, i) => {
-          const active = i === current;
-          return (
-            <button
-              key={item.key}
-              ref={(el) => { refs.current[i] = el; }}
-              type="button"
-              className={cx('ps-section-bar-item', active && 'is-active')}
-              data-key={item.key}
-              aria-current={active ? 'page' : undefined}
-              tabIndex={i === tabStop ? 0 : -1}
-              onClick={() => onSelect(item.key)}
-              onKeyDown={(e) => onKeyDown(e, i)}
-            >
-              {item.icon && <span className="ps-section-bar-icon" aria-hidden="true">{item.icon}</span>}
-              <span className="ps-section-bar-label">{item.label}</span>
-            </button>
-          );
-        })}
+        <OverflowRow>
+          {items.map((item, i) => {
+            const active = i === current;
+            return (
+              <button
+                key={item.key}
+                ref={(el) => { refs.current[i] = el; }}
+                type="button"
+                className={cx('ps-section-bar-item', active && 'is-active')}
+                data-key={item.key}
+                aria-current={active ? 'page' : undefined}
+                tabIndex={i === tabStop ? 0 : -1}
+                onClick={() => onSelect(item.key)}
+                onKeyDown={(e) => onKeyDown(e, i)}
+              >
+                {item.icon && <span className="ps-section-bar-icon" aria-hidden="true">{item.icon}</span>}
+                <span className="ps-section-bar-label">{item.label}</span>
+              </button>
+            );
+          })}
+        </OverflowRow>
       </div>
       {end && <div className="ps-section-bar-end">{end}</div>}
     </nav>

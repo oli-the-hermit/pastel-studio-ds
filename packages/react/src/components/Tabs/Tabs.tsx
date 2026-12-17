@@ -1,5 +1,6 @@
 import React, { forwardRef, useId, useRef } from 'react';
 import { cx } from '../../lib/cx';
+import { OverflowRow } from '../OverflowRow';
 
 export interface TabItem {
   key: string;
@@ -21,7 +22,7 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'o
 /**
  * Tabs in a folder look: the active tab and the panel share a color and read as one piece, the tab's
  * bottom corners curving into the panel. One tab stop; the arrow keys move and open (wrapping
- * around), Home and End jump to the ends.
+ * around), Home and End jump to the ends. Tabs that don't fit are hidden behind an arrow (OverflowRow).
  */
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({ tabs, value, onChange, ariaLabel, children, className, ...rest }, ref) => {
   const id = useId();
@@ -47,27 +48,29 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(({ tabs, value, onChan
   return (
     <div ref={ref} className={cx('ps-tabs', className)} {...rest}>
       <div className="ps-tabs-list" role="tablist" aria-label={ariaLabel}>
-        {tabs.map((t, i) => {
-          const selected = i === active;
-          return (
-            <button
-              key={t.key}
-              ref={(el) => { buttons.current[i] = el; }}
-              type="button"
-              role="tab"
-              id={tabId(i)}
-              aria-selected={selected}
-              aria-controls={panelId}
-              tabIndex={selected ? 0 : -1}
-              className={cx('ps-tabs-tab', selected && 'is-active')}
-              onClick={() => onChange(t.key)}
-              onKeyDown={(e) => onKeyDown(e, i)}
-            >
-              {t.icon}
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
+        <OverflowRow>
+          {tabs.map((t, i) => {
+            const selected = i === active;
+            return (
+              <button
+                key={t.key}
+                ref={(el) => { buttons.current[i] = el; }}
+                type="button"
+                role="tab"
+                id={tabId(i)}
+                aria-selected={selected}
+                aria-controls={panelId}
+                tabIndex={selected ? 0 : -1}
+                className={cx('ps-tabs-tab', selected && 'is-active')}
+                onClick={() => onChange(t.key)}
+                onKeyDown={(e) => onKeyDown(e, i)}
+              >
+                {t.icon}
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </OverflowRow>
       </div>
       <div
         className={cx('ps-tabs-panel', active === 0 && 'is-at-start')}
