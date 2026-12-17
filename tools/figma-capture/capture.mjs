@@ -87,20 +87,58 @@ function zip(dark, light) {
 }
 
 /**
+ * A picture Figma can't read as it is (SVG, WebP, AVIF), drawn by the page and kept as PNG, at most
+ * 1280 pixels on its longer side; an SVG, which has no pixels of its own (a sample picture is 150
+ * wide), is drawn 1024 on its longer side so it stays sharp when it fills a banner.
+ * One at a time: many canvases at once crash the page.
+ */
+async function asPng(page, url, vector) {
+  return page.evaluate(async ({ src, vector }) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+    const k = vector ? 1024 / Math.max(w, h) : Math.min(1, 1280 / Math.max(w, h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * k));
+    canvas.height = Math.max(1, Math.round(h * k));
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const png = canvas.toDataURL('image/png');
+    canvas.width = canvas.height = 0;
+    return png;
+  }, { src: url, vector: !!vector }).then((png) => (/^data:image\/png;base64,.{100}/.test(png) ? png : null), () => null);
+}
+const pngs = new Map();
+async function asPngOnce(page, url, vector) {
+  if (!pngs.has(url)) pngs.set(url, await asPng(page, url, vector));
+  return pngs.get(url);
+}
+
+/**
  * The pictures a walk named by address, fetched here and kept as data: URLs Figma can read (PNG,
- * JPEG, GIF). Anything else (WebP, SVG) is left out with a note.
+ * JPEG, GIF). Anything else (WebP, SVG) is drawn by the page and kept as PNG; what the page can't
+ * draw either is left out with a note.
  */
 async function fetchImages(page, images) {
   const out = {};
   for (const [id, url] of Object.entries(images || {})) {
     try {
-      if (url.startsWith('data:')) { if (/^data:image\/(png|jpe?g|gif)/.test(url)) out[id] = url; continue; }
+      if (url.startsWith('data:')) {
+        if (/^data:image\/(png|jpe?g|gif)/.test(url)) { out[id] = url; continue; }
+        const png = await asPngOnce(page, url, /^data:image\/svg/.test(url));
+        if (png) out[id] = png; else notes.add(`A picture Figma can't read was left out: ${url.slice(0, 60)}`);
+        continue;
+      }
       const res = await page.request.get(url, { timeout: 15000 });
       if (!res.ok()) continue;
       const type = (res.headers()['content-type'] || '').split(';')[0];
       const body = await res.body();
       const kind = type.match(/image\/(png|jpe?g|gif)/) ? type : body[0] === 0x89 ? 'image/png' : body[0] === 0xff ? 'image/jpeg' : body.slice(0, 3).toString() === 'GIF' ? 'image/gif' : null;
-      if (!kind) { notes.add(`A picture Figma can't read (${type || 'unknown'}) was left out: ${url.slice(0, 80)}`); continue; }
+      if (!kind) {
+        const png = await asPngOnce(page, url, /svg/.test(type) || body.slice(0, 256).toString().includes('<svg'));
+        if (png) out[id] = png; else notes.add(`A picture Figma can't read (${type || 'unknown'}) was left out: ${url.slice(0, 80)}`);
+        continue;
+      }
       out[id] = `data:${kind};base64,${body.toString('base64')}`;
     } catch (err) {
       notes.add(`A picture could not be fetched (${err.message}): ${url.slice(0, 80)}`);
@@ -193,18 +231,39 @@ async function captureLibrary(browser) {
  * An app's screens, from a running copy of it. The file names the app, where it runs, how to put it
  * in a theme, and each screen: a path to open and, if needed, steps to get there (see README).
  */
-async function captureScreens(browser, file) {
+/** Whether the app's own server answers. */
+async function answers(url) {
+  try { const r = await fetch(url, { signal: AbortSignal.timeout(4000) }); return r.ok; } catch { return false; }
+}
+
+/** Waits for the app's server to answer again (it is started again by hand or by its script); false when it stays away. */
+async function comesBack(url, app) {
+  const until = Date.now() + 10 * 60_000;
+  process.stdout.write(`\n${app}: its server at ${url} does not answer; waiting for it (up to 10 minutes)…\n`);
+  while (Date.now() < until) {
+    if (await answers(url)) { await new Promise((r) => setTimeout(r, 1500)); return true; }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  return false;
+}
+
+async function captureScreens(browser, file, kept) {
   const spec = (await import(pathToFileURL(path.resolve(file)).href)).default;
-  const out = { app: spec.app, screens: [] };
+  const out = { app: spec.app, screens: [], missing: [] };
+  // --missing: the screens the last code.js has are kept as they are; only the others are read
+  const have = new Map(((kept || []).find((a) => a.app === spec.app) || { screens: [] }).screens.map((x) => [x.name, x]));
   const byTheme = {};
   for (const theme of THEMES) {
     byTheme[theme] = [];
     for (const screen of spec.screens) {
+     if (have.has(screen.name)) continue;
+     for (let attempt = 1; attempt <= 4; attempt++) {
       const size = screen.size || spec.size || { width: 1440, height: 920 };
       const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1, reducedMotion: 'reduce' });
       context.setDefaultTimeout(15000);
       if (spec.prepare) await context.addInitScript(spec.prepare, { theme, page: screen.page || null, accent: spec.accent || null });
       const page = await context.newPage();
+      let again = false;
       try {
         await page.goto(spec.url + (screen.path || ''), { timeout: 90_000 });
         if (spec.ready) await spec.ready(page);
@@ -216,17 +275,31 @@ async function captureScreens(browser, file) {
         const node = got.node;
         if (SHOTS && theme === 'dark') await page.screenshot({ path: path.join(SHOTS, `screen--${fileSafe(spec.app)}--${fileSafe(screen.name)}.png`), animations: 'disabled' }).catch(() => {});
         node.x = 0; node.y = 0; node.w = size.width; node.h = size.height; node.clip = true; delete node.flex;
+        // The server may have gone while the page was being read: what was read then is not kept
+        if (!(await answers(spec.url))) throw new Error('the app\'s server stopped answering while this screen was read');
         byTheme[theme].push({ name: screen.name, node, images: theme === 'dark' ? await fetchImages(page, got.images) : {} });
         process.stdout.write(`\r${spec.app} ${theme}: ${byTheme[theme].length}/${spec.screens.length} ${screen.name.slice(0, 30).padEnd(30)}`);
       } catch (err) {
         console.warn(`\n${spec.app} ${theme} ${screen.name}: ${err.message.split('\n')[0]}`);
+        // A server that went away is waited for and the screen read again; any other fault gets one
+        // more try (the server may have come back by itself in the middle of the screen's steps)
+        if (attempt < 4 && !(await answers(spec.url))) again = await comesBack(spec.url, spec.app);
+        else if (attempt === 1) again = true;
+        if (!again && !out.missing.includes(`${spec.app} / ${screen.name} (${theme})`)) out.missing.push(`${spec.app} / ${screen.name} (${theme})`);
       }
+      // The page leaves the app before it is closed, so its connections to the app's server end in order
+      await page.goto('about:blank').catch(() => {});
+      await page.waitForTimeout(250).catch(() => {});
       await context.close();
+      if (!again) break;
+     }
     }
     process.stdout.write('\n');
   }
   const light = new Map(byTheme.light.map((s) => [s.name, s]));
-  for (const s of byTheme.dark) { s.zipped = zip(s.node, light.get(s.name) && light.get(s.name).node); out.screens.push(s); }
+  const fresh = new Map();
+  for (const s of byTheme.dark) { s.zipped = zip(s.node, light.get(s.name) && light.get(s.name).node); fresh.set(s.name, s); }
+  for (const screen of spec.screens) { const s = have.get(screen.name) || fresh.get(screen.name); if (s) out.screens.push(s); }
   return out;
 }
 
@@ -246,7 +319,7 @@ async function main() {
   let library, apps = [];
   try {
     library = reuse ? { components: reuse.components, tokens: reuse.tokens } : await captureLibrary(browser);
-    for (const file of process.argv.filter((a) => a.startsWith('--screens=')).map((a) => a.slice(10))) apps.push(await captureScreens(browser, file));
+    for (const file of process.argv.filter((a) => a.startsWith('--screens=')).map((a) => a.slice(10))) apps.push(await captureScreens(browser, file, reuse && process.argv.includes('--missing') ? reuse.screens : null));
   } finally {
     await browser.close();
     if (vite) await vite.close();
@@ -274,7 +347,7 @@ async function main() {
     accentTokens: ACCENT_TOKENS,
     tokens: library.tokens,
     components: library.components,
-    screens: apps,
+    screens: apps.map(({ app, screens }) => ({ app, screens })),
     images,
   };
   const plugin = fs.readFileSync(path.join(HERE, 'plugin.js'), 'utf8');
@@ -282,6 +355,9 @@ async function main() {
   fs.writeFileSync(path.join(HERE, 'code.js'), code);
   const examples = library.components.reduce((n, c) => n + c.examples.length, 0);
   for (const n of notes) console.warn(n);
+  // A screen that could not be read is said out loud, and the run does not end as a good one
+  const missing = apps.flatMap((a) => a.missing);
+  if (missing.length) { console.warn(`\nNOT READ (${missing.length}): ${missing.join('; ')}`); process.exitCode = 2; }
   console.log(`${library.components.length} components, ${examples} examples, ${apps.reduce((n, a) => n + a.screens.length, 0)} screens, ${Object.keys(images).length} pictures → tools/figma-capture/code.js (${(code.length / 1e6).toFixed(1)} MB) in ${Math.round((Date.now() - t0) / 1000)} s`);
 }
 

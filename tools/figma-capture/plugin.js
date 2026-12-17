@@ -16,6 +16,43 @@ const warnings = [];
 const warn = (m) => { if (warnings.length < 200) warnings.push(m); };
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
+// ── Checking itself ──
+// Every layer made is kept beside what the browser had. Once an example or a screen is built, each
+// is measured where Figma put it; what is somewhere else or another size is counted and named in
+// the notes. So a run in Figma says by itself where it is not like the app.
+let made = [];
+let checked = 0, differ = 0;
+const track = (node, n) => { made.push({ node, n }); return node; };
+function verify(root, rootData, label) {
+  const list = made; made = [];
+  let rx, ry;
+  try { const t = root.absoluteTransform; rx = t[0][2]; ry = t[1][2]; } catch { return; }
+  const off = [];
+  for (const { node, n } of list) {
+    try {
+      if (node.removed) continue;
+      const t = node.absoluteTransform;
+      const dx = t[0][2] - rx - (n.x - rootData.x);
+      let dy = t[1][2] - ry - (n.y - rootData.y), dw = node.width - n.w, dh = node.height - n.h, slack = 2, tall = 2;
+      if (n.t === 'text') {
+        // Text is measured by Figma itself: a little is its own, a line more or less is a fault
+        const lh = n.runs[0].lh || n.runs[0].size * 1.2;
+        const lines = Math.max(1, n.lines || 1);
+        dy = t[1][2] - ry - (n.y - (lh - (n.h - (lines - 1) * lh)) / 2 - rootData.y);
+        dh = node.height - lines * lh;
+        slack = Math.max(2, n.w * 0.04); tall = lh * 0.6;
+      }
+      // A text that fills its row in auto layout is as wide as the room it has: wider is right
+      const fills = n.t === 'text' && dw > 0 && (node.layoutGrow === 1 || node.layoutAlign === 'STRETCH');
+      if (Math.abs(dx) > slack || Math.abs(dy) > Math.max(2, tall / 2) || (Math.abs(dw) > slack && !fills) || Math.abs(dh) > tall) {
+        off.push(`${n.n || n.t}${n.t === 'text' ? ` "${n.chars.slice(0, 24)}"` : ''} (${Math.round(dx)}, ${Math.round(dy)}; ${Math.round(dw)} × ${Math.round(dh)})`);
+      }
+    } catch { /* a layer that is gone */ }
+  }
+  checked += list.length; differ += off.length;
+  if (off.length) warn(`${label}: ${off.length} of ${list.length} layers are not as in the browser (moved right, down; wider × taller): ${off.slice(0, 4).join('; ')}${off.length > 4 ? '…' : ''}`);
+}
+
 // ── Fonts ──
 const fontCache = new Map();
 async function font(family, style) {
@@ -145,7 +182,17 @@ function fillsOf(n, app) {
   for (const f of n.fill || []) {
     if (f.k === 'solid') out.push(colorPaint(f.c, f.cl, app));
     else if (f.k === 'linear') out.push({ type: 'GRADIENT_LINEAR', gradientTransform: gradientTransform(f.angle, n.w, n.h), gradientStops: f.stops.map((s) => ({ position: Math.min(1, Math.max(0, s.at)), color: { r: s.color[0], g: s.color[1], b: s.color[2], a: s.color[3] } })) });
-    else if (f.k === 'image') { const h = imageHash(f.id); if (h) out.push({ type: 'IMAGE', imageHash: h, scaleMode: f.fit === 'FIT' ? 'FIT' : 'FILL' }); }
+    else if (f.k === 'image') {
+      const h = imageHash(f.id);
+      if (!h) continue;
+      // A picture held somewhere else than by its middle is cropped there (CSS object-position)
+      if (f.pos && f.nat && f.fit !== 'FIT') {
+        const [iw, ih] = f.nat;
+        const s = Math.max(n.w / iw, n.h / ih);
+        const ox = (n.w - iw * s) * f.pos[0], oy = (n.h - ih * s) * f.pos[1];
+        out.push({ type: 'IMAGE', imageHash: h, scaleMode: 'CROP', imageTransform: [[n.w / (iw * s), 0, -ox / (iw * s)], [0, n.h / (ih * s), -oy / (ih * s)]] });
+      } else out.push({ type: 'IMAGE', imageHash: h, scaleMode: f.fit === 'FIT' ? 'FIT' : 'FILL' });
+    }
   }
   return out;
 }
@@ -196,14 +243,18 @@ async function buildText(n, px, py, app) {
   const lines = Math.max(1, n.lines || 1);
   const content = n.h - (lines - 1) * lh;
   const y = n.y - (lh - content) / 2;
-  if (n.resize === 'HEIGHT') { t.textAutoResize = 'HEIGHT'; t.resize(size(n.w + 0.5), size(lines * lh)); }
+  if (n.truncate) {
+    // Cut with "…" after so many lines: the box keeps its width and grows to that many lines at
+    // most. (A fixed size, textAutoResize NONE, switches the cutting off again in Figma.)
+    try { t.resize(size(n.w), size(lines * lh)); t.textAutoResize = 'HEIGHT'; t.textTruncation = 'ENDING'; t.maxLines = Math.max(1, n.truncate.lines); }
+    catch (e) { warn(`Text is not cut with "…" on ${t.name}: ${e.message}`); }
+  } else if (n.resize === 'HEIGHT') { t.textAutoResize = 'HEIGHT'; t.resize(size(n.w + 0.5), size(lines * lh)); }
   else t.textAutoResize = 'WIDTH_AND_HEIGHT';
-  if (n.truncate) { try { t.textTruncation = 'ENDING'; t.maxLines = n.truncate.lines; t.textAutoResize = 'NONE'; t.resize(size(n.w), size(n.truncate.lines * lh)); } catch { /* older Figma */ } }
   t.x = n.x - px; t.y = y - py;
   if (n.o !== undefined) t.opacity = n.o;
   // The browser's size, for checks outside Figma (Figma measures its text itself)
   t.setPluginData('browserSize', `${n.w} ${lines * lh}`);
-  return t;
+  return track(t, n);
 }
 
 async function buildSvg(n, px, py) {
@@ -214,7 +265,7 @@ async function buildSvg(n, px, py) {
   node.resizeWithoutConstraints(size(n.w), size(n.h));
   node.x = n.x - px; node.y = n.y - py;
   if (n.o !== undefined) node.opacity = n.o;
-  return node;
+  return track(node, n);
 }
 
 async function buildFrame(n, px, py, app, make) {
@@ -248,13 +299,78 @@ async function buildFrame(n, px, py, app, make) {
     if (child) f.appendChild(child);
   }
   if (n.flex) tryAutoLayout(f, n);
-  return f;
+  return track(f, n);
 }
 
 async function build(n, px, py, app, make) {
   if (n.t === 'text') return buildText(n, px, py, app);
   if (n.t === 'svg') return buildSvg(n, px, py);
-  return buildFrame(n, px, py, app, make);
+  const frame = await buildFrame(n, px, py, app, make);
+  return n.mask && !make ? masked(frame, n, app) : frame;
+}
+
+/** A frame that draws nothing, of a captured box's size. */
+function holder(name, n) {
+  const f = figma.createFrame();
+  f.name = name;
+  f.fills = [];
+  f.clipsContent = false;
+  f.resizeWithoutConstraints(size(n.w), size(n.h));
+  return f;
+}
+
+/** Inside a new frame, under a mask: a rectangle whose gradient's opacity is how much shows. */
+function under(inner, layer, n, name) {
+  const f = holder(name, n);
+  const m = figma.createRectangle();
+  m.name = 'mask';
+  m.resizeWithoutConstraints(size(n.w), size(n.h));
+  m.fills = [{ type: 'GRADIENT_LINEAR', gradientTransform: gradientTransform(layer.angle, n.w, n.h), gradientStops: layer.stops.map((s) => ({ position: Math.min(1, Math.max(0, s.at)), color: { r: 0, g: 0, b: 0, a: s.color[3] } })) }];
+  f.appendChild(m);
+  m.x = 0; m.y = 0;
+  m.isMask = true;
+  try { m.maskType = 'ALPHA'; } catch { /* older Figma: alpha is what it does */ }
+  f.appendChild(inner);
+  inner.x = 0; inner.y = 0;
+  // Figma does not mask a frame that clips what it holds when it lies straight on the mask; in a
+  // group it does.
+  figma.group([inner], f).name = 'masked';
+  return f;
+}
+
+/**
+ * A box with a CSS mask (a picture that fades out under the text). Layers that must all let it show
+ * are masks one inside the other; layers of which any may let it show are a copy of the box under
+ * each. If Figma refuses, the box is kept whole and a note says so.
+ */
+async function masked(frame, n, app) {
+  const x = frame.x, y = frame.y;
+  const made = [];
+  try {
+    const layers = n.mask.layers;
+    let out;
+    if (n.mask.how === 'intersect' || layers.length === 1) {
+      out = frame;
+      for (const layer of layers) { out = under(out, layer, n, frame.name); made.push(out); }
+    } else {
+      out = holder(frame.name, n);
+      made.push(out);
+      for (let i = 0; i < layers.length; i++) {
+        const copy = i === 0 ? frame : await buildFrame(n, n.x, n.y, app);
+        const part = under(copy, layers[i], n, `${frame.name} · mask ${i + 1}`);
+        made.push(part);
+        out.appendChild(part);
+        part.x = 0; part.y = 0;
+      }
+    }
+    out.x = x; out.y = y;
+    return out;
+  } catch (e) {
+    warn(`A mask was left out on ${n.n}: ${e.message}`);
+    try { figma.currentPage.appendChild(frame); for (const m of made) m.remove(); } catch { /* left as it is */ }
+    frame.x = x; frame.y = y;
+    return frame;
+  }
 }
 
 /**
@@ -266,12 +382,14 @@ function tryAutoLayout(f, n) {
   if (!kids.length || kids.some((k) => k.margin)) return;
   const flowing = kids.filter((k) => !k.abs);
   if (!flowing.length) return;
-  const expect = f.children.map((c, i) => ({ c, k: kids[i], x: c.x, y: c.y, w: c.width, h: c.height }));
+  const expect = f.children.map((c, i) => ({ c, k: kids[i], x: c.x, y: c.y, w: c.width, h: c.height, auto: c.type === 'TEXT' ? c.textAutoResize : null }));
   const fl = n.flex;
   try {
     f.layoutMode = fl.dir;
     f.primaryAxisSizingMode = 'FIXED';
     f.counterAxisSizingMode = 'FIXED';
+    // Figma shrinks a frame to what it holds the moment it becomes auto layout: back to its size
+    f.resizeWithoutConstraints(size(n.w), size(n.h));
     f.paddingTop = fl.pad[0] + fl.border[0]; f.paddingRight = fl.pad[1] + fl.border[1];
     f.paddingBottom = fl.pad[2] + fl.border[2]; f.paddingLeft = fl.pad[3] + fl.border[3];
     f.itemSpacing = fl.gap;
@@ -291,8 +409,18 @@ function tryAutoLayout(f, n) {
       return;
     }
   } catch { /* fall through: drawn by hand */ }
+  // Not kept: the frame and everything in it as they were (a text that was to fill the row has
+  // become one of a set width, a pixel wide when the row had no room)
   f.layoutMode = 'NONE';
-  for (const e of expect) { e.c.x = e.x; e.c.y = e.y; if (e.c.type !== 'TEXT') e.c.resizeWithoutConstraints(size(e.w), size(e.h)); }
+  f.resizeWithoutConstraints(size(n.w), size(n.h));
+  for (const e of expect) {
+    try {
+      if (e.c.type !== 'TEXT') e.c.resizeWithoutConstraints(size(e.w), size(e.h));
+      else if (e.c.textAutoResize !== e.auto) { if (e.auto === 'WIDTH_AND_HEIGHT') e.c.textAutoResize = e.auto; else e.c.resize(size(e.w), size(e.h)); }
+      else if (e.auto !== 'WIDTH_AND_HEIGHT') e.c.resize(size(e.w), size(e.h));
+    } catch { /* left as it is */ }
+    e.c.x = e.x; e.c.y = e.y;
+  }
 }
 
 // ── Pages ──
@@ -327,6 +455,7 @@ async function components(only) {
       try {
         const comp = await build(ex.node, 0, 0, 'studio', () => figma.createComponent());
         comp.name = `Example=${ex.name.replace(/[=,]/g, ' ')}`;
+        verify(comp, ex.node, `${c.name} / ${ex.name}`);
         comp.x = 0; comp.y = cy;
         cy += comp.height + 48;
         made.push(comp);
@@ -370,6 +499,7 @@ async function screens() {
       try {
         const f = await build(s.node, 0, 0, id);
         f.name = s.name;
+        verify(f, s.node, `${app.app} / ${s.name}`);
         f.x = x; f.y = 0; x += f.width + 160;
         p.appendChild(f);
         if (modes[`${id}-dark`]) { try { f.setExplicitVariableModeForCollection(colorCollection, modes[`${id}-dark`]); } catch { /* default mode */ } }
@@ -406,6 +536,21 @@ async function foundations() {
   }
 }
 
+/** The notes, on a page of their own: what was left out or differs, to read in the file itself. */
+async function notesPage() {
+  if (!warnings.length) return;
+  try {
+    const p = page('Build notes');
+    await figma.setCurrentPageAsync(p);
+    const body = await font('Geist', 'Regular');
+    const t = figma.createText();
+    t.fontName = body; t.fontSize = 13;
+    t.characters = `Built from the code of ${TODAY}. ${differ} of ${checked} layers differ from the browser.\n\n${warnings.join('\n')}`;
+    t.textAutoResize = 'HEIGHT'; t.resize(1400, t.height);
+    t.x = 0; t.y = 0;
+  } catch { /* the console has them */ }
+}
+
 async function main() {
   const command = figma.command || 'all';
   figma.notify('Building… this takes a while for the whole library.', { timeout: 4000 });
@@ -413,8 +558,9 @@ async function main() {
   let nC = 0, nS = 0;
   if (command === 'all' || command === 'components') { await foundations(); nC = await components(null); }
   if (command === 'all' || command === 'screens') nS = await screens();
-  const msg = `Made ${nC} components and ${nS} screens from the code of ${TODAY}.` + (warnings.length ? ` ${warnings.length} notes: see the console.` : '');
+  const msg = `Made ${nC} components and ${nS} screens from the code of ${TODAY}. ${differ} of ${checked} layers differ from the browser.` + (warnings.length ? ` ${warnings.length} notes: see the page "Build notes".` : '');
   if (warnings.length) console.log(warnings.join('\n'));
+  await notesPage();
   figma.closePlugin(msg);
 }
 
