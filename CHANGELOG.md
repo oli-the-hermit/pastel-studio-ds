@@ -630,3 +630,4 @@ is a breaking change.
   `SegmentedControl` and `FilterChips` wrapped onto more lines, and `SectionBar` scrolled without showing it.
 - `HeroBanner`: a dot can be pressed to show its item. The dots stay out of the tab order: the keyboard has ← and →.
 - `BrowseLayout`: `--ps-browse-top` on its class moves the place its toolbar card stays at, for a page with a strip over it.
+- `IconButton`: pressed over a picture (`surface="overlay"`), its icon can be seen in the light theme.
