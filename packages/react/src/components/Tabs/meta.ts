@@ -8,6 +8,7 @@ export const meta: ComponentMeta = {
   states: [
     { name: 'First tab active', description: 'The panel\'s top-left corner is square, so the tab\'s edge runs straight down into the panel\'s.' },
     { name: 'Another tab active', description: 'The tab\'s bottom corners curve outward into the panel on both sides. On hover an inactive tab gets a fill halfway between the dialog and the panel, so it never looks open.' },
+    { name: 'More than fit', description: 'The tabs stay on one line: those that don\'t fit are hidden behind an arrow with their number, and the active one is always in view.' },
   ],
   variants: [
     { name: 'Text only', description: 'Each tab is its label.' },
@@ -24,5 +25,5 @@ export const meta: ComponentMeta = {
     'Tabs open as focus moves (automatic activation): keep panels quick to show.',
     'The panel takes focus with Tab, so a panel without fields can still be scrolled with the keyboard.',
   ],
-  related: ['SegmentedControl', 'Modal', 'AccountMenu'],
+  related: ['OverflowRow', 'SegmentedControl', 'Modal', 'AccountMenu'],
 };

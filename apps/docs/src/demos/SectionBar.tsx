@@ -32,6 +32,7 @@ export const demo: ComponentDemo = {
   states: {
     Current: <div className="docs-gallery-span"><SectionBar label="Main" items={items} activeKey="music" onSelect={noop} /></div>,
     'Nothing current': <div className="docs-gallery-span"><SectionBar label="Main" items={items} activeKey="settings" onSelect={noop} /></div>,
+    'More than fit': <div className="docs-gallery-span"><div className="docs-overflow-row-narrow"><SectionBar label="Main" items={items} activeKey="streaming" onSelect={noop} /></div></div>,
   },
   variants: {
     Sections: <div className="docs-gallery-span"><SectionBar label="Main" items={items} activeKey="streaming" onSelect={noop} /></div>,

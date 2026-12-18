@@ -57,6 +57,27 @@ export const demo: ComponentDemo = {
         <TitleTile shape="wide" title="The long way down" subtitle="Season 1 · Episode 3" icon={<IconFileVideo />} progress={0.4} unavailable="The drive is not connected" />
       </>
     ),
+    'With a badge': <TitleTile shape="wide" title="A walk in the dunes" subtitle="48 min" image={covers.dune} badge="48:12" />,
+    'Name inside': (
+      <>
+        <TitleTile
+          shape="wide"
+          captions="inside"
+          title="A walk in the dunes, filmed over one long summer evening by the shore"
+          subtitle="12:04 · 3 March 2024 · Low Sun"
+          badge="12:04"
+          image={covers.dune}
+          progress={0.4}
+          action={
+            <IconButton surface="overlay" label="Play A walk in the dunes" onClick={noop}>
+              <IconPlay size={18} />
+            </IconButton>
+          }
+          menu={<Menu ariaLabel="More for A walk in the dunes" triggerSize="sm" triggerSurface="overlay" items={[{ key: 'picture', label: 'Choose picture…', onSelect: noop }]} />}
+        />
+        <TitleTile shape="wide" captions="inside" title="Harbour, first light" subtitle="3:41" badge="3:41" icon={<IconFileVideo />} />
+      </>
+    ),
     Selecting: (
       <>
         <TitleTile shape="poster" title="A walk in the dunes" subtitle="2024" image={covers.dune} selected onClick={noop} />
@@ -99,6 +120,12 @@ export const demo: ComponentDemo = {
       </>
     ),
     wide: <TitleTile shape="wide" title="A walk in the dunes" subtitle="48 min" image={covers.dune} />,
+    tall: (
+      <>
+        <TitleTile shape="tall" title="Tall street" subtitle="Up and down" image={covers.neon} />
+        <TitleTile shape="tall" captions="inside" title="Rooftop at dusk" subtitle="0:47 · 2 January 2025 · Up and down" badge="0:47" image={covers.tidal} />
+      </>
+    ),
     round: (
       <>
         <TitleTile shape="round" title="Velvet Orchard" subtitle="Artist" image={covers.orchard} />

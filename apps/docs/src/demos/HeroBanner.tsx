@@ -82,7 +82,7 @@ export const demo: ComponentDemo = {
     Narrow: frame(<HeroBanner ariaLabel="Suggested" headingLevel={3} items={suggested} />, true),
   },
   dos: [
-    'Put one at the top of a home page, with the few titles worth the space: what to continue, what is new.',
+    'Put one at the top of a home page, or of a page of one kind of title, with the few titles worth the space: what to continue, what is new.',
     'Give every item a primary action that does what the overline promises: "Resume", "Play".',
     'Use pictures with their subject on the right: the text covers the left.',
     'Name the banner with `ariaLabel`: "Suggested", "Featured".',

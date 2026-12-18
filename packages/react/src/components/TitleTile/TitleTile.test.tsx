@@ -19,6 +19,32 @@ describe('TitleTile', () => {
     expect(tile().hasAttribute('aria-current')).toBe(false);
   });
 
+  it('puts the name inside the picture with captions="inside", and keeps the button\'s name', () => {
+    const { rerender } = render(<TitleTile shape="wide" captions="inside" title="A walk in the dunes" subtitle="12:04 · Low Sun" />);
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--wide ps-title-tile--inside');
+    const caption = tile().querySelector('.ps-title-tile-caption')!;
+    expect(caption.querySelector('.ps-title-tile-title')!.textContent).toBe('A walk in the dunes');
+    expect(caption.querySelector('.ps-title-tile-subtitle')!.textContent).toBe('12:04 · Low Sun');
+    expect(screen.getByRole('button', { name: 'A walk in the dunes 12:04 · Low Sun' })).toBe(tile());
+    // The reason it can't be played takes the second line there too.
+    rerender(<TitleTile shape="wide" captions="inside" title="A walk in the dunes" subtitle="12:04" unavailable="Can't find this file" />);
+    expect(tile().querySelector('.ps-title-tile-caption .ps-title-tile-subtitle')!.textContent).toBe("Can't find this file");
+    // Under the picture, the words are the button's own children, as always.
+    rerender(<TitleTile shape="wide" title="A walk in the dunes" subtitle="12:04" />);
+    expect(tile().querySelector('.ps-title-tile-caption')).toBeNull();
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--wide');
+  });
+
+  it('shows a badge at the picture\'s corner as decoration', () => {
+    const { rerender } = render(<TitleTile shape="wide" title="A walk in the dunes" subtitle="12:04" badge="12:04" />);
+    const badge = picture().querySelector('.ps-title-tile-badge')!;
+    expect(badge.textContent).toBe('12:04');
+    expect(badge.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByRole('button', { name: 'A walk in the dunes 12:04' })).toBe(tile());
+    rerender(<TitleTile shape="wide" title="A walk in the dunes" />);
+    expect(picture().querySelector('.ps-title-tile-badge')).toBeNull();
+  });
+
   it('leaves the second line out without a subtitle', () => {
     render(<TitleTile title="Polar Nights" />);
     expect(tile().querySelector('.ps-title-tile-subtitle')).toBeNull();
@@ -27,7 +53,7 @@ describe('TitleTile', () => {
   it('turns its shape into a class', () => {
     const { rerender } = render(<TitleTile title="a" shape="cover" />);
     expect(tile().className).toBe('ps-title-tile');
-    for (const shape of ['poster', 'wide', 'round'] as const) {
+    for (const shape of ['poster', 'wide', 'tall', 'round'] as const) {
       rerender(<TitleTile title="a" shape={shape} />);
       expect(tile().className).toBe(`ps-title-tile ps-title-tile--${shape}`);
     }

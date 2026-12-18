@@ -8,7 +8,7 @@ export const meta: ComponentMeta = {
   states: [
     { name: 'Chosen', description: 'The chosen chip takes the accent container; the others sit on a raised surface and step up when hovered.' },
     { name: 'With counts', description: 'An option\'s `count` shows as a quieter number after its label.' },
-    { name: 'Wrapped', description: 'Short of room, the chips wrap to more lines; none is cut off or scrolled away.' },
+    { name: 'More than fit', description: 'The chips stay on one line: those that don\'t fit are hidden behind an arrow with their number, and the chosen one is always in view.' },
     { name: 'Nothing chosen', description: 'A `value` that matches no option leaves all of them quiet; the first one takes the tab stop.' },
   ],
   variants: [
@@ -19,7 +19,7 @@ export const meta: ComponentMeta = {
   keyboard: [
     { keys: 'Tab', action: 'Moves into the group, to the chosen chip, and out again.' },
     { keys: '← →', action: 'Moves to the previous or next chip and chooses it.' },
-    { keys: '↑ ↓', action: 'The same as ← and →. On a page with `useSpatialFocus`: to what is above or below the chips, on however many lines they are, and the chip stays as it is, also when nothing is there.' },
+    { keys: '↑ ↓', action: 'The same as ← and →. On a page with `useSpatialFocus`: to what is above or below the chips, and the chip stays as it is, also when nothing is there.' },
     { keys: 'Home', action: 'Chooses the first chip.' },
     { keys: 'End', action: 'Chooses the last chip.' },
   ],
@@ -29,5 +29,5 @@ export const meta: ComponentMeta = {
     'One tab stop for the whole group, as for native radio buttons.',
     'A chip\'s count is part of its name: "Albums 12".',
   ],
-  related: ['SegmentedControl', 'Tabs', 'Chip'],
+  related: ['OverflowRow', 'SegmentedControl', 'Tabs', 'Chip'],
 };
