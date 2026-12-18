@@ -11,12 +11,25 @@ import { TitlePicture } from './TitlePicture';
 export type TitleTileShape = 'cover' | 'poster' | 'wide' | 'round';
 
 export interface TitleTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'title'> {
-  /** The title's name, under the picture: one line, cut off with an ellipsis. */
+  /** The title's name, under the picture: one line, cut off with an ellipsis. With `captions="inside"`: up to two lines. */
   title: string;
   /** A second, quieter line: the artist, the year, "Season 1 · Episode 3". */
   subtitle?: string;
   /** `cover` 1:1 (default) for albums, `poster` 2:3 for films and series, `wide` 16:9 for episodes and videos, `round` a circle with centred text for artists. */
   shape?: TitleTileShape;
+  /**
+   * Where the name and the quieter line stand. `under` the picture (default), or `inside` it: over its lower
+   * part on a soft dark rise, there while the pointer is on the tile or the focus is in it, and always where
+   * nothing can hover or the tile has no picture. At rest the picture is all there is, with its `badge`. For `wide` pictures of videos;
+   * not for `round`.
+   */
+  captions?: 'under' | 'inside';
+  /**
+   * A short fact at the picture's lower right corner, on the see-through dark: a video's length. It steps
+   * aside while the tile's `action` and `menu` show, and while a name inside the picture does. It is
+   * decorative, so say it in the `subtitle` too.
+   */
+  badge?: string;
   /** The picture's address; it fills the shape, cropped. Without one, or when it fails, `icon` sits on a quiet surface. */
   image?: string;
   /**
@@ -63,19 +76,25 @@ export interface TitleTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButt
  * a frame that holds those over its picture; the ref and other attributes stay the button's.
  */
 export const TitleTile = forwardRef<HTMLButtonElement, TitleTileProps>(
-  ({ title, subtitle, shape = 'cover', image, images, icon, progress, watched = false, current = false, unavailable, action, menu, selected, labels: ownLabels, className, type = 'button', ...rest }, ref) => {
+  ({ title, subtitle, shape = 'cover', captions = 'under', badge, image, images, icon, progress, watched = false, current = false, unavailable, action, menu, selected, labels: ownLabels, className, type = 'button', ...rest }, ref) => {
     const labels = useLabels(ownLabels);
     const second = unavailable || subtitle;
+    const words = (
+      <>
+        <span className="ps-title-tile-title">{title}</span>
+        {second && <>{' '}<span className="ps-title-tile-subtitle">{second}</span></>}
+      </>
+    );
     const tile = (
       <button
         ref={ref}
         type={type}
-        className={cx('ps-title-tile', shape !== 'cover' && `ps-title-tile--${shape}`, current && 'is-current', unavailable && 'is-unavailable', selected !== undefined && 'is-selectable', selected && 'is-selected', className)}
+        className={cx('ps-title-tile', shape !== 'cover' && `ps-title-tile--${shape}`, captions === 'inside' && 'ps-title-tile--inside', current && 'is-current', unavailable && 'is-unavailable', selected !== undefined && 'is-selectable', selected && 'is-selected', className)}
         aria-current={current ? 'true' : undefined}
         aria-pressed={selected}
         {...rest}
       >
-        <TitlePicture image={image} images={images} icon={icon} progress={progress} watched={watched} watchedLabel={labels.watched} unavailable={!!unavailable} />
+        <TitlePicture image={image} images={images} icon={icon} progress={progress} watched={watched} watchedLabel={labels.watched} unavailable={!!unavailable} badge={badge} />
         {selected !== undefined && (
           <span className="ps-title-tile-select" aria-hidden="true">
             {selected && <IconCheck size={14} />}
@@ -83,14 +102,13 @@ export const TitleTile = forwardRef<HTMLButtonElement, TitleTileProps>(
         )}
         {/* The spaces keep the words apart in the button's name; a flex container draws none of them. */}
         {' '}
-        <span className="ps-title-tile-title">{title}</span>
-        {second && <>{' '}<span className="ps-title-tile-subtitle">{second}</span></>}
+        {captions === 'inside' ? <span className="ps-title-tile-caption">{words}</span> : words}
       </button>
     );
     if (!action && !menu) return tile;
     return (
       // The quick action and the menu are also reached from the tile without the pointer: `intentTarget`.
-      <span className={cx('ps-title-tile-frame', shape !== 'cover' && `ps-title-tile-frame--${shape}`)} data-ps-intent-scope="">
+      <span className={cx('ps-title-tile-frame', shape !== 'cover' && `ps-title-tile-frame--${shape}`, captions === 'inside' && 'ps-title-tile-frame--inside')} data-ps-intent-scope="">
         {tile}
         <span className="ps-title-tile-over">
           {action && <span className="ps-title-tile-action" data-ps-intent="play">{action}</span>}

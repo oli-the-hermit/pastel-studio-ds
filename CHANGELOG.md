@@ -631,3 +631,7 @@ is a breaking change.
 - `HeroBanner`: a dot can be pressed to show its item. The dots stay out of the tab order: the keyboard has ← and →.
 - `BrowseLayout`: `--ps-browse-top` on its class moves the place its toolbar card stays at, for a page with a strip over it.
 - `IconButton`: pressed over a picture (`surface="overlay"`), its icon can be seen in the light theme.
+- `TitleTile`: `captions="inside"` puts the name (two lines at most) and the quieter line inside the picture, over
+  a soft dark rise from its lower edge, there on hover and focus and always on a touch screen; and `badge`, a short
+  fact at the picture's lower right corner (a video's length) that steps aside for the `action`, the `menu` and the
+  name inside. For grids of videos whose picture says most of it.
