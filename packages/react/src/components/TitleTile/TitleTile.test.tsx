@@ -53,7 +53,7 @@ describe('TitleTile', () => {
   it('turns its shape into a class', () => {
     const { rerender } = render(<TitleTile title="a" shape="cover" />);
     expect(tile().className).toBe('ps-title-tile');
-    for (const shape of ['poster', 'wide', 'round'] as const) {
+    for (const shape of ['poster', 'wide', 'tall', 'round'] as const) {
       rerender(<TitleTile title="a" shape={shape} />);
       expect(tile().className).toBe(`ps-title-tile ps-title-tile--${shape}`);
     }

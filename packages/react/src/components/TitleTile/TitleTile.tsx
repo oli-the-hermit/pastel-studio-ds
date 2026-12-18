@@ -7,21 +7,21 @@ import { columnsFromTops, gridKeyTarget } from '../../lib/gridLayout';
 import { mergeRefs } from '../../lib/mergeRefs';
 import { TitlePicture } from './TitlePicture';
 
-/** A title's picture: a square cover, a 2:3 poster, a 16:9 frame, or a circle with centred text. */
-export type TitleTileShape = 'cover' | 'poster' | 'wide' | 'round';
+/** A title's picture: a square cover, a 2:3 poster, a 16:9 frame, a 9:16 upright frame, or a circle with centred text. */
+export type TitleTileShape = 'cover' | 'poster' | 'wide' | 'tall' | 'round';
 
 export interface TitleTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'title'> {
   /** The title's name, under the picture: one line, cut off with an ellipsis. With `captions="inside"`: up to two lines. */
   title: string;
   /** A second, quieter line: the artist, the year, "Season 1 · Episode 3". */
   subtitle?: string;
-  /** `cover` 1:1 (default) for albums, `poster` 2:3 for films and series, `wide` 16:9 for episodes and videos, `round` a circle with centred text for artists. */
+  /** `cover` 1:1 (default) for albums, `poster` 2:3 for films and series, `wide` 16:9 for episodes and videos, `tall` 9:16 for upright videos, `round` a circle with centred text for artists. */
   shape?: TitleTileShape;
   /**
    * Where the name and the quieter line stand. `under` the picture (default), or `inside` it: over its lower
    * part on a soft dark rise, there while the pointer is on the tile or the focus is in it, and always where
-   * nothing can hover or the tile has no picture. At rest the picture is all there is, with its `badge`. For `wide` pictures of videos;
-   * not for `round`.
+   * nothing can hover or the tile has no picture. At rest the picture is all there is, with its `badge`. For
+   * pictures of videos (`wide`, `tall`); not for `round`.
    */
   captions?: 'under' | 'inside';
   /**

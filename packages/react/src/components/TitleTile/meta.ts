@@ -23,6 +23,7 @@ export const meta: ComponentMeta = {
     { name: 'cover', description: 'The default, 1:1: albums, playlists, songs.' },
     { name: 'poster', description: '`shape="poster"`, 2:3: films and series.' },
     { name: 'wide', description: '`shape="wide"`, 16:9: episodes and videos. Its narrowest is 256px instead of 160px.' },
+    { name: 'tall', description: '`shape="tall"`, 9:16: upright videos, the ones filmed on a phone. As narrow as a poster, and taller.' },
     { name: 'round', description: '`shape="round"`: a circle with centred text, for artists and people. It shows no progress.' },
     { name: 'In a grid', description: 'TitleGrid lays tiles out in as many columns as fit, each at least as wide as its `shape`\'s narrowest, 16px apart and 24px between rows.' },
   ],

@@ -120,6 +120,12 @@ export const demo: ComponentDemo = {
       </>
     ),
     wide: <TitleTile shape="wide" title="A walk in the dunes" subtitle="48 min" image={covers.dune} />,
+    tall: (
+      <>
+        <TitleTile shape="tall" title="Tall street" subtitle="Up and down" image={covers.neon} />
+        <TitleTile shape="tall" captions="inside" title="Rooftop at dusk" subtitle="0:47 · 2 January 2025 · Up and down" badge="0:47" image={covers.tidal} />
+      </>
+    ),
     round: (
       <>
         <TitleTile shape="round" title="Velvet Orchard" subtitle="Artist" image={covers.orchard} />

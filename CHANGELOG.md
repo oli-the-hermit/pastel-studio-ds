@@ -635,3 +635,4 @@ is a breaking change.
   a soft dark rise from its lower edge, there on hover and focus and always on a touch screen; and `badge`, a short
   fact at the picture's lower right corner (a video's length) that steps aside for the `action`, the `menu` and the
   name inside. For grids of videos whose picture says most of it.
+- `TitleTile`, `TitleGrid`: `shape="tall"`, a 9:16 picture for upright videos.
