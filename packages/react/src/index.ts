@@ -57,6 +57,7 @@ export * from './components/Toast';
 export * from './components/Tooltip';
 export * from './components/TransferCard';
 export * from './components/Switch';
+export * from './components/OverflowRow';
 export * from './components/SegmentedControl';
 export * from './components/FilterChips';
 export * from './components/FilterMenu';

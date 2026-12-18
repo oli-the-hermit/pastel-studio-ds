@@ -15,6 +15,8 @@ export interface TitlePictureProps {
   watchedId?: string;
   /** Shows the warning mark. The caller says why in its text, so the mark is decorative. */
   unavailable?: boolean;
+  /** A short fact at the lower right corner (a video's length). Decorative: the caller says it in its text. */
+  badge?: string;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface TitlePictureProps {
  * the warning mark. EpisodeCard draws the same picture, so both look and fall back alike.
  * Its shape comes from --ps-title-tile-ratio and --ps-title-tile-radius on the element around it.
  */
-export function TitlePicture({ image, images, icon, progress, watched = false, watchedLabel, watchedId, unavailable = false }: TitlePictureProps) {
+export function TitlePicture({ image, images, icon, progress, watched = false, watchedLabel, watchedId, unavailable = false, badge }: TitlePictureProps) {
   const { pictures, onError } = usePictures(image, images);
   const played = progress === undefined || Number.isNaN(progress) ? 0 : Math.min(1, Math.max(0, progress));
   return (
@@ -34,6 +36,7 @@ export function TitlePicture({ image, images, icon, progress, watched = false, w
       ) : (
         <span className="ps-title-tile-icon">{icon}</span>
       )}
+      {badge && <span className="ps-title-tile-badge" aria-hidden="true">{badge}</span>}
       {played > 0 && (
         <span className="ps-title-tile-progress" aria-hidden="true">
           <span className="ps-title-tile-progress-fill" style={{ width: `${played * 100}%` }} />

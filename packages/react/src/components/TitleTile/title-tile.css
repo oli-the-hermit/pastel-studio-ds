@@ -199,6 +199,86 @@
 /* The picture answers to the pointer anywhere in the frame, also on the buttons over it. */
 .ps-title-tile-frame:hover .ps-title-tile-picture { background: var(--ps-surface-3); }
 
+/* ── A fact at the picture's corner, and the name inside the picture ──
+   --ps-title-tile-reveal is 1 while what lies over the picture shows: the `action` and the `menu`,
+   and the name of a tile with `captions="inside"`. The badge is there for the rest of the time. */
+.ps-title-tile { --ps-title-tile-reveal: 0; }
+.ps-title-tile-frame:is(:hover, :focus-within, :has(.is-active)) > .ps-title-tile,
+.ps-title-tile--inside:is(:hover, :focus-visible),
+:root[data-ps-input='pad'] .ps-title-tile--inside:focus { --ps-title-tile-reveal: 1; }
+/* Nothing can hover (a touch screen): the name is always there. */
+@media (hover: none) {
+  .ps-title-tile--inside { --ps-title-tile-reveal: 1; }
+}
+.ps-title-tile-badge {
+  position: absolute;
+  right: var(--ps-space-8);
+  bottom: var(--ps-space-14);
+  padding: var(--ps-space-2) var(--ps-space-6);
+  border-radius: var(--ps-radius-sm);
+  background: var(--ps-media-overlay);
+  color: var(--ps-media-on-overlay);
+  font-size: var(--ps-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ps-leading-snug);
+  opacity: calc(1 - var(--ps-title-tile-reveal));
+  transition: opacity var(--ps-transition);
+}
+.ps-title-tile--round .ps-title-tile-badge { display: none; }
+
+/* The name inside: the tile is its picture. A soft dark rise from the picture's lower edge, under
+   the progress bar and the marks, and the words over it in the dock's own light text, the same in
+   both themes. */
+.ps-title-tile--inside {
+  position: relative;
+  gap: 0;
+  contain-intrinsic-size: auto var(--ps-title-tile-min) auto calc(var(--ps-title-tile-min) / var(--ps-title-tile-ratio));
+}
+.ps-title-tile--inside .ps-title-tile-picture { margin-bottom: 0; }
+.ps-title-tile--inside .ps-title-tile-picture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ps-media-overlay);
+  mask-image: linear-gradient(to top, black 35%, transparent 90%);
+  opacity: var(--ps-title-tile-reveal);
+  pointer-events: none;
+  transition: opacity var(--ps-transition);
+}
+.ps-title-tile-caption {
+  position: absolute;
+  right: var(--ps-title-tile-ring-room);
+  bottom: var(--ps-title-tile-ring-room);
+  left: var(--ps-title-tile-ring-room);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-2);
+  padding: var(--ps-space-12) var(--ps-space-12) var(--ps-space-16);
+  opacity: var(--ps-title-tile-reveal);
+  pointer-events: none;
+  transition: opacity var(--ps-transition);
+}
+/* A menu stands at the lower right corner: the words end before it. The action stands above the
+   picture's middle, clear of a name of two lines. */
+.ps-title-tile-frame--inside > .ps-title-tile-over { padding-bottom: var(--ps-space-40); }
+.ps-title-tile-frame > .ps-title-tile--inside .ps-title-tile-caption { padding-inline-end: calc(var(--ps-icon-button-size-sm) + var(--ps-space-16)); }
+.ps-title-tile--inside:is(*, .is-current, .is-unavailable) .ps-title-tile-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--ps-media-on-overlay);
+  white-space: normal;
+}
+.ps-title-tile--inside .ps-title-tile-subtitle { color: var(--ps-media-on-overlay-2); }
+/* No picture to tell it by: its name is always there, in the surface's own text with no rise under it, and the
+   icon stands above it. */
+.ps-title-tile--inside:has(.ps-title-tile-icon) { --ps-title-tile-reveal: 1; }
+.ps-title-tile--inside:has(.ps-title-tile-icon) .ps-title-tile-picture::before { content: none; }
+.ps-title-tile--inside:has(.ps-title-tile-icon) .ps-title-tile-title { color: var(--ps-text-1); }
+.ps-title-tile--inside:has(.ps-title-tile-icon) .ps-title-tile-subtitle { color: var(--ps-text-3); }
+.ps-title-tile--inside .ps-title-tile-icon { padding-bottom: var(--ps-space-40); }
+
 /* ── TitleGrid: as many columns of tiles as fit ───────────────── */
 .ps-title-grid {
   display: grid;

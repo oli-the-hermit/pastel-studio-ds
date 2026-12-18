@@ -6,7 +6,7 @@ export const meta: ComponentMeta = {
   summary: 'A page to browse: a toolbar card with every control of the page over a content card with the grid or the list.',
   status: 'beta',
   states: [
-    { name: 'Scrolled', description: 'While the page scrolls, the toolbar card stays at its top and the content passes under it.' },
+    { name: 'Scrolled', description: 'While the page scrolls, the toolbar card stays at its top and the content passes under it. `--ps-browse-top` on its class moves that place down, under something else that stays at the top.' },
   ],
   variants: [
     { name: 'A shelf', description: 'Views as chips, then the tile size, the sort as a small button and the search; the covers in the content card. The page scrolls.' },
