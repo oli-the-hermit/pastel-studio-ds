@@ -10,6 +10,7 @@ const ranges: { value: Range; label: string }[] = [
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
 ];
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map((label) => ({ value: label.toLowerCase(), label }));
 const themes = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
@@ -33,6 +34,7 @@ export const demo: ComponentDemo = {
   states: {
     Selected: <SegmentedControl ariaLabel="Range" options={ranges} value="week" onChange={noop} surface={1} />,
     'Nothing selected': <SegmentedControl ariaLabel="Range" options={ranges} value={'year' as Range} onChange={noop} surface={1} />,
+    'More than fit': <div className="docs-overflow-row-narrow"><SegmentedControl ariaLabel="Month" options={months} value="june" onChange={noop} surface={1} /></div>,
   },
   variants: {
     md: <div className="docs-gallery-span"><OnSurface surface={0}><SegmentedControl ariaLabel="Range" options={ranges} value="week" onChange={noop} /></OnSurface></div>,

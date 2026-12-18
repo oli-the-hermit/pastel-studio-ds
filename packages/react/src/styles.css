@@ -39,6 +39,7 @@
 @import url('./components/TransferCard/transfer-card.css') layer(ps.components);
 @import url('./components/Tooltip/tooltip.css') layer(ps.components);
 @import url('./components/Switch/switch.css') layer(ps.components);
+@import url('./components/OverflowRow/overflow-row.css') layer(ps.components);
 @import url('./components/SegmentedControl/segmented-control.css') layer(ps.components);
 @import url('./components/FilterChips/filter-chips.css') layer(ps.components);
 @import url('./components/FilterMenu/filter-menu.css') layer(ps.components);

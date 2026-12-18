@@ -8,6 +8,7 @@ export const meta: ComponentMeta = {
   states: [
     { name: 'Current', description: 'The section on screen is filled with the accent; the others are quiet until the pointer or the focus is on them.' },
     { name: 'Nothing current', description: 'An `activeKey` that matches no section leaves all of them quiet; the first one takes the tab stop.' },
+    { name: 'More than fit', description: 'The sections that don\'t fit are hidden behind an arrow with their number; the one the focus is on comes into view.' },
   ],
   variants: [
     { name: 'Sections', description: 'The default: the sections alone, each a word, or an icon and a word.' },
@@ -26,5 +27,5 @@ export const meta: ComponentMeta = {
     'The sections are one tab stop, the current one; ← and → move the focus along them, and nothing changes until Enter.',
     'For the arrows of a page the sections are one group (`data-ps-spatial="group"`), so the focus arrives on the current one from anywhere under the bar.',
   ],
-  related: ['AppShell', 'NavRail', 'TopBar'],
+  related: ['OverflowRow', 'AppShell', 'NavRail', 'TopBar'],
 };

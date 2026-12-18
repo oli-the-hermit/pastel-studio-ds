@@ -31,15 +31,15 @@ function Demo() {
 export const demo: ComponentDemo = {
   Demo,
   states: {
-    Chosen: <FilterChips ariaLabel="Show" options={kinds} value="artists" onChange={noop} />,
-    'With counts': <FilterChips ariaLabel="Show" options={counted} value="albums" onChange={noop} />,
-    Wrapped: <div className="docs-filter-chips-narrow"><FilterChips ariaLabel="Genre" options={genres} value="all" onChange={noop} /></div>,
-    'Nothing chosen': <FilterChips ariaLabel="Show" options={kinds} value={'films' as Kind} onChange={noop} />,
+    Chosen: <div className="docs-gallery-span"><FilterChips ariaLabel="Show" options={kinds} value="artists" onChange={noop} /></div>,
+    'With counts': <div className="docs-gallery-span"><FilterChips ariaLabel="Show" options={counted} value="albums" onChange={noop} /></div>,
+    'More than fit': <div className="docs-overflow-row-narrow"><FilterChips ariaLabel="Genre" options={genres} value="all" onChange={noop} /></div>,
+    'Nothing chosen': <div className="docs-gallery-span"><FilterChips ariaLabel="Show" options={kinds} value={'films' as Kind} onChange={noop} /></div>,
   },
   variants: {
-    md: <FilterChips ariaLabel="Show" options={kinds} value="albums" onChange={noop} />,
-    lg: <FilterChips ariaLabel="Show" options={kinds} value="albums" onChange={noop} size="lg" />,
-    tabs: <FilterChips ariaLabel="Genre" options={genres} value="jazz" onChange={noop} variant="tabs" />,
+    md: <div className="docs-gallery-span"><FilterChips ariaLabel="Show" options={kinds} value="albums" onChange={noop} /></div>,
+    lg: <div className="docs-gallery-span"><FilterChips ariaLabel="Show" options={kinds} value="albums" onChange={noop} size="lg" /></div>,
+    tabs: <div className="docs-gallery-span"><FilterChips ariaLabel="Genre" options={genres} value="jazz" onChange={noop} variant="tabs" /></div>,
   },
   dos: [
     'Use it to filter what the list or grid under it shows, with one filter always on.',

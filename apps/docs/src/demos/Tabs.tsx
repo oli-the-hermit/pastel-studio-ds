@@ -10,6 +10,7 @@ const withIcons: TabItem[] = [
   { key: 'profiles', label: 'Profiles', icon: <IconUser size={16} /> },
 ];
 const textOnly: TabItem[] = withIcons.map(({ key, label }) => ({ key, label }));
+const many: TabItem[] = ['Notifications', 'Music', 'Updates', 'Profiles', 'Shortcuts', 'Appearance', 'Privacy', 'Storage', 'Languages'].map((label) => ({ key: label.toLowerCase(), label }));
 const panels: Record<string, string> = {
   notifications: 'When a focus or a break ends, and how.',
   music: 'Focus playlists and where they are kept.',
@@ -52,6 +53,7 @@ export const demo: ComponentDemo = {
   states: {
     'First tab active': stage(textOnly, 'notifications'),
     'Another tab active': stage(textOnly, 'updates'),
+    'More than fit': stage(many, 'profiles'),
   },
   variants: {
     'Text only': stage(textOnly, 'music'),
@@ -59,7 +61,7 @@ export const demo: ComponentDemo = {
   },
   dos: [
     'Use it inside a dialog or a card whose surface is one step below the panel, so the folder reads.',
-    'Keep the labels short and the tabs few (two to five); give the dialog a fixed height so switching tabs doesn\'t make it jump.',
+    'Keep the labels short and the tabs few (two to five), or the dialog wide enough for all of them: a hidden tab is found later; give the dialog a fixed height so switching tabs doesn\'t make it jump.',
     'Keep every panel quick to show: tabs open as the arrow keys move.',
     'Put fields, a segmented control or a list picker straight in the panel: they sit one step above it by themselves.',
   ],

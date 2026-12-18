@@ -1,12 +1,12 @@
 /* ── FilterChips: separate chips, one chosen ────────────────────
    Each chip is its own surface (no shared track), one step above a card; the chosen one takes
-   the accent container. They wrap to more lines when the row is short of room. */
+   the accent container. They stay on one line (OverflowRow). */
 .ps-filter-chips {
   --ps-filter-chips-bg: var(--ps-surface-2);
   --ps-filter-chips-hover: var(--ps-surface-3);
+  --ps-overflow-row-gap: var(--ps-space-8);
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--ps-space-8);
+  min-width: 0;
 }
 .ps-filter-chips-option {
   display: inline-flex;
@@ -32,7 +32,7 @@
 .ps-filter-chips-option.is-selected { background: var(--ps-accent-container); color: var(--ps-on-accent-container); }
 
 /* Tabs: plain words on the page, the chosen one underlined. */
-.ps-filter-chips--tabs { gap: var(--ps-space-2) var(--ps-space-4); margin-inline-start: calc(var(--ps-space-12) * -1); }
+.ps-filter-chips--tabs { --ps-overflow-row-gap: var(--ps-space-4); margin-inline-start: calc(var(--ps-space-12) * -1); }
 .ps-filter-chips--tabs .ps-filter-chips-option {
   position: relative;
   padding: 0 var(--ps-space-12);

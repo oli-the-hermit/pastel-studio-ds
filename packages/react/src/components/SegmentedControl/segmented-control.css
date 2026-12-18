@@ -3,9 +3,10 @@
 .ps-segmented-control {
   --ps-segmented-control-track: var(--ps-surface-1);
   --ps-segmented-control-hover: var(--ps-surface-2);
+  --ps-overflow-row-gap: var(--ps-space-2);
   display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--ps-space-2);
+  min-width: 0;
+  max-width: 100%;
   padding: var(--ps-space-4);
   border-radius: var(--ps-radius-pill);
   background: var(--ps-segmented-control-track);
