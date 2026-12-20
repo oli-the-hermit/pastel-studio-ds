@@ -2,10 +2,17 @@ import React, { useRef } from 'react';
 import { cx } from '../../lib/cx';
 import { radioKeyTarget } from '../../lib/radioKeys';
 import { OverflowRow } from '../OverflowRow';
+import { Tooltip } from '../Tooltip';
 
 export interface SegmentedOption<T extends string> {
   value: T;
   label: React.ReactNode;
+  /** Before the label. */
+  icon?: React.ReactNode;
+  /** Only the icon shows; the label is its accessible name and its tooltip. */
+  iconOnly?: boolean;
+  /** A thin line before it: it starts another group of options. */
+  divided?: boolean;
 }
 
 export interface SegmentedControlProps<T extends string> extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'role'> {
@@ -18,6 +25,8 @@ export interface SegmentedControlProps<T extends string> extends Omit<React.HTML
   size?: 'md' | 'lg';
   /** The surface it sits on, 0 the page (default) or 1 a card or dialog: the track is one step above it. */
   surface?: 0 | 1;
+  /** `false` draws the options alone, without the pill behind them: the parts of a page in its TopBar. */
+  track?: boolean;
 }
 
 /**
@@ -32,6 +41,7 @@ export const SegmentedControl = <T extends string>({
   ariaLabel,
   size = 'md',
   surface = 0,
+  track = true,
   className,
   ...rest
 }: SegmentedControlProps<T>): React.ReactElement => {
@@ -50,7 +60,7 @@ export const SegmentedControl = <T extends string>({
 
   return (
     <div
-      className={cx('ps-segmented-control', size === 'lg' && 'ps-segmented-control--lg', surface === 1 && 'is-on-1', className)}
+      className={cx('ps-segmented-control', size === 'lg' && 'ps-segmented-control--lg', surface === 1 && 'is-on-1', !track && 'ps-segmented-control--bare', className)}
       role="radiogroup"
       aria-label={ariaLabel}
       data-ps-spatial="group"
@@ -59,7 +69,7 @@ export const SegmentedControl = <T extends string>({
       <OverflowRow>
         {options.map((o, i) => {
           const checked = i === selected;
-          return (
+          const button = (
             <button
               key={o.value}
               ref={(el) => { refs.current[i] = el; }}
@@ -67,13 +77,15 @@ export const SegmentedControl = <T extends string>({
               role="radio"
               aria-checked={checked}
               tabIndex={i === tabStop ? 0 : -1}
-              className={cx('ps-segmented-control-option', checked && 'is-selected')}
+              className={cx('ps-segmented-control-option', !!o.icon && 'ps-segmented-control-option--icon', o.iconOnly && 'is-icon-only', o.divided && 'is-divided', checked && 'is-selected')}
               onClick={() => onChange(o.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
             >
-              {o.label}
+              {o.icon}
+              {o.iconOnly ? <span className="ps-visually-hidden">{o.label}</span> : o.label}
             </button>
           );
+          return o.iconOnly ? <Tooltip key={o.value} label={o.label}>{button}</Tooltip> : button;
         })}
       </OverflowRow>
     </div>

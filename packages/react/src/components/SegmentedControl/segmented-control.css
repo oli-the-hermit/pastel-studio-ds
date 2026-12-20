@@ -36,3 +36,41 @@
 }
 .ps-segmented-control-option:hover { background: var(--ps-segmented-control-hover); color: var(--ps-text-1); }
 .ps-segmented-control-option.is-selected { background: var(--ps-accent); color: var(--ps-on-accent); }
+
+/* With icons: the icon before the words, or alone in a circle. */
+.ps-segmented-control-option--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ps-space-8);
+  padding: 0 var(--ps-space-16) 0 var(--ps-space-12);
+}
+.ps-segmented-control-option--icon > svg { flex: none; }
+.ps-segmented-control-option.is-icon-only {
+  justify-content: center;
+  width: var(--ps-icon-button-size-sm);
+  padding: 0;
+}
+
+/* Another group of options starts here. */
+.ps-segmented-control-option.is-divided {
+  position: relative;
+  margin-left: var(--ps-space-24);
+}
+.ps-segmented-control-option.is-divided::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * (var(--ps-space-12) + var(--ps-space-2)));
+  width: var(--ps-hairline);
+  height: var(--ps-space-24);
+  background: var(--ps-surface-3);
+  translate: 0 -50%;
+}
+
+/* Without the pill behind them. */
+.ps-segmented-control--bare {
+  --ps-segmented-control-track: none;
+  --ps-segmented-control-hover: var(--ps-surface-1);
+  --ps-overflow-row-gap: var(--ps-space-4);
+  padding: 0;
+}

@@ -1128,3 +1128,37 @@ export const IconRedo: React.FC<IconProps> = p => (
     <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
   </StrokeIcon>
 );
+
+/** Films: a strip of film. */
+export const IconFilm: React.FC<IconProps> = p => (
+  <StrokeIcon {...p}>
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <line x1="8" y1="4" x2="8" y2="20" />
+    <line x1="16" y1="4" x2="16" y2="20" />
+    <path d="M3 9.33h5M3 14.67h5M16 9.33h5M16 14.67h5" />
+  </StrokeIcon>
+);
+
+/** Series: screens, one behind the other. */
+export const IconSeries: React.FC<IconProps> = p => (
+  <StrokeIcon {...p}>
+    <rect x="3" y="9.5" width="18" height="11" rx="2.5" />
+    <path d="M5.5 6.25h13M8 3h8" />
+  </StrokeIcon>
+);
+
+/** An upright video, as a phone films it. */
+export const IconVideoTall: React.FC<IconProps> = p => (
+  <StrokeIcon {...p}>
+    <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+    <path d="M10.5 9v6l4.5-3z" fill="currentColor" />
+  </StrokeIcon>
+);
+
+/** A list of things to watch. */
+export const IconListPlay: React.FC<IconProps> = p => (
+  <StrokeIcon {...p}>
+    <path d="M3 6h13M3 12h8M3 18h8" />
+    <path d="M15.5 12.5v7l5.5-3.5z" fill="currentColor" />
+  </StrokeIcon>
+);

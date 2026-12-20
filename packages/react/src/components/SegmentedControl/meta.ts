@@ -14,6 +14,8 @@ export const meta: ComponentMeta = {
     { name: 'md', description: 'The default, for page toolbars.' },
     { name: 'lg', description: '`size="lg"`: taller, with larger text, for settings.' },
     { name: 'On a card', description: '`surface={1}` in a card or a dialog: the track steps up with it.' },
+    { name: 'With icons', description: 'An option may have an `icon` before its label, or show the icon alone (`iconOnly`), its label then in the tooltip. `divided` puts a thin line before the first one of another group.' },
+    { name: 'Without a track', description: '`track={false}`: the options alone, for the parts of a page in its TopBar.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves into the group, to the selected option, and out again.' },

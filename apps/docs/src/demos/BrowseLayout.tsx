@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  BrowseLayout, buttonClass, FilterChips, IconChevronDown, IconFolderPlus, IconButton, IconMusic, ListRow, Menu, SearchField, TitleGrid, TitleTile, Toolbar, ToolbarSpacer,
+  BrowseLayout, buttonClass, FilterChips, IconChevronDown, IconFolderPlus, FilterToggle, IconButton, IconMusic, ListRow, Menu, SearchField, TitleGrid, TitleTile, Toolbar, ToolbarSpacer,
 } from '@pastel-studio/react';
 import { covers } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
@@ -72,6 +72,18 @@ export const demo: ComponentDemo = {
   variants: {
     'A shelf': <Shelf />,
     'Scrolls inside': <Shelf scroll="inside" height={360} />,
+    'Filters beside it': (
+      <div className="docs-gallery-span">
+        <BrowseLayout
+          label="Albums"
+          toolbar={<Toolbar label="Albums"><ToolbarSpacer /><SearchField placeholder="Search albums" value="" onChange={noop} /></Toolbar>}
+          asideLabel="Filters"
+          aside={<div className="docs-demo-row"><FilterToggle label="2020s" pressed onChange={noop} /><FilterToggle label="2010s" pressed={false} onChange={noop} /></div>}
+        >
+          <Covers />
+        </BrowseLayout>
+      </div>
+    ),
     'A list': (
       <div className="docs-gallery-span">
         <BrowseLayout label="Songs" padding="none" toolbar={<Toolbar label="Songs"><ToolbarSpacer /><SearchField placeholder="Search songs" value="" onChange={noop} /></Toolbar>}>

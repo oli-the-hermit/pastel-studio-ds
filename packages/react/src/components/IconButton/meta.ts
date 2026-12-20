@@ -10,6 +10,7 @@ export const meta: ComponentMeta = {
     { name: 'Disabled', description: 'Set `disabled`: the glyph dims and it cannot be pressed or focused.' },
     { name: 'Active', description: '`active` shows it as on, e.g. the toggle of an open panel.' },
     { name: 'Pressed', description: '`pressed` makes it a toggle: it announces on or off and shows the active look when on.' },
+    { name: 'With a number', description: '`badge`: how many wait behind it, at its corner (99+ at most, nothing at 0). The number is only drawn: say it in the `label`.' },
   ],
   variants: [
     { name: 'md', description: 'The default size.' },

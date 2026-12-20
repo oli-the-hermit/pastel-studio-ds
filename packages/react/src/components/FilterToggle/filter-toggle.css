@@ -6,6 +6,7 @@
   flex: none;
   align-items: center;
   gap: var(--ps-space-6);
+  max-width: 100%;
   height: var(--ps-icon-button-size-sm);
   padding: 0 var(--ps-space-14);
   border-radius: var(--ps-radius-md);
@@ -21,9 +22,13 @@
   padding: 0 var(--ps-space-16);
   font-size: var(--ps-font-size-md);
 }
-.ps-filter-toggle:hover { background: var(--ps-surface-3); }
+.ps-filter-toggle:hover:not(:disabled) { background: var(--ps-surface-3); }
+/* It would leave nothing: it stays in its place, so the chips do not move while others are turned. */
+.ps-filter-toggle:disabled { color: var(--ps-text-3); }
 .ps-filter-toggle.is-pressed { background: var(--ps-accent-container); color: var(--ps-on-accent-container); }
 .ps-filter-toggle > svg { flex: none; }
+/* A long name ends in "…" where the line is narrower than it: a column of filters. */
+.ps-filter-toggle-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* The count: quieter than the label by color and weight; on, it keeps the chip's color. */
 .ps-filter-toggle-count { color: var(--ps-text-2); font-weight: var(--ps-font-weight-medium); font-variant-numeric: tabular-nums; }

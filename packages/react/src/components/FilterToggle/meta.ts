@@ -10,6 +10,7 @@ export const meta: ComponentMeta = {
     { name: 'On', description: 'The chip takes the accent container: only what it names is shown.' },
     { name: 'With a count', description: '`count` shows as a quieter number after the label: how many it would leave.' },
     { name: 'With an icon', description: 'A small `icon` before the label.' },
+    { name: 'Disabled', description: 'It would leave nothing: quieter, and it keeps its place, so the other chips do not move.' },
   ],
   variants: [
     { name: 'md', description: 'The default, the height of FilterChips.' },

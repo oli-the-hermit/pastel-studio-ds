@@ -16,6 +16,17 @@ describe('BrowseLayout', () => {
     render(<BrowseLayout label="Files" scroll="inside" padding="none" toolbar={null}><p>Rows</p></BrowseLayout>);
     const body = screen.getByRole('region', { name: 'Files' });
     expect(body.className).toContain('ps-browse-body--flush');
-    expect(body.parentElement?.className).toContain('ps-browse--inside');
+    expect(body.closest('.ps-browse--inside')).not.toBeNull();
+  });
+
+  it('shows a named card before the content, which keeps its state as that opens and closes', () => {
+    const layout = (aside?: React.ReactNode) => <BrowseLayout label="Films" toolbar={null} aside={aside} asideLabel="Filters"><input aria-label="Name" /></BrowseLayout>;
+    const { rerender } = render(layout());
+    const field = screen.getByRole('textbox', { name: 'Name' });
+    expect(screen.queryByRole('complementary')).toBeNull();
+    rerender(layout(<button>Horror</button>));
+    const aside = screen.getByRole('complementary', { name: 'Filters' });
+    expect(aside.nextElementSibling).toBe(screen.getByRole('region', { name: 'Films' }));
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBe(field);
   });
 });

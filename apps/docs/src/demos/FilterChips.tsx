@@ -40,6 +40,7 @@ export const demo: ComponentDemo = {
     md: <div className="docs-gallery-span"><FilterChips ariaLabel="Show" options={kinds} value="albums" onChange={noop} /></div>,
     lg: <div className="docs-gallery-span"><FilterChips ariaLabel="Show" options={kinds} value="albums" onChange={noop} size="lg" /></div>,
     tabs: <div className="docs-gallery-span"><FilterChips ariaLabel="Genre" options={genres} value="jazz" onChange={noop} variant="tabs" /></div>,
+    wrap: <div className="docs-gallery-span"><FilterChips ariaLabel="Genre" options={genres} value="jazz" onChange={noop} wrap /></div>,
   },
   dos: [
     'Use it to filter what the list or grid under it shows, with one filter always on.',

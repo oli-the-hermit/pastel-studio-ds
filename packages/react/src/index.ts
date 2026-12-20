@@ -135,6 +135,7 @@ export * from './components/HeroBanner';
 export * from './components/TitleHeader';
 export * from './components/EpisodeCard';
 export * from './components/PersonCard';
+export * from './components/CategoryTile';
 export * from './components/UpNextCard';
 export * from './components/MediaBadge';
 export * from './components/PicturePicker';

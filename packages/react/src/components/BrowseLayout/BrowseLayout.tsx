@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useLayoutEffect, useRef } from 'react';
 import { cx } from '../../lib/cx';
 import { Card } from '../Card';
 
@@ -7,6 +7,13 @@ export interface BrowseLayoutProps extends Omit<React.HTMLAttributes<HTMLDivElem
   toolbar: React.ReactNode;
   /** The grid or the list. */
   children: React.ReactNode;
+  /**
+   * A card beside the content, before it: what narrows it (its filters). It stays in view while the content scrolls,
+   * and scrolls on its own when it is taller than the room. Over the content where the page is narrow.
+   */
+  aside?: React.ReactNode;
+  /** The aside's name, e.g. "Filters". */
+  asideLabel?: string;
   /** The content's name: the content card is a section a screen reader can jump to. */
   label: string;
   /**
@@ -18,20 +25,57 @@ export interface BrowseLayoutProps extends Omit<React.HTMLAttributes<HTMLDivElem
   padding?: 'md' | 'none';
 }
 
+/** What scrolls an element: the nearest one over it that does. */
+function scrollerOf(el: HTMLElement): HTMLElement | null {
+  for (let up = el.parentElement; up; up = up.parentElement) if (/auto|scroll/.test(getComputedStyle(up).overflowY)) return up;
+  return null;
+}
+
+/** Keeps the head's height and the room under it on the layout, for the aside that stays in view beside the content. */
+function useRoom(on: boolean) {
+  const head = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = head.current;
+    const layout = el?.parentElement;
+    if (!on || !el || !layout || typeof ResizeObserver === 'undefined') return;
+    const scroller = scrollerOf(el);
+    const measure = () => {
+      layout.style.setProperty('--ps-browse-head', `${el.offsetHeight}px`);
+      layout.style.setProperty('--ps-browse-room', `${scroller ? scroller.clientHeight : window.innerHeight}px`);
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(el);
+    if (scroller) sizes.observe(scroller);
+    measure();
+    return () => sizes.disconnect();
+  }, [on]);
+  return head;
+}
+
 /**
  * A page to browse: a toolbar card with every control of the page over a content card with the grid or the list.
  * The same frame in every app, so a shelf of covers and a folder of files are looked through the same way.
  */
 export const BrowseLayout = forwardRef<HTMLDivElement, BrowseLayoutProps>(
-  ({ toolbar, children, label, scroll = 'page', padding = 'md', className, ...rest }, ref) => (
-    <div ref={ref} className={cx('ps-browse', scroll === 'inside' && 'ps-browse--inside', className)} {...rest}>
-      <div className="ps-browse-head">
-        <Card padding="sm" className="ps-browse-toolbar">{toolbar}</Card>
-      </div>
+  ({ toolbar, children, label, aside, asideLabel, scroll = 'page', padding = 'md', className, ...rest }, ref) => {
+    const head = useRoom(!!aside && scroll === 'page');
+    const body = (
       <Card as="section" padding="none" aria-label={label} className={cx('ps-browse-body', padding === 'none' && 'ps-browse-body--flush')}>
         {children}
       </Card>
+    );
+    return (
+    <div ref={ref} className={cx('ps-browse', scroll === 'inside' && 'ps-browse--inside', className)} {...rest}>
+      <div ref={head} className="ps-browse-head">
+        <Card padding="sm" className="ps-browse-toolbar">{toolbar}</Card>
+      </div>
+      {/* The same element with and without the aside, so the content keeps its state when it opens. */}
+      <div className={cx('ps-browse-main', !!aside && 'ps-browse-main--aside')}>
+        {aside ? <Card as="aside" padding="none" aria-label={asideLabel} className="ps-browse-aside">{aside}</Card> : null}
+        {body}
+      </div>
     </div>
-  )
+    );
+  }
 );
 BrowseLayout.displayName = 'BrowseLayout';

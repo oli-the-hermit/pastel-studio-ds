@@ -12,6 +12,7 @@ export const meta: ComponentMeta = {
   ],
   variants: [
     { name: 'Status at the end', description: '`statusAlign="end"` moves the status to the far end of the title\'s side, just before the tools: work in progress, away from the title.' },
+    { name: 'Parts in the title\'s place', description: '`titleHidden` keeps the title for a screen reader alone, and the page\'s parts stand there as the `status`: a SegmentedControl without a track. For a page whose menu item says its name already.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves through the status, the tools and the window buttons, in that order.' },

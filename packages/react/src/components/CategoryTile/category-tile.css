@@ -1,0 +1,33 @@
+/* ── CategoryTile: a category as a small colored picture ─────────
+   Its color is given by the app and is the same in both themes, so its words are white in both. */
+.ps-category-tile {
+  --ps-category-tile-bg: var(--ps-media-backdrop);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ps-space-2);
+  align-items: flex-start;
+  width: 100%;
+  min-width: 220px;
+  height: 104px;
+  padding: var(--ps-space-16);
+  overflow: hidden;
+  border-radius: var(--ps-radius-lg);
+  background: var(--ps-category-tile-bg);
+  color: var(--ps-media-on-overlay);
+  text-align: start;
+}
+.ps-category-tile-shape {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 90px;
+  height: 100%;
+  fill: currentcolor;
+  fill-opacity: 0.16;
+  transition: fill-opacity var(--ps-transition);
+}
+.ps-category-tile:hover .ps-category-tile-shape { fill-opacity: 0.28; }
+.ps-category-tile-label { position: relative; font-size: var(--ps-font-size-lg); font-weight: var(--ps-font-weight-bold); }
+.ps-category-tile-count { position: relative; font-size: var(--ps-font-size-sm); font-weight: var(--ps-font-weight-medium); }

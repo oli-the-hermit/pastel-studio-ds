@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SegmentedControl } from '@pastel-studio/react';
+import { IconFilm, IconLayers, IconListPlay, IconSeries, SegmentedControl } from '@pastel-studio/react';
 import { OnSurface } from '../blocks/OnSurface';
 import type { ComponentDemo } from './types';
 
@@ -15,6 +15,13 @@ const themes = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
+];
+
+const parts = [
+  { value: 'films', label: 'Films', icon: <IconFilm size={18} /> },
+  { value: 'series', label: 'Series', icon: <IconSeries size={18} /> },
+  { value: 'collections', label: 'Collections', icon: <IconLayers size={18} />, iconOnly: true, divided: true },
+  { value: 'lists', label: 'Watchlists', icon: <IconListPlay size={18} />, iconOnly: true },
 ];
 
 function Demo() {
@@ -40,6 +47,8 @@ export const demo: ComponentDemo = {
     md: <div className="docs-gallery-span"><OnSurface surface={0}><SegmentedControl ariaLabel="Range" options={ranges} value="week" onChange={noop} /></OnSurface></div>,
     lg: <div className="docs-gallery-span"><OnSurface surface={0}><SegmentedControl ariaLabel="Theme" options={themes} value="system" onChange={noop} size="lg" /></OnSurface></div>,
     'On a card': <SegmentedControl ariaLabel="Range" options={ranges} value="day" onChange={noop} surface={1} />,
+    'With icons': <div className="docs-gallery-span"><OnSurface surface={0}><SegmentedControl ariaLabel="Show" options={parts} value="films" onChange={noop} /></OnSurface></div>,
+    'Without a track': <div className="docs-gallery-span"><OnSurface surface={0}><SegmentedControl ariaLabel="Show" options={parts} value="films" onChange={noop} track={false} /></OnSurface></div>,
   },
   dos: [
     'Keep it to two to five short options that fit on one line.',
