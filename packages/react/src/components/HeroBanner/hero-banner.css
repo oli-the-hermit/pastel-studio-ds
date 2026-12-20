@@ -82,12 +82,19 @@
 }
 .ps-hero-banner-dots { display: flex; gap: var(--ps-space-4); margin-right: var(--ps-space-8); }
 .ps-hero-banner-dot {
+  position: relative;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   width: var(--ps-tour-dot-size);
   height: var(--ps-tour-dot-size);
   border-radius: var(--ps-radius-pill);
   background: var(--ps-surface-4);
   transition: width var(--ps-dur-3) var(--ps-ease-emphasized), background var(--ps-dur-3) var(--ps-ease-emphasized);
 }
+/* A dot is small: what can be pressed is taller, and reaches halfway to the next. */
+.ps-hero-banner-dot::after { content: ''; position: absolute; inset: calc(-1 * var(--ps-space-12)) calc(-1 * var(--ps-space-2)); }
 .ps-hero-banner-dot.is-current { width: var(--ps-tour-dot-current); background: var(--ps-accent); }
 .ps-hero-banner.is-pictured .ps-hero-banner-controls { background: var(--ps-media-overlay); }
 .ps-hero-banner.is-pictured .ps-hero-banner-dot:not(.is-current) { background: var(--ps-media-overlay-buffer); }

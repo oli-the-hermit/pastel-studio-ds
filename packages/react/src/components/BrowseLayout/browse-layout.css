@@ -1,14 +1,16 @@
 /* ── BrowseLayout: a toolbar card over a content card ── */
 .ps-browse {
+  --ps-browse-top: calc(-1 * var(--ps-space-4));
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 /* The page scrolls: the controls stay at its top, and the content passes under a band of the page's background that
-   holds them, reaching up over the shell's few pixels above the page and down over the gutter. */
+   holds them, reaching up over the shell's few pixels above the page and down over the gutter. --ps-browse-top on its
+   class moves the place it stays at down, on a page where something else stays over it (a strip with Back). */
 .ps-browse-head {
   position: sticky;
-  top: calc(-1 * var(--ps-space-4));
+  top: var(--ps-browse-top);
   z-index: var(--ps-z-sticky);
   flex: none;
   margin-top: calc(-1 * var(--ps-space-4));

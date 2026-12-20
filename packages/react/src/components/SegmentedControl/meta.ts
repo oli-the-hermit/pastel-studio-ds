@@ -8,6 +8,7 @@ export const meta: ComponentMeta = {
   states: [
     { name: 'Selected', description: 'The chosen option is filled with the accent; the others are quiet until hovered.' },
     { name: 'Nothing selected', description: 'A `value` that matches no option leaves all of them quiet; the first one takes the tab stop.' },
+    { name: 'More than fit', description: 'The options stay on one line: those that don\'t fit are hidden behind an arrow with their number, and the selected one is always in view.' },
   ],
   variants: [
     { name: 'md', description: 'The default, for page toolbars.' },
@@ -26,5 +27,5 @@ export const meta: ComponentMeta = {
     'A `radiogroup` named by `ariaLabel`; each option is a `radio` with `aria-checked`.',
     'One tab stop for the whole group, as for native radio buttons.',
   ],
-  related: ['Switch', 'Select'],
+  related: ['OverflowRow', 'Switch', 'Select'],
 };

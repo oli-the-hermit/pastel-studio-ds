@@ -1,0 +1,68 @@
+/* ── OverflowRow: one line of tabs that may not fit ─────────────
+   No scrollbar shows. At a cut edge the tabs fade out under an arrow with the number of tabs
+   hidden there. --ps-overflow-row-gap is the room between two tabs; --ps-overflow-row-room the
+   room around them where they draw their focus rings, taken back by a negative margin, so the
+   tabs still line up with what is around them. A component that draws its row with this one sets
+   both on its own box. */
+.ps-overflow-row {
+  --ps-overflow-row-fade-start: calc(var(--ps-icon-button-size-sm) * 0.75);
+  --ps-overflow-row-fade-end: calc(var(--ps-icon-button-size-sm) * 2);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.ps-overflow-row-items {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--ps-overflow-row-gap, var(--ps-space-4));
+  min-width: 0;
+  padding: var(--ps-overflow-row-room, var(--ps-space-4));
+  margin: calc(var(--ps-overflow-row-room, var(--ps-space-4)) * -1);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ps-overflow-row-items::-webkit-scrollbar { display: none; }
+.ps-overflow-row-items > * { flex: none; max-width: 100%; white-space: nowrap; }
+
+.ps-overflow-row.is-cut-after > .ps-overflow-row-items {
+  mask-image: linear-gradient(to left, transparent var(--ps-overflow-row-fade-start), black var(--ps-overflow-row-fade-end));
+}
+.ps-overflow-row.is-cut-before > .ps-overflow-row-items {
+  mask-image: linear-gradient(to right, transparent var(--ps-overflow-row-fade-start), black var(--ps-overflow-row-fade-end));
+}
+.ps-overflow-row.is-cut-before.is-cut-after > .ps-overflow-row-items {
+  mask-image:
+    linear-gradient(to right, transparent var(--ps-overflow-row-fade-start), black var(--ps-overflow-row-fade-end)),
+    linear-gradient(to left, transparent var(--ps-overflow-row-fade-start), black var(--ps-overflow-row-fade-end));
+  mask-composite: intersect;
+}
+.ps-overflow-row.is-dragging,
+.ps-overflow-row.is-dragging * { cursor: grabbing; user-select: none; }
+
+.ps-overflow-row-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ps-space-2);
+  min-width: var(--ps-icon-button-size-xs);
+  height: var(--ps-icon-button-size-xs);
+  padding: 0 var(--ps-space-6);
+  border-radius: var(--ps-radius-pill);
+  background: var(--ps-surface-4);
+  color: var(--ps-text-1);
+  font-size: var(--ps-font-size-xs);
+  font-weight: var(--ps-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  translate: 0 -50%;
+  transition: background var(--ps-transition), color var(--ps-transition);
+}
+.ps-overflow-row-arrow.is-before { left: 0; }
+.ps-overflow-row-arrow.is-after { right: 0; }
+.ps-overflow-row-arrow:hover { background: var(--ps-accent); color: var(--ps-on-accent); }
+.ps-overflow-row-arrow > svg { flex: none; }

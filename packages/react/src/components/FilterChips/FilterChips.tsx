@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { cx } from '../../lib/cx';
 import { radioKeyTarget } from '../../lib/radioKeys';
+import { OverflowRow } from '../OverflowRow';
 
 export interface FilterChipOption<T extends string> {
   value: T;
@@ -23,8 +24,8 @@ export interface FilterChipsProps<T extends string> extends Omit<React.HTMLAttri
 
 /**
  * A row of separate chips that filter what a list or a grid shows; one is always chosen. A radio
- * group: one tab stop; the arrow keys move and choose, Home and End jump to the ends. The chips
- * wrap to more lines when the row is short of room.
+ * group: one tab stop; the arrow keys move and choose, Home and End jump to the ends. They stay on
+ * one line: chips that don't fit are hidden behind an arrow (OverflowRow).
  */
 export const FilterChips = <T extends string>({
   options,
@@ -51,25 +52,27 @@ export const FilterChips = <T extends string>({
 
   return (
     <div className={cx('ps-filter-chips', size === 'lg' && 'ps-filter-chips--lg', variant === 'tabs' && 'ps-filter-chips--tabs', className)} role="radiogroup" aria-label={ariaLabel} data-ps-spatial="group" {...rest}>
-      {options.map((o, i) => {
-        const checked = i === selected;
-        return (
-          <button
-            key={o.value}
-            ref={(el) => { refs.current[i] = el; }}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            tabIndex={i === tabStop ? 0 : -1}
-            className={cx('ps-filter-chips-option', checked && 'is-selected')}
-            onClick={() => onChange(o.value)}
-            onKeyDown={(e) => onKeyDown(e, i)}
-          >
-            {o.label}
-            {o.count !== undefined && <span className="ps-filter-chips-count">{o.count}</span>}
-          </button>
-        );
-      })}
+      <OverflowRow>
+        {options.map((o, i) => {
+          const checked = i === selected;
+          return (
+            <button
+              key={o.value}
+              ref={(el) => { refs.current[i] = el; }}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              tabIndex={i === tabStop ? 0 : -1}
+              className={cx('ps-filter-chips-option', checked && 'is-selected')}
+              onClick={() => onChange(o.value)}
+              onKeyDown={(e) => onKeyDown(e, i)}
+            >
+              {o.label}
+              {o.count !== undefined && <span className="ps-filter-chips-count">{o.count}</span>}
+            </button>
+          );
+        })}
+      </OverflowRow>
     </div>
   );
 };

@@ -12,16 +12,12 @@
 .ps-section-bar-start,
 .ps-section-bar-end { display: flex; flex: none; align-items: center; gap: var(--ps-space-8); }
 .ps-section-bar-end { margin-inline-start: auto; }
-/* Room for the ring of the first and the last section, taken back so the bar still lines up with the page. */
+/* The ring of a section is heavier on a TV: more room for it. Sections that don't fit are hidden behind an arrow. */
 .ps-section-bar-items {
+  --ps-overflow-row-gap: var(--ps-space-8);
+  --ps-overflow-row-room: var(--ps-space-8);
   display: flex;
-  align-items: center;
-  gap: var(--ps-space-8);
   min-width: 0;
-  padding: var(--ps-space-8);
-  margin: calc(var(--ps-space-8) * -1);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 .ps-section-bar-item {
   display: flex;
