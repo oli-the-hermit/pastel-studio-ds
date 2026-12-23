@@ -649,6 +649,8 @@ is a breaking change.
   an album is the one it was taken for.
 - `TrackList`, `AlbumPage`: `discNames` (on an `Album` too), a disc's own name in its heading: "Disc 3 · Paris 1937".
 - `PicturePicker`: `shape="square"`, for an album's cover.
+- `TitleHeader`: `--ps-title-header-inset-start` on its class, the room to the left of the poster and the text: 0px lines them up with
+  what the page lists below.
 - `AlbumHeader`, `AlbumPage`: `tools`, a dock at the top right corner for what can be done about the album itself (find it
   online, edit), as a `TitleHeader` has; `toolsLabel` names it.
 - `BrowseLayout`: `bare`, without its two cards: the controls and the content stand on the page itself.
