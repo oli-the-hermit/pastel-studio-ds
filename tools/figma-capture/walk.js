@@ -341,6 +341,20 @@
     return out;
   }
 
+  /** An outline that shows (what is chosen, what has the focus): a ring of its own over the box, inside it or around it. */
+  function outlineOf(cs, node) {
+    const wide = parseFloat(cs.outlineWidth) || 0;
+    const c = cs.outlineStyle === 'solid' && wide > 0 ? rgba(cs.outlineColor) : null;
+    if (!c || c[3] === 0) return null;
+    const off = (parseFloat(cs.outlineOffset) || 0) + wide;
+    // Around a box that cuts what it holds, the ring would be cut too: it lies on the box's edge instead
+    const by = node.clip ? Math.min(0, off) : off;
+    const w = node.w + 2 * by, h = node.h + 2 * by;
+    if (w <= 2 * wide || h <= 2 * wide) return null;
+    return { t: 'frame', n: 'outline', x: round(node.x - by), y: round(node.y - by), w: round(w), h: round(h), abs: true,
+      stroke: { c, w: [wide, wide, wide, wide], dash: null }, r: (node.r || [0, 0, 0, 0]).map((v) => (v > 0 ? round(Math.max(0, v + by)) : 0)), kids: [] };
+  }
+
   /** How a flex box lays out its children, for the plugin to try as auto layout. */
   function flexOf(cs) {
     if (cs.display !== 'flex' && cs.display !== 'inline-flex') return null;
@@ -370,7 +384,7 @@
       if (cs.display === 'none') { d.remove(); return; }
       for (const prop of ['fill', 'stroke']) {
         const v = cs[prop];
-        if (v && v !== 'none' && !v.startsWith('url(')) { const c = rgba(v); d.setAttribute(prop, c ? `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})` : 'none'); if (c && c[3] < 1) d.setAttribute(`${prop}-opacity`, String(c[3])); }
+        if (v && v !== 'none' && !v.startsWith('url(')) { const c = rgba(v); d.setAttribute(prop, c ? `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})` : 'none'); const a = (c ? c[3] : 1) * (parseFloat(cs[`${prop}Opacity`]) || 0); if (c && a < 1) d.setAttribute(`${prop}-opacity`, String(round(a * 100) / 100)); }
         else if (v === 'none') d.setAttribute(prop, 'none');
       }
       if (cs.strokeWidth && s.tagName !== 'svg') d.setAttribute('stroke-width', cs.strokeWidth.replace('px', ''));
@@ -550,6 +564,8 @@
     }
     const after = pseudo(el, '::after', box, rootBox);
     if (after) node.kids.push(after);
+    const ring = outlineOf(cs, node);
+    if (ring) node.kids.push(ring);
     // A box that draws nothing and holds one thing of its own size is that thing
     if (!isRoot && !node.fill && !node.stroke && !node.fx && !node.clip && !node.mask && node.o === undefined && node.kids.length === 1) {
       const only = node.kids[0];

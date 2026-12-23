@@ -41,6 +41,11 @@ it is made again on every run). About 10–15 minutes for the whole library.
 - `--reuse` — the library from the `code.js` made last time; only the screens are read again.
   With `--missing` too, the screens that `code.js` has are kept and only the ones it lacks are read: the way
   to finish a run that ended with "NOT READ".
+- `--since=<an older code.js>` — also what changed after that one, for **Update what changed** (below). Keep the
+  `code.js` a Figma file was made from: it is what the next update is compared with.
+- `--out=<file>` — written there, and read from there by `--reuse`, in place of `code.js` here. A long run can stop
+  half-way (Node itself has quit on this computer, without a message): read an app's screens a few at a time, each run
+  with `--reuse --missing`, and what was read is kept.
 - `--browser=<chrome.exe>` — another Chromium. By default the newest one Playwright installed in
   `%LOCALAPPDATA%\ms-playwright` is used.
 
@@ -69,6 +74,15 @@ script with Ctrl+C when the capture is done.
 1. Figma desktop app → open a new design file.
 2. Menu → **Plugins → Development → Import plugin from manifest…** → this folder's `manifest.json` (once).
 3. Menu → **Plugins → Development → Pastel Studio: build from the code → Build everything**.
+
+To bring a file that an earlier run made up to date, choose **Update what changed** instead (the capture must have
+been made with `--since`). It saves a version of the file, then draws again only the examples and screens the code
+changed, inside the layers that are there, so instances, comments and prototype links keep pointing at them. New
+components, examples and screens are added; examples the code dropped are removed from their set; screens and
+components the code dropped are left for the person to delete. A variable is only written when the code changed that
+token. Sections and screens are put in order again when nothing else is on their page; otherwise only what is new, or
+lies over something, moves below the rest. The page **Changes** lists all of it. What a person drew inside a layer
+that is drawn again is lost there (the saved version has it): keep one's own work in frames of one's own.
 
 It takes a few minutes; Figma may look busy meanwhile. The message at the end says how many components and screens
 were made, and how many layers Figma put somewhere else, or made another size, than the browser had them: the plugin

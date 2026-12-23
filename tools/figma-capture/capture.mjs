@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { changesSince } from './changes.mjs';
 import { createServer } from 'vite';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +27,8 @@ const BASE = `http://localhost:${PORT}`;
 const THEMES = ['dark', 'light'];
 const opt = (name) => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : null; };
 const ONLY = opt('only') ? new Set(opt('only').split(',')) : null;
+/** --out=<file>: written there (and read from there by --reuse) in place of code.js here. */
+const OUT = opt('out') ? path.resolve(opt('out')) : path.join(HERE, 'code.js');
 const WALK = fs.readFileSync(path.join(HERE, 'walk.js'), 'utf8');
 /** --shots=<folder>: also a PNG of each example as the browser drew it (dark), to compare with what the plugin builds. */
 const SHOTS = opt('shots') ? path.resolve(opt('shots')) : null;
@@ -304,8 +307,8 @@ async function captureScreens(browser, file, kept) {
 }
 
 /** The data inside the code.js made last time. */
-function readCode() {
-  const code = fs.readFileSync(path.join(HERE, 'code.js'), 'utf8');
+function readCode(file = OUT) {
+  const code = fs.readFileSync(file, 'utf8');
   return JSON.parse(code.slice('const DATA = '.length, code.indexOf(';' + String.fromCharCode(10))));
 }
 
@@ -350,9 +353,15 @@ async function main() {
     screens: apps.map(({ app, screens }) => ({ app, screens })),
     images,
   };
+  // --since=<an older code.js>: what changed after it, for the plugin's "Update what changed"
+  if (opt('since')) {
+    data.changes = changesSince(readCode(path.resolve(opt('since'))), data);
+    const c = Object.entries(data.changes.components), s = Object.values(data.changes.screens);
+    console.log(`Since ${data.changes.since}: ${c.filter(([, x]) => x.isNew).length} new components (${c.filter(([, x]) => x.isNew).map(([n]) => n).join(', ')}), ${c.filter(([, x]) => !x.isNew).length} changed (${c.filter(([, x]) => !x.isNew).map(([n]) => n).join(', ')}), ${s.reduce((n, x) => n + x.made.length, 0)} screens, ${data.changes.tokens.length} tokens`);
+  }
   const plugin = fs.readFileSync(path.join(HERE, 'plugin.js'), 'utf8');
   const code = `const DATA = ${JSON.stringify(data)};\n${plugin}`;
-  fs.writeFileSync(path.join(HERE, 'code.js'), code);
+  fs.writeFileSync(OUT, code);
   const examples = library.components.reduce((n, c) => n + c.examples.length, 0);
   for (const n of notes) console.warn(n);
   // A screen that could not be read is said out loud, and the run does not end as a good one

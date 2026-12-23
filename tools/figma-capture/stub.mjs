@@ -86,8 +86,9 @@ class Node {
     if (c.parent) c.parent.children.splice(c.parent.children.indexOf(c), 1);
     c.parent = this; this.children.push(c);
   }
+  insertChild(i, c) { this.appendChild(c); this.children.splice(this.children.indexOf(c), 1); this.children.splice(i, 0, c); }
   remove() { if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; }
-  setBoundVariable(field, v) { this.boundVariables[field] = { type: 'VARIABLE_ALIAS', id: v.id }; }
+  setBoundVariable(field, v) { if (!v) { delete this.boundVariables[field]; return; } this.boundVariables[field] = { type: 'VARIABLE_ALIAS', id: v.id }; }
   setExplicitVariableModeForCollection(c, modeId) { if (!c.modes.some((m) => m.modeId === modeId)) throw new Error('No such mode'); this.explicitModes[c.id] = modeId; }
   findAll(fn) { const out = []; const walk = (n) => { for (const c of n.children || []) { if (fn(c)) out.push(c); walk(c); } }; walk(this); return out; }
   set fontName(f) { if (this.type !== 'TEXT') return; if (!loadedFonts.has(fontKey(f))) throw new Error(`Font ${f.family} ${f.style} used before it was loaded`); this._font = f; }

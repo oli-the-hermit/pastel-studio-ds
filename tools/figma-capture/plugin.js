@@ -8,6 +8,10 @@
 //   - a page per app whose screens were captured.
 // Colours that are a token are bound to its variable, so a frame's mode switches app and theme.
 // Nothing already in the file is changed or removed: a page that exists gets a dated twin.
+//
+// "Update what changed" is the other way: it works in the pages an earlier run made. Only what the
+// code changed since that run is drawn again, inside the same layers, so what points at them stays;
+// what is new is added, and the page "Changes" lists all of it. A version of the file is saved first.
 
 const TODAY = DATA.made.slice(0, 10);
 const COLLECTION = 'Pastel Studio';
@@ -80,7 +84,7 @@ const byPair = { studio: new Map(), media: new Map() };   // "dark|light" colour
 const byDark = { studio: new Map(), media: new Map() };   // dark colour → [variables], when the light side is unknown
 const sizeVars = { space: new Map(), radius: new Map() };
 
-async function variables() {
+async function variables(update) {
   const cols = await figma.variables.getLocalVariableCollectionsAsync();
   colorCollection = cols.find((c) => c.name === COLLECTION) || figma.variables.createVariableCollection(COLLECTION);
   const wanted = [];
@@ -99,8 +103,11 @@ async function variables() {
   const accent = new Set(DATA.accentTokens);
   for (const n of names) {
     const name = groupName(n);
-    const v = existing.get(name) || figma.variables.createVariable(name, colorCollection, 'COLOR');
-    v.setVariableCodeSyntax('WEB', `var(${n})`);
+    const had = existing.get(name);
+    const v = had || figma.variables.createVariable(name, colorCollection, 'COLOR');
+    // An update leaves a variable as it stands in the file, unless the code changed that token
+    const write = !update || !had || DATA.changes.tokens.includes(n);
+    if (write) v.setVariableCodeSyntax('WEB', `var(${n})`);
     for (const app of DATA.apps) {
       const values = { dark: DATA.tokens.dark[n].color, light: DATA.tokens.light[n].color };
       // The capture is in Studio Pro's accent; another app's accent tokens come from its palette
@@ -109,7 +116,7 @@ async function variables() {
       }
       for (const theme of ['dark', 'light']) {
         const m = modes[`${app.id}-${theme}`];
-        if (m) v.setValueForMode(m, { r: values[theme][0], g: values[theme][1], b: values[theme][2], a: values[theme][3] });
+        if (m && write) v.setValueForMode(m, { r: values[theme][0], g: values[theme][1], b: values[theme][2], a: values[theme][3] });
       }
       const pair = `${key(values.dark)}|${key(values.light)}`;
       if (!byPair[app.id].has(pair)) byPair[app.id].set(pair, v);
@@ -125,10 +132,13 @@ async function variables() {
     const m = /^--ps-(space|radius)-([a-z0-9-]+)$/.exec(n);
     if (!m || !/^-?[\d.]+px$/.test(t.raw)) continue;
     const name = `${m[1]}/${m[2]}`;
-    const v = existingSizes.get(name) || figma.variables.createVariable(name, sizeCollection, 'FLOAT');
-    v.setVariableCodeSyntax('WEB', `var(${n})`);
-    v.setValueForMode(sm, parseFloat(t.raw));
-    v.scopes = m[1] === 'space' ? ['GAP'] : ['CORNER_RADIUS'];
+    const had = existingSizes.get(name);
+    const v = had || figma.variables.createVariable(name, sizeCollection, 'FLOAT');
+    if (!update || !had || DATA.changes.tokens.includes(n)) {
+      v.setVariableCodeSyntax('WEB', `var(${n})`);
+      v.setValueForMode(sm, parseFloat(t.raw));
+      v.scopes = m[1] === 'space' ? ['GAP'] : ['CORNER_RADIUS'];
+    }
     const val = parseFloat(t.raw);
     if (!sizeVars[m[1]].has(val)) sizeVars[m[1]].set(val, v);
   }
@@ -551,9 +561,209 @@ async function notesPage() {
   } catch { /* the console has them */ }
 }
 
+// ── Update what changed ──
+/** Draws a tree again inside a frame or component that is there: the layer stays, what it holds is new. */
+async function buildInto(target, data, app) {
+  const name = target.name;
+  for (const c of target.children.slice()) c.remove();
+  target.layoutMode = 'NONE';
+  target.strokes = []; target.effects = []; target.opacity = 1; target.dashPattern = [];
+  for (const c of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']) {
+    try { target.setBoundVariable(c, null); } catch { /* was not bound */ }
+    target[c] = 0;
+  }
+  await build(data, 0, 0, app, () => target);
+  target.name = name;
+  return target;
+}
+
+const pageNamed = (name) => figma.root.children.find((p) => p.name === name);
+const box = (n) => ({ x: n.x, y: n.y, r: n.x + n.width, b: n.y + n.height });
+
+/**
+ * Puts the layers in their places again. When everything on the page is ours, as `lay` says; when the
+ * person has put things of their own there, only what is new or now lies over something else moves,
+ * to below it all.
+ */
+function settlePage(p, ours, fresh, lay) {
+  const all = p.children.slice();
+  if (all.every((n) => ours.includes(n))) { lay(); return; }
+  let y = Math.max(0, ...all.filter((n) => !fresh.includes(n)).map((n) => n.y + n.height)) + 240;
+  let x = 0, h = 0;
+  for (const n of ours) {
+    const a = box(n);
+    const over = all.some((m) => { if (m === n || fresh.includes(m)) return false; const b = box(m); return a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b; });
+    if (!fresh.includes(n) && !over) continue;
+    if (x > 0 && x + n.width > 8000) { x = 0; y += h + 160; h = 0; }
+    n.x = x; n.y = y; x += n.width + 160; h = Math.max(h, n.height);
+  }
+}
+
+async function updateComponents() {
+  const p = pageNamed('Components');
+  if (!p) { warn('There is no page "Components" here: run "Build everything" first.'); return 0; }
+  await figma.setCurrentPageAsync(p);
+  const heading = await font('Geist', 'SemiBold');
+  const body = await font('Geist', 'Regular');
+  const fresh = [];
+  let done = 0;
+  const dark = modes['studio-dark'];
+  for (const c of DATA.components) {
+    const change = DATA.changes.components[c.name];
+    if (!change) continue;
+    let section = p.children.find((n) => n.type === 'SECTION' && n.name === c.name);
+    let set = section && section.children.find((n) => n.type === 'COMPONENT_SET' && n.name === c.name);
+    if (section && !set) { warn(`${c.name}: its set is no longer in its section; left alone.`); continue; }
+    const comps = [];
+    for (let i = 0; i < c.examples.length; i++) {
+      const ex = c.examples[i];
+      const name = `Example=${ex.name.replace(/[=,]/g, ' ')}`;
+      const have = set && set.children.find((k) => k.name === name);
+      if (have && !change.made.some((m) => m.name === ex.name)) continue;
+      try {
+        const comp = have ? await buildInto(have, ex.node, 'studio') : await build(ex.node, 0, 0, 'studio', () => figma.createComponent());
+        comp.name = name;
+        if (!have && set) set.insertChild(Math.min(i, set.children.length), comp);
+        if (!set) { comp.x = 0; comp.y = comps.reduce((h, k) => h + k.height + 48, 0); comps.push(comp); }
+        verify(comp, ex.node, `${c.name} / ${ex.name}`);
+        done++;
+      } catch (e) { warn(`${c.name} / ${ex.name}: ${e.message}`); }
+      await tick();
+    }
+    if (!section) {
+      if (!comps.length) continue;
+      section = figma.createSection();
+      section.name = c.name;
+      p.appendChild(section);
+      for (const m of comps) section.appendChild(m);
+      set = figma.combineAsVariants(comps, section);
+      set.name = c.name;
+      set.layoutMode = 'VERTICAL'; set.itemSpacing = 48; set.paddingTop = set.paddingBottom = set.paddingLeft = set.paddingRight = 48;
+      set.primaryAxisSizingMode = 'AUTO'; set.counterAxisSizingMode = 'AUTO';
+      set.fills = []; set.x = 40; set.y = 96;
+      section.appendChild(label(c.name, 40, 32, 28, heading));
+      if (c.summary) section.appendChild(label(c.summary, 40, 70, 14, body));
+      if (dark) { try { section.setExplicitVariableModeForCollection(colorCollection, dark); } catch { /* default mode */ } }
+      fresh.push(section);
+    }
+    for (const gone of change.gone) {
+      const old = set.children.find((k) => k.name === `Example=${gone.replace(/[=,]/g, ' ')}`);
+      if (old && set.children.length > 1) old.remove();
+    }
+    if (c.summary) set.description = c.summary;
+    section.resizeWithoutConstraints(Math.max(480, set.x + set.width + 40), set.y + set.height + 44);
+    figma.notify(`Updated ${c.name}…`, { timeout: 600 });
+  }
+  const names = DATA.components.map((c) => c.name);
+  const ours = p.children.filter((n) => n.type === 'SECTION' && (names.includes(n.name) || DATA.changes.goneComponents.includes(n.name)));
+  settlePage(p, ours, fresh, () => {
+    const at = (n) => { const i = names.indexOf(n.name); return i < 0 ? names.length : i; };
+    let x = 0, y = 0, h = 0;
+    for (const s of ours.slice().sort((a, b) => at(a) - at(b))) {
+      if (x > 0 && x + s.width > 4200) { x = 0; y += h + 120; h = 0; }
+      s.x = x; s.y = y; x += s.width + 120; h = Math.max(h, s.height);
+    }
+  });
+  return done;
+}
+
+/** A row for each part of the app ("Music · …"); the screens that are alone in theirs share the last one. */
+function layScreens(list) {
+  const part = (n) => (n.name.includes(' · ') ? n.name.split(' · ')[0] : '');
+  const count = {};
+  for (const n of list) count[part(n)] = (count[part(n)] || 0) + 1;
+  const rows = new Map();
+  for (const n of list) { const k = part(n) && count[part(n)] > 1 ? part(n) : 'zz'; if (!rows.has(k)) rows.set(k, []); rows.get(k).push(n); }
+  let y = 0;
+  for (const k of [...rows.keys()].sort((a, b) => (a === 'zz') - (b === 'zz'))) {
+    let x = 0;
+    for (const n of rows.get(k)) { n.x = x; n.y = y; x += n.width + 160; }
+    y += Math.max(...rows.get(k).map((n) => n.height)) + 320;
+  }
+}
+
+async function updateScreens() {
+  let count = 0;
+  for (const app of DATA.screens) {
+    const id = (DATA.apps.find((a) => a.name === app.app) || DATA.apps[0]).id;
+    const change = DATA.changes.screens[app.app];
+    const p = pageNamed(app.app) || page(app.app);
+    await figma.setCurrentPageAsync(p);
+    const fresh = [], ours = [];
+    for (const s of app.screens) {
+      let f = p.children.find((n) => n.type === 'FRAME' && n.name === s.name);
+      if (!f || change.made.some((m) => m.name === s.name)) {
+        try {
+          if (f) await buildInto(f, s.node, id);
+          else {
+            f = await build(s.node, 0, 0, id);
+            f.name = s.name;
+            p.appendChild(f);
+            if (modes[`${id}-dark`]) { try { f.setExplicitVariableModeForCollection(colorCollection, modes[`${id}-dark`]); } catch { /* default mode */ } }
+            fresh.push(f);
+          }
+          verify(f, s.node, `${app.app} / ${s.name}`);
+          count++;
+          figma.notify(`Updated ${s.name}…`, { timeout: 600 });
+        } catch (e) { warn(`${app.app} / ${s.name}: ${e.message}`); }
+        await tick();
+      }
+      if (f) ours.push(f);
+    }
+    // A screen the code no longer has is kept, after the others: it is the person's to delete
+    for (const name of change.gone) { const f = p.children.find((n) => n.name === name); if (f) ours.push(f); }
+    settlePage(p, ours, fresh, () => layScreens(ours));
+  }
+  return count;
+}
+
+/** The page "Changes": what this update made anew, changed and left, by name. */
+async function changesPage() {
+  const ch = DATA.changes;
+  const names = (list) => list.map((m) => m.name).join(', ');
+  const lines = [`Updated from the code of ${TODAY}, over what was made on ${ch.since}.`, ''];
+  const add = (title, list) => { if (list.length) lines.push(title, ...list.map((l) => `•  ${l}`), ''); };
+  const comps = Object.entries(ch.components);
+  add('New components', comps.filter(([, c]) => c.isNew).map(([n]) => n));
+  add('Changed components', comps.filter(([, c]) => !c.isNew).map(([n, c]) => {
+    const fresh = c.made.filter((m) => m.isNew), again = c.made.filter((m) => !m.isNew);
+    return `${n}: ${[fresh.length && `new ${names(fresh)}`, again.length && `drawn again ${names(again)}`, c.gone.length && `gone ${c.gone.join(', ')}`].filter(Boolean).join('; ')}`;
+  }));
+  add('Components the code no longer has (left in the file)', ch.goneComponents);
+  for (const [app, s] of Object.entries(ch.screens)) {
+    add(`${app}: new screens`, s.made.filter((m) => m.isNew).map((m) => m.name));
+    add(`${app}: screens drawn again`, s.made.filter((m) => !m.isNew).map((m) => m.name));
+    add(`${app}: screens the code no longer has (left in the file)`, s.gone);
+  }
+  add('Tokens with a new value', ch.tokens);
+  const p = page('Changes');
+  await figma.setCurrentPageAsync(p);
+  const t = figma.createText();
+  t.fontName = await font('Geist', 'Regular'); t.fontSize = 14;
+  t.characters = lines.join('\n');
+  t.textAutoResize = 'HEIGHT'; t.resize(1200, t.height);
+  t.x = 0; t.y = 0;
+}
+
+async function updateFile() {
+  if (!DATA.changes) return 'This code.js does not know what changed: make it with --since=<the code.js the file was made from>.';
+  try { await figma.saveVersionHistoryAsync(`Before the update from the code of ${TODAY}`); } catch (e) { warn(`No version was saved first: ${e.message}`); }
+  await variables(true);
+  const nC = await updateComponents();
+  const nS = await updateScreens();
+  await changesPage();
+  return `Updated ${nC} component examples and ${nS} screens: see the page "Changes".`;
+}
+
 async function main() {
   const command = figma.command || 'all';
-  figma.notify('Building… this takes a while for the whole library.', { timeout: 4000 });
+  figma.notify(command === 'update' ? 'Updating what changed…' : 'Building… this takes a while for the whole library.', { timeout: 4000 });
+  if (command === 'update') {
+    const said = await updateFile();
+    if (warnings.length) { console.log(warnings.join('\n')); await notesPage(); }
+    figma.closePlugin(`${said} ${differ} of ${checked} layers differ from the browser.`);
+    return;
+  }
   await variables();
   let nC = 0, nS = 0;
   if (command === 'all' || command === 'components') { await foundations(); nC = await components(null); }

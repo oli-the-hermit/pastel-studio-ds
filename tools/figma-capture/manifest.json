@@ -7,6 +7,8 @@
   "documentAccess": "dynamic-page",
   "networkAccess": { "allowedDomains": ["none"] },
   "menu": [
+    { "name": "Update what changed", "command": "update" },
+    { "separator": true },
     { "name": "Build everything", "command": "all" },
     { "name": "Colours and components only", "command": "components" },
     { "name": "Screens only", "command": "screens" }
