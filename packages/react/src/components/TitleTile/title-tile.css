@@ -179,12 +179,12 @@
 .ps-title-tile-line > .ps-title-tile-subtitle { min-width: 0; }
 .ps-title-tile-tag {
   flex: none;
-  padding: var(--ps-space-1) var(--ps-space-6);
-  margin-block: calc(var(--ps-space-1) * -1); /* the line is as high as one without a tag */
+  padding: var(--ps-space-2) var(--ps-space-6);
+  margin-block: calc(var(--ps-space-2) * -1); /* the line is as high as one without a tag */
   border-radius: var(--ps-radius-pill);
   background: var(--ps-surface-2);
   color: var(--ps-text-2);
-  font-size: var(--ps-font-size-xs);
+  font-size: calc(var(--ps-font-size-xs) * 0.9); /* a little under the line it follows, so the pill has air around it */
   font-weight: var(--ps-font-weight-semibold);
   font-variant-numeric: tabular-nums;
   line-height: var(--ps-leading-snug);
