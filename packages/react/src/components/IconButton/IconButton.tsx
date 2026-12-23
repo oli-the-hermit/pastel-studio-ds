@@ -22,6 +22,8 @@ export interface IconButtonProps extends IconButtonLook, Omit<React.ButtonHTMLAt
   shortcut?: string;
   /** One short line in the tooltip, for a button whose name doesn't explain it. */
   description?: React.ReactNode;
+  /** A small number at its corner: how many wait behind it. Nothing at 0. Say it in the `label` too: the number is only drawn. */
+  badge?: number;
   /** `false` for no tooltip, e.g. when the name is written next to the button anyway. */
   tooltip?: boolean;
   children: React.ReactNode;
@@ -34,7 +36,7 @@ export const iconButtonClass = ({ size = 'md', tone = 'default', active = false,
 /** Round icon-only button with a tooltip of its name. Defaults to `type="button"`. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
   (
-    { label, size, tone, active, pressed, surface, className, type = 'button', title, shortcut, description, tooltip = true, 'aria-describedby': describedBy, children, ...rest },
+    { label, size, tone, active, pressed, surface, className, type = 'button', title, shortcut, description, badge = 0, tooltip = true, 'aria-describedby': describedBy, children, ...rest },
     ref
   ) => {
     const content = useMemo(
@@ -57,6 +59,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           {...rest}
         >
           {children}
+          {badge > 0 && <span className="ps-icon-button-badge" aria-hidden="true">{badge > 99 ? '99+' : badge}</span>}
         </button>
         {tip.element}
       </>

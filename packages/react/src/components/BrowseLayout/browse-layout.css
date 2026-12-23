@@ -1,6 +1,10 @@
 /* ── BrowseLayout: a toolbar card over a content card ── */
 .ps-browse {
   --ps-browse-top: calc(-1 * var(--ps-space-4));
+  --ps-browse-aside-width: calc(var(--ps-space-32) * 11);
+  /* Both measured by the component while it has an aside: the toolbar's height, and what the page scrolls in. */
+  --ps-browse-head: 0px;
+  --ps-browse-room: 100vh;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -23,14 +27,43 @@
 }
 .ps-browse-body--flush { padding: 0; }
 
+/* A card beside the content (its filters). It stays under the toolbar card, in what room there is. */
+.ps-browse-main {
+  container-type: inline-size;
+  min-width: 0;
+}
+.ps-browse-main--aside { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--ps-grid-gutter); }
+.ps-browse-main--aside > .ps-browse-body { flex: 1 1 0; }
+.ps-browse-aside {
+  position: sticky;
+  top: calc(var(--ps-browse-top) + var(--ps-browse-head));
+  flex: none;
+  width: var(--ps-browse-aside-width);
+  max-height: calc(var(--ps-browse-room) - var(--ps-browse-head) - var(--ps-browse-top));
+  padding: var(--ps-space-16);
+  overflow: hidden auto;
+}
+@container (max-width: 860px) {
+  .ps-browse-main--aside > .ps-browse-body { flex-basis: 100%; }
+  .ps-browse-aside { position: static; width: 100%; max-height: none; }
+}
+
 /* The content card scrolls on its own: the layout fills the page's height. */
 .ps-browse--inside {
   height: 100%;
   min-height: 0;
 }
 .ps-browse--inside .ps-browse-head { position: static; }
+.ps-browse--inside .ps-browse-main {
+  display: flex;
+  flex: 1;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  min-height: 0;
+}
 .ps-browse--inside .ps-browse-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
+.ps-browse--inside .ps-browse-aside { position: static; max-height: none; }

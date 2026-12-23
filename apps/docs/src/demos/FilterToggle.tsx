@@ -35,6 +35,7 @@ export const demo: ComponentDemo = {
     On: <FilterToggle label="Saved" pressed onChange={noop} />,
     'With a count': <FilterToggle label="Saved" count={12} pressed={false} onChange={noop} />,
     'With an icon': <FilterToggle label="Saved" icon={<IconBookmark size={16} />} pressed onChange={noop} />,
+    Disabled: <FilterToggle label="1950s" pressed={false} disabled onChange={noop} />,
   },
   variants: {
     md: <FilterToggle label="Saved" pressed={false} onChange={noop} />,

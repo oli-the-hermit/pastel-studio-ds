@@ -83,6 +83,16 @@ describe('FilterChips', () => {
     expect(group.dataset.id).toBe('7');
   });
 
+  it('wraps onto more lines when it is told to, and the arrows still move in order', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<FilterChips ariaLabel="Show" options={options} value="albums" onChange={() => {}} wrap />);
+    expect(screen.getByRole('radiogroup').className).toBe('ps-filter-chips ps-filter-chips--wrap');
+    expect(container.querySelector('.ps-overflow-row')).toBeNull();
+    chip(/Albums/).focus();
+    await user.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(chip(/Artists/));
+  });
+
   it('looks like tabs and stays a group of choices', () => {
     render(<FilterChips ariaLabel="Show" options={options} value="albums" onChange={() => {}} variant="tabs" />);
     expect(screen.getByRole('radiogroup').className).toBe('ps-filter-chips ps-filter-chips--tabs');

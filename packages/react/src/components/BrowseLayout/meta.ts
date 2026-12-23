@@ -12,6 +12,7 @@ export const meta: ComponentMeta = {
     { name: 'A shelf', description: 'Views as chips, then the tile size, the sort as a small button and the search; the covers in the content card. The page scrolls.' },
     { name: 'Scrolls inside', description: '`scroll="inside"`: the layout fills the height of the page and the content card scrolls on its own, as a file browser.' },
     { name: 'A list', description: '`padding="none"` for a list that brings its own padding.' },
+    { name: 'Filters beside it', description: '`aside`: a card before the content with what narrows it. It stays in view while the content scrolls; over the content on a narrow page.' },
   ],
   keyboard: [],
   labels: [],

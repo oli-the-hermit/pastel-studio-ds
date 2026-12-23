@@ -636,3 +636,12 @@ is a breaking change.
   fact at the picture's lower right corner (a video's length) that steps aside for the `action`, the `menu` and the
   name inside. For grids of videos whose picture says most of it.
 - `TitleTile`, `TitleGrid`: `shape="tall"`, a 9:16 picture for upright videos.
+- `SegmentedControl`: an option may have an `icon`, show it alone (`iconOnly`, the label in its tooltip) and start
+  another group with a thin line (`divided`); `track={false}` leaves out the pill behind them.
+- `TopBar`: `titleHidden` keeps the title for a screen reader alone, where the page's parts stand in its place.
+- `IconButton`: `badge`, a small number at its corner: how many wait behind it.
+- `BrowseLayout`: `aside`, a card before the content with what narrows it, which stays in view while that scrolls.
+- `FilterChips`: `wrap` shows every chip, on as many lines as they need, in a narrow panel.
+- `FilterToggle`: a look for `disabled`, for a value that would leave nothing.
+- `CategoryTile`: a category as a small colored picture with one large shape, its name and how much is in it.
+- Icons: `IconFilm`, `IconSeries`, `IconVideoTall`, `IconListPlay`.

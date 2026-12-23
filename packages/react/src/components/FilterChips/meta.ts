@@ -15,6 +15,7 @@ export const meta: ComponentMeta = {
     { name: 'md', description: 'The default, over a list or a grid.' },
     { name: 'lg', description: '`size="lg"`: taller, with larger text, where the chips are the page\'s main control.' },
     { name: 'tabs', description: '`variant="tabs"`: plain words, the chosen one underlined. The parts of a page (its categories), over chips that filter them.' },
+    { name: 'wrap', description: '`wrap`: every chip in view, on as many lines as they need, in a narrow panel.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves into the group, to the chosen chip, and out again.' },

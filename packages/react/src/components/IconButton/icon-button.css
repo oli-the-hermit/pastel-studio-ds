@@ -27,3 +27,23 @@
 .ps-icon-button.is-on-overlay { color: var(--ps-media-on-overlay); }
 .ps-icon-button.is-on-overlay.is-active { color: var(--ps-on-accent-container); }
 .ps-icon-button.is-on-overlay:hover:not(:disabled) { background: var(--ps-media-overlay-hover); color: var(--ps-media-on-overlay); }
+
+/* A number at its corner, over the icon's edge. */
+.ps-icon-button:has(> .ps-icon-button-badge) { position: relative; }
+.ps-icon-button-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: var(--ps-space-16);
+  height: var(--ps-space-16);
+  padding: 0 var(--ps-space-4);
+  border-radius: var(--ps-radius-pill);
+  background: var(--ps-accent);
+  color: var(--ps-on-accent);
+  font-size: var(--ps-font-size-xs);
+  font-weight: var(--ps-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ps-leading-none);
+}

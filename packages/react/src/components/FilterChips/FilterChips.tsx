@@ -20,12 +20,14 @@ export interface FilterChipsProps<T extends string> extends Omit<React.HTMLAttri
   size?: 'md' | 'lg';
   /** `chips` (default) raised chips; `tabs` plain words, the chosen one underlined: the parts of a page, over its filters. */
   variant?: 'chips' | 'tabs';
+  /** In a narrow panel: every chip in view, on as many lines as they need, instead of one line with an arrow. */
+  wrap?: boolean;
 }
 
 /**
  * A row of separate chips that filter what a list or a grid shows; one is always chosen. A radio
  * group: one tab stop; the arrow keys move and choose, Home and End jump to the ends. They stay on
- * one line: chips that don't fit are hidden behind an arrow (OverflowRow).
+ * one line: chips that don't fit are hidden behind an arrow (OverflowRow), unless they `wrap`.
  */
 export const FilterChips = <T extends string>({
   options,
@@ -34,6 +36,7 @@ export const FilterChips = <T extends string>({
   ariaLabel,
   size = 'md',
   variant = 'chips',
+  wrap = false,
   className,
   ...rest
 }: FilterChipsProps<T>): React.ReactElement => {
@@ -50,9 +53,11 @@ export const FilterChips = <T extends string>({
     onChange(options[target].value);
   };
 
+  const Line = wrap ? React.Fragment : OverflowRow;
+
   return (
-    <div className={cx('ps-filter-chips', size === 'lg' && 'ps-filter-chips--lg', variant === 'tabs' && 'ps-filter-chips--tabs', className)} role="radiogroup" aria-label={ariaLabel} data-ps-spatial="group" {...rest}>
-      <OverflowRow>
+    <div className={cx('ps-filter-chips', size === 'lg' && 'ps-filter-chips--lg', variant === 'tabs' && 'ps-filter-chips--tabs', wrap && 'ps-filter-chips--wrap', className)} role="radiogroup" aria-label={ariaLabel} data-ps-spatial="group" {...rest}>
+      <Line>
         {options.map((o, i) => {
           const checked = i === selected;
           return (
@@ -72,7 +77,7 @@ export const FilterChips = <T extends string>({
             </button>
           );
         })}
-      </OverflowRow>
+      </Line>
     </div>
   );
 };

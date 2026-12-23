@@ -18,6 +18,11 @@ describe('TopBar', () => {
     expect([...bar.children].map((c) => c.className || c.tagName.toLowerCase())).toEqual(['ps-top-bar-title', 'ps-top-bar-spacer', 'span', 'ps-top-bar-tools']);
   });
 
+  it('keeps a hidden title as the heading, for a screen reader', () => {
+    render(<TopBar title="Films" titleHidden status={<nav>Parts</nav>} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Films' }).className).toBe('ps-top-bar-title ps-visually-hidden');
+  });
+
   it('leaves out the tools and the window buttons when it has none', () => {
     const { container } = render(<TopBar title="Library" />);
     expect(container.querySelector('.ps-top-bar-tools')).toBeNull();

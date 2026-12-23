@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { IconBookmark, IconButton, IconClose, IconList, IconMore, IconPin, IconSettings, IconSoundOff, IconSoundOn, IconStar, IconTrash } from '@pastel-studio/react';
+import { IconBell, IconBookmark, IconButton, IconClose, IconList, IconMore, IconPin, IconSettings, IconSoundOff, IconSoundOn, IconStar, IconTrash } from '@pastel-studio/react';
 import { OnSurface } from '../blocks/OnSurface';
 import { OnVideo } from '../blocks/OnVideo';
 import type { ComponentDemo } from './types';
@@ -25,6 +25,7 @@ export const demo: ComponentDemo = {
     Disabled: <IconButton label="More actions" disabled><IconMore /></IconButton>,
     Active: <IconButton label="Queue" active><IconList /></IconButton>,
     Pressed: <IconButton label="Pinned" pressed><IconPin /></IconButton>,
+    'With a number': <IconButton label="Notifications, 3 waiting" badge={3}><IconBell /></IconButton>,
   },
   variants: {
     md: <IconButton label="Settings"><IconSettings /></IconButton>,

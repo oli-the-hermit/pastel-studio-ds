@@ -85,4 +85,15 @@ describe('iconButtonClass', () => {
     expect(iconButtonClass()).toBe('ps-icon-button');
     expect(iconButtonClass({ size: 'sm', active: true, surface: 'accent' })).toBe('ps-icon-button ps-icon-button--sm is-active is-on-accent');
   });
+
+  it('draws a number at its corner, 99+ at most and nothing at 0, and leaves its name alone', () => {
+    const { container, rerender } = render(<IconButton label="Notifications" badge={3}><svg /></IconButton>);
+    const badge = () => container.querySelector('.ps-icon-button-badge');
+    expect(badge()!.textContent).toBe('3');
+    expect(screen.getByRole('button', { name: 'Notifications' })).toBeTruthy();
+    rerender(<IconButton label="Notifications" badge={120}><svg /></IconButton>);
+    expect(badge()!.textContent).toBe('99+');
+    rerender(<IconButton label="Notifications" badge={0}><svg /></IconButton>);
+    expect(badge()).toBeNull();
+  });
 });

@@ -4,6 +4,8 @@ import { cx } from '../../lib/cx';
 export interface TopBarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   /** The page's title, the page's heading (`h1`). */
   title: React.ReactNode;
+  /** The title is kept for a screen reader only: the page's parts (a SegmentedControl, as `status`) stand in its place. */
+  titleHidden?: boolean;
   /** Beside the title: a live status, e.g. a timer or what is playing. */
   status?: React.ReactNode;
   /**
@@ -26,9 +28,9 @@ export interface TopBarProps extends Omit<React.HTMLAttributes<HTMLElement>, 'ti
  * The bar above the page: its title, a status, the tools and, in a frameless window, the window's
  * buttons. With `dragRegionProps` it doubles as the title bar. It sits in AppShell's `topBar` slot.
  */
-export const TopBar = forwardRef<HTMLElement, TopBarProps>(({ title, status, statusAlign = 'start', tools, windowControls, dragRegionProps, className, ...rest }, ref) => (
+export const TopBar = forwardRef<HTMLElement, TopBarProps>(({ title, titleHidden = false, status, statusAlign = 'start', tools, windowControls, dragRegionProps, className, ...rest }, ref) => (
   <header ref={ref} className={cx('ps-top-bar', windowControls ? 'ps-top-bar--framed' : false, className)} {...dragRegionProps} {...rest}>
-    <h1 className="ps-top-bar-title" {...dragRegionProps}>{title}</h1>
+    <h1 className={cx('ps-top-bar-title', titleHidden && 'ps-visually-hidden')} {...dragRegionProps}>{title}</h1>
     {statusAlign === 'start' && status}
     <div className="ps-top-bar-spacer" {...dragRegionProps} />
     {statusAlign === 'end' && status}

@@ -31,6 +31,8 @@
 .ps-filter-chips-option:hover { background: var(--ps-filter-chips-hover); }
 .ps-filter-chips-option.is-selected { background: var(--ps-accent-container); color: var(--ps-on-accent-container); }
 
+.ps-filter-chips--wrap { flex-wrap: wrap; gap: var(--ps-overflow-row-gap); }
+
 /* Tabs: plain words on the page, the chosen one underlined. */
 .ps-filter-chips--tabs { --ps-overflow-row-gap: var(--ps-space-4); margin-inline-start: calc(var(--ps-space-12) * -1); }
 .ps-filter-chips--tabs .ps-filter-chips-option {

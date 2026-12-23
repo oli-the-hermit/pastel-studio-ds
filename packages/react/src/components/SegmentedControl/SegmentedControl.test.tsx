@@ -58,6 +58,16 @@ describe('SegmentedControl', () => {
     expect(screen.getAllByRole('radio').every((r) => r.getAttribute('aria-checked') === 'false')).toBe(true);
   });
 
+  it('shows an icon before a label, or alone with the label as its name, and a line before another group', () => {
+    const icon = <svg data-testid="icon" />;
+    render(<SegmentedControl ariaLabel="Show" track={false} value="films" onChange={() => {}} options={[{ value: 'films', label: 'Films', icon }, { value: 'lists', label: 'Lists', icon, iconOnly: true, divided: true }]} />);
+    expect(screen.getAllByTestId('icon')).toHaveLength(2);
+    expect(radio('Films').className).toBe('ps-segmented-control-option ps-segmented-control-option--icon is-selected');
+    expect(radio('Lists').className).toBe('ps-segmented-control-option ps-segmented-control-option--icon is-icon-only is-divided');
+    expect(radio('Lists').querySelector('.ps-visually-hidden')!.textContent).toBe('Lists');
+    expect(screen.getByRole('radiogroup').className).toBe('ps-segmented-control ps-segmented-control--bare');
+  });
+
   it('turns size and surface into classes and passes other attributes', () => {
     render(<SegmentedControl ariaLabel="Theme" options={options} value="day" onChange={() => {}} size="lg" surface={1} className="mine" data-id="7" />);
     const group = screen.getByRole('radiogroup');
