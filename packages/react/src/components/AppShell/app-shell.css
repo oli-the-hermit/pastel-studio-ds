@@ -100,3 +100,19 @@
 .ps-app-shell-page.is-active { display: block; animation: ps-app-shell-page-in var(--ps-dur-3) var(--ps-ease-emphasized); }
 .ps-app-shell-page--fill.is-active { display: flex; flex-direction: column; gap: var(--ps-space-16); height: 100%; min-height: 0; }
 @keyframes ps-app-shell-page-in { from { transform: translateY(var(--ps-space-6)); } }
+
+/* ── Compact: a slimmer frame, on steps of 4 and 8 ──
+   Both bars are one 40px control with 8px around it. NavRail, AccountMenu, TopBar and WindowControls
+   each say in their own stylesheet what else changes in here. */
+.ps-app-shell--compact {
+  --ps-topbar-height: calc(var(--ps-icon-button-size) + 2 * var(--ps-space-8));
+  --ps-drawer-rail: calc(var(--ps-icon-button-size) + 2 * var(--ps-space-8));
+  --ps-nav-rail-item-width: var(--ps-icon-button-size);
+  --ps-nav-rail-item-height: var(--ps-icon-button-size);
+}
+.ps-app-shell--compact .ps-app-shell-nav { padding: var(--ps-space-8) 0 var(--ps-space-8) var(--ps-space-8); }
+.ps-app-shell--compact .ps-app-shell-main { padding-top: var(--ps-space-8); }
+.ps-app-shell--compact .ps-app-shell-aside { padding-top: var(--ps-space-8); }
+@container ps-app-shell (min-width: 1024px) and (max-width: 1919px) {
+  .ps-app-shell--compact .ps-app-shell-frame { --ps-grid-margin: var(--ps-space-16); }
+}

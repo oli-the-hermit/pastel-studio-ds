@@ -9,7 +9,7 @@
   /* ── Type ──
      rem is relative to --ps-font-size-root (15px), so 1rem = 15px.
      Geist Variable is self-hosted (fonts.css), so it works offline.
-     Eight sizes. Emphasis comes from weight and color, not from a
+     Eight sizes, and one for the page's title in a compact shell. Emphasis comes from weight and color, not from a
      size half a pixel bigger: pick the step by role, as noted. */
   --ps-font-family:         'Geist Variable', 'Segoe UI Variable', system-ui, -apple-system, sans-serif;
   --ps-font-family-mono:    'Cascadia Mono', Consolas, ui-monospace, 'SF Mono', Menlo, monospace;  /* error details, paths, code */
@@ -20,6 +20,7 @@
   --ps-font-size-lg:        1.1rem;    /* 16.5px   item titles */
   --ps-font-size-xl:        1.3rem;    /* 19.5px   section titles */
   --ps-font-size-2xl:       1.5rem;    /* 22.5px   card, modal and page titles */
+  --ps-font-size-page:      1.6rem;    /* 24px     the page's title in a compact shell's top bar */
   --ps-font-size-3xl:       2rem;      /* 30px     stat numbers */
   --ps-font-size-4xl:       2.6rem;    /* 39px     display */
 

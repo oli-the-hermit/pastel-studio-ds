@@ -23,3 +23,18 @@
 .ps-top-bar-spacer { flex: 1; align-self: stretch; }
 .ps-top-bar-tools { display: flex; align-items: center; gap: var(--ps-space-4); }
 .ps-top-bar-window { margin-left: var(--ps-space-10); }
+
+/* ── In a compact shell ──
+   The title is larger and stands on the bar's lower edge, level with the foot of the window's panel.
+   The tools are as quiet as the window's buttons, whose panel ends the bar at the window's edge. */
+.ps-app-shell--compact .ps-top-bar--framed { padding-right: 0; }
+.ps-app-shell--compact .ps-top-bar-title {
+  margin-top: var(--ps-space-24);
+  font-size: var(--ps-font-size-page);
+  line-height: var(--ps-leading-tight);
+}
+.ps-app-shell--compact .ps-top-bar-tools { gap: var(--ps-space-8); }
+.ps-app-shell--compact .ps-top-bar-tools .ps-icon-button { width: var(--ps-icon-button-size-sm); height: var(--ps-icon-button-size-sm); }
+.ps-app-shell--compact .ps-top-bar-tools .ps-icon-button:not(:hover, .is-active) { color: var(--ps-text-3); }
+.ps-app-shell--compact .ps-top-bar-tools .ps-icon-button svg { width: var(--ps-space-16); height: var(--ps-space-16); }
+.ps-app-shell--compact .ps-top-bar-window { margin-left: 0; }

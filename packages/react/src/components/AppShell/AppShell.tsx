@@ -22,23 +22,29 @@ export interface AppShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   asideOpen?: boolean;
   /** `transparent` leaves the page area see-through, for a picture drawn behind the window's page. */
   surface?: 'solid' | 'transparent';
+  /**
+   * A slimmer frame around the page: the drawer 56px wide and 8px from the window's edge, a 56px top bar with the
+   * title on its lower edge, quieter tools, and the window's buttons on a panel in the corner. Everything in it
+   * sits on steps of 4 and 8. Leave it off with a SectionBar as the `topBar`: a TV wants its size.
+   */
+  compact?: boolean;
 }
 
 /**
  * The app's window: a navigation drawer floating at the left, and beside it a column with the top
  * bar over the page. Only the page scrolls. The margin and gutter (16px, 20 from 1024, 24 from
- * 1920) are set on the shell, so everything inside reads `--ps-grid-margin` and `--ps-grid-gutter`.
+ * 1920; `compact` keeps 16 up to 1920) are set on the shell, so everything inside reads `--ps-grid-margin` and `--ps-grid-gutter`.
  * It measures itself, not the screen, so it also fits a window inside a page. Give it a height.
  *
  * For the arrow keys of the whole window (`useSpatialFocus` spread on the shell, as on a TV), the page is a
  * region: the arrows walk it to its top or bottom before a bar takes the focus.
  */
 export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(({
-  nav, topBar, children, overlays, corner, bottomBar, aside, asideOpen = false, surface = 'solid', className, ...rest
+  nav, topBar, children, overlays, corner, bottomBar, aside, asideOpen = false, surface = 'solid', compact = false, className, ...rest
 }, ref) => {
   const hasNav = nav !== undefined && nav !== null && nav !== false;
   return (
-  <div ref={ref} className={cx('ps-app-shell', className)} data-surface={surface} {...rest}>
+  <div ref={ref} className={cx('ps-app-shell', compact && 'ps-app-shell--compact', className)} data-surface={surface} {...rest}>
     <div className={cx('ps-app-shell-frame', !hasNav && 'ps-app-shell-frame--bare')}>
       {hasNav && <div className="ps-app-shell-nav">{nav}</div>}
       <div className="ps-app-shell-column">

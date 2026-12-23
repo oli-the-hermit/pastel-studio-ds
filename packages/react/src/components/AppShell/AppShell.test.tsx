@@ -27,6 +27,13 @@ describe('AppShell', () => {
     expect(screen.getByText('Queue')).toBeTruthy();
   });
 
+  it('is compact when asked, and not by itself', () => {
+    const { container, rerender } = render(<AppShell nav={nav} topBar={null}><p>Page</p></AppShell>);
+    expect(container.querySelector('.ps-app-shell--compact')).toBeNull();
+    rerender(<AppShell nav={nav} topBar={null} compact><p>Page</p></AppShell>);
+    expect(container.querySelector('.ps-app-shell--compact')).toBeTruthy();
+  });
+
   it('renders overlays inside the shell, after the frame', () => {
     const { container } = render(<AppShell nav={nav} topBar={null} overlays={<div role="status">Saved</div>}><p>Page</p></AppShell>);
     const shell = container.querySelector('.ps-app-shell')!;

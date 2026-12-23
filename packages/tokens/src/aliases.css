@@ -14,6 +14,7 @@
 [data-theme] {
   --ps-field-bg:            var(--ps-surface-2);
   --ps-field-hover:         var(--ps-surface-3);
-  --ps-row-bg:              color-mix(in oklab, var(--ps-surface-1) 50%, var(--ps-bg));   /* list rows on a card */
+  --ps-surface-low:         color-mix(in oklab, var(--ps-surface-1) 50%, var(--ps-bg));   /* half a step over the background: what should be there without standing out */
+  --ps-row-bg:              var(--ps-surface-low);   /* list rows on a card */
   --ps-row-hover:           var(--ps-surface-2);
 }
