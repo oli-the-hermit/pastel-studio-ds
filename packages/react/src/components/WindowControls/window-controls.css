@@ -27,13 +27,15 @@
 .ps-window-button--sm:active { transform: none; }
 .ps-window-button--sm.is-active { background: var(--ps-accent-container); color: var(--ps-on-accent-container); }
 
-/* ── In a compact shell: on a panel that ends at the window's edge ── */
+/* ── In a compact shell: circles on a panel that ends at the window's edge ──
+   The first circle has the same space above, below and at its left, so it follows the panel's round end,
+   as the circles at both ends of the drawer do. */
 .ps-app-shell--compact .ps-window-controls {
   gap: var(--ps-space-4);
-  padding: var(--ps-space-4) var(--ps-space-8);
-  border-radius: var(--ps-radius-2xl) 0 0 var(--ps-radius-2xl);
+  padding: var(--ps-space-4) var(--ps-space-8) var(--ps-space-4) var(--ps-space-4);
+  border-radius: var(--ps-radius-pill) 0 0 var(--ps-radius-pill);
   background: var(--ps-surface-low);
 }
-.ps-app-shell--compact .ps-window-button { width: var(--ps-icon-button-size-sm); height: var(--ps-icon-button-size-sm); }
+.ps-app-shell--compact .ps-window-button { width: var(--ps-icon-button-size-sm); height: var(--ps-icon-button-size-sm); border-radius: var(--ps-radius-round); }
 .ps-app-shell--compact .ps-window-button:not(:hover) { color: var(--ps-text-3); }
-.ps-app-shell--compact .ps-window-button:not(.ps-window-button--danger):hover { background: var(--ps-surface-2); }
+.ps-app-shell--compact .ps-window-button:not(.ps-window-button--danger):hover { background: var(--ps-surface-3); }

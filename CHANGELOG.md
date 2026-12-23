@@ -648,6 +648,6 @@ is a breaking change.
 - `AlbumHeader`, `AlbumPage`: `tools`, a dock at the top right corner for what can be done about the album itself (find it
   online, edit), as a `TitleHeader` has; `toolsLabel` names it.
 - `AppShell`: `compact`, a slimmer frame on steps of 4 and 8: a 56px drawer with 32px circles, a 56px top bar whose
-  larger title stands on its lower edge, quieter tools, and the window's buttons on a panel in the corner.
+  larger title stands on its lower edge, quieter tools, and the window's buttons as circles on a panel in the corner, whose round end the first one follows.
 - Tokens: `--ps-surface-low`, half a step between the background and surface 1 (`--ps-row-bg` is it now, with the
   same color as before), and `--ps-font-size-page`, 24px.
