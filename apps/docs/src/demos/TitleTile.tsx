@@ -6,13 +6,13 @@ import type { ComponentDemo } from './types';
 const noop = () => {};
 
 const albums = [
-  { id: 'a1', title: 'Polar Nights', subtitle: 'Aurora Collective · 9 songs', image: covers.midnight },
-  { id: 'a2', title: 'Orchard', subtitle: 'Velvet Orchard · 12 songs', image: covers.orchard },
-  { id: 'a3', title: 'Tidal', subtitle: 'Harbour Moss · 8 songs', image: covers.tidal },
-  { id: 'a4', title: 'Paper', subtitle: 'Inkwell · 10 songs', image: covers.paper },
-  { id: 'a5', title: 'Neon', subtitle: 'Sodium · 11 songs', image: covers.neon },
-  { id: 'a6', title: 'Dune', subtitle: 'Low Sun · 7 songs', image: covers.dune },
-  { id: 'a7', title: 'Home recordings', subtitle: 'Unknown artist · 3 songs' },
+  { id: 'a1', title: 'Polar Nights', subtitle: 'Aurora Collective', tag: '2021', image: covers.midnight },
+  { id: 'a2', title: 'Orchard', subtitle: 'Velvet Orchard', tag: '2019', image: covers.orchard },
+  { id: 'a3', title: 'Tidal', subtitle: 'Harbour Moss', tag: '2023', image: covers.tidal },
+  { id: 'a4', title: 'Paper', subtitle: 'Inkwell', tag: '2016', image: covers.paper },
+  { id: 'a5', title: 'Neon', subtitle: 'Sodium', tag: '2025', image: covers.neon },
+  { id: 'a6', title: 'Dune', subtitle: 'Low Sun', tag: '2022', image: covers.dune },
+  { id: 'a7', title: 'Home recordings', subtitle: 'Unknown artist', tag: undefined },
 ];
 
 function Demo() {
@@ -25,6 +25,7 @@ function Demo() {
             key={album.id}
             title={album.title}
             subtitle={album.subtitle}
+            tag={album.tag}
             image={album.image}
             icon={<IconMusic />}
             current={album.id === current}
@@ -41,6 +42,12 @@ export const demo: ComponentDemo = {
   Demo,
   states: {
     Picture: <TitleTile title="Polar Nights" subtitle="Aurora Collective · 9 songs" image={covers.midnight} />,
+    'With a tag': (
+      <>
+        <TitleTile title="Orchard" subtitle="Velvet Orchard" tag="2019" image={covers.orchard} />
+        <TitleTile title="Paper" subtitle="Orchestra of the Harbour and the City Choir" tag="2016" image={covers.paper} />
+      </>
+    ),
     'No picture': <TitleTile title="Home recordings" subtitle="Unknown artist · 3 songs" icon={<IconMusic />} />,
     Mosaic: (
       <>
@@ -112,7 +119,7 @@ export const demo: ComponentDemo = {
     ),
   },
   variants: {
-    cover: <TitleTile title="Neon" subtitle="Sodium · 2025" image={covers.neon} />,
+    cover: <TitleTile title="Neon" subtitle="Sodium" tag="2025" image={covers.neon} />,
     poster: (
       <>
         <TitleTile shape="poster" title="Harbour at dusk" subtitle="2024 · 1 h 52 min" image={covers.midnight} progress={0.7} />
@@ -148,7 +155,7 @@ export const demo: ComponentDemo = {
     'Use `progress` for what is half played and `watched` for what is done; `current` for the one playing now.',
     'Give `images` to a title made of others, like a playlist: its first four covers make the picture.',
     'Say why in `unavailable` when a title cannot be played, and open the way to fix it on click.',
-    'Put the facts that tell titles apart in the subtitle: the artist, the year, the episode.',
+    'Put the facts that tell titles apart in the subtitle: the artist, the year, the episode. An album\'s year can be its `tag`.',
   ],
   donts: [
     'Don\'t use it for files to select, copy and move: that is a MediaTile in a MediaGrid.',

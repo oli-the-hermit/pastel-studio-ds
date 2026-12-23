@@ -15,6 +15,11 @@ export interface TitleTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButt
   title: string;
   /** A second, quieter line: the artist, the year, "Season 1 · Episode 3". */
   subtitle?: string;
+  /**
+   * One short fact in a small pill right after the quieter line: an album's year. The line gives way to it when
+   * there is little room, and an `unavailable` title leaves it out. Only under the picture, and not for `round`.
+   */
+  tag?: string;
   /** `cover` 1:1 (default) for albums, `poster` 2:3 for films and series, `wide` 16:9 for episodes and videos, `tall` 9:16 for upright videos, `round` a circle with centred text for artists. */
   shape?: TitleTileShape;
   /**
@@ -76,20 +81,22 @@ export interface TitleTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButt
  * a frame that holds those over its picture; the ref and other attributes stay the button's.
  */
 export const TitleTile = forwardRef<HTMLButtonElement, TitleTileProps>(
-  ({ title, subtitle, shape = 'cover', captions = 'under', badge, image, images, icon, progress, watched = false, current = false, unavailable, action, menu, selected, labels: ownLabels, className, type = 'button', ...rest }, ref) => {
+  ({ title, subtitle, tag, shape = 'cover', captions = 'under', badge, image, images, icon, progress, watched = false, current = false, unavailable, action, menu, selected, labels: ownLabels, className, type = 'button', ...rest }, ref) => {
     const labels = useLabels(ownLabels);
     const second = unavailable || subtitle;
+    const fact = !unavailable && captions === 'under' && shape !== 'round' ? tag : undefined;
+    const quiet = second && <span className="ps-title-tile-subtitle">{second}</span>;
     const words = (
       <>
         <span className="ps-title-tile-title">{title}</span>
-        {second && <>{' '}<span className="ps-title-tile-subtitle">{second}</span></>}
+        {fact ? <>{' '}<span className="ps-title-tile-line">{quiet}{' '}<span className="ps-title-tile-tag">{fact}</span></span></> : quiet && <>{' '}{quiet}</>}
       </>
     );
     const tile = (
       <button
         ref={ref}
         type={type}
-        className={cx('ps-title-tile', shape !== 'cover' && `ps-title-tile--${shape}`, captions === 'inside' && 'ps-title-tile--inside', current && 'is-current', unavailable && 'is-unavailable', selected !== undefined && 'is-selectable', selected && 'is-selected', className)}
+        className={cx('ps-title-tile', `ps-title-tile--${shape}`, captions === 'inside' && 'ps-title-tile--inside', current && 'is-current', unavailable && 'is-unavailable', selected !== undefined && 'is-selectable', selected && 'is-selected', className)}
         aria-current={current ? 'true' : undefined}
         aria-pressed={selected}
         {...rest}
@@ -179,7 +186,7 @@ export const TitleGrid = forwardRef<HTMLUListElement, TitleGridProps>(({ shape =
   };
 
   return (
-    <ul ref={mergeRefs(ref, listRef)} role="list" className={cx('ps-title-grid', shape === 'wide' && 'ps-title-grid--wide', className)} data-ps-spatial="group" {...rest}>
+    <ul ref={mergeRefs(ref, listRef)} role="list" className={cx('ps-title-grid', (shape === 'cover' || shape === 'wide') && `ps-title-grid--${shape}`, className)} data-ps-spatial="group" {...rest}>
       {items.map((child, index) => (
         <li
           key={React.isValidElement(child) && child.key !== null ? child.key : index}
