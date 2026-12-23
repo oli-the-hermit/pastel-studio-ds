@@ -341,6 +341,30 @@
     return out;
   }
 
+  /** A text node's words line by line, each line with the box it stands in. */
+  function linesOf(textNode) {
+    const out = [];
+    const range = document.createRange();
+    for (const m of textNode.data.matchAll(/\S+/g)) {
+      range.setStart(textNode, m.index); range.setEnd(textNode, m.index + m[0].length);
+      const box = range.getClientRects()[0];
+      if (!box) continue;
+      const last = out[out.length - 1];
+      if (last && Math.abs(last.box.top - box.top) < box.height / 2) { last.text += ` ${m[0]}`; last.end = m.index + m[0].length; }
+      else out.push({ text: m[0], start: m.index, end: m.index + m[0].length, box });
+    }
+    for (const line of out) { range.setStart(textNode, line.start); range.setEnd(textNode, line.end); line.box = range.getBoundingClientRect(); }
+    return out;
+  }
+
+  /** Figma draws in the order of the layers alone: a child with a z-index goes after the ones that would cover it. */
+  function raise(node) {
+    const meet = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const lifted = node.kids.filter((k, i) => k.z && node.kids.slice(i + 1).some((o) => (o.z || 0) < k.z && meet(k, o)));
+    if (lifted.length) node.kids = [...node.kids.filter((k) => !lifted.includes(k)), ...lifted.sort((a, b) => a.z - b.z)];
+    for (const k of node.kids) delete k.z;
+  }
+
   /** An outline that shows (what is chosen, what has the focus): a ring of its own over the box, inside it or around it. */
   function outlineOf(cs, node) {
     const wide = parseFloat(cs.outlineWidth) || 0;
@@ -538,6 +562,12 @@
         const r = range.getBoundingClientRect();
         if (r.width === 0) continue;
         const st = runStyle(cs);
+        // Words that go on where others ended and wrap: a layer per line, or they would start at the left edge, over the others
+        const lines = linesOf(child);
+        if (lines.length > 1 && lines[0].box.left > r.left + 1) {
+          for (const { text: words, box: b } of lines) node.kids.push({ t: 'text', n: 'text', chars: words, runs: [{ s: 0, e: words.length, ...st }], x: round(b.left - rootBox.left), y: round(b.top - rootBox.top), w: round(b.width), h: round(b.height), align: 'LEFT', resize: 'WIDTH_AND_HEIGHT', lines: 1, margin: true });
+          continue;
+        }
         node.kids.push({ t: 'text', n: 'text', chars: text, runs: [{ s: 0, e: text.length, ...st }], x: round(r.left - rootBox.left), y: round(r.top - rootBox.top), w: round(r.width), h: round(r.height), align: 'LEFT', resize: lineCount(range) > 1 ? 'HEIGHT' : 'WIDTH_AND_HEIGHT', lines: lineCount(range) });
         // In a flex box loose words are a flex item of their own, so auto layout can still hold them
         continue;
@@ -557,6 +587,8 @@
         if (ccs && (ccs.position === 'absolute' || ccs.position === 'fixed' || ccs.position === 'sticky')) one.abs = true;
         if (ccs && ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(ccs[`margin${s}`]) !== 0)) one.margin = true;
         if (ccs && ccs.position === 'relative' && (parseFloat(ccs.top) || parseFloat(ccs.left))) one.margin = true;
+        // What CSS lifts over its neighbours (a bar that stays at the top while the page rolls under it)
+        if (ccs && ccs.position !== 'static' && parseInt(ccs.zIndex, 10) > 0 && (one.abs || !node.flex)) one.z = parseInt(ccs.zIndex, 10);
         if (ccs) { one.grow = parseFloat(ccs.flexGrow) > 0 ? 1 : 0; one.self = ccs.alignSelf; }
         if (fixed) { opts.fixed.push(one); continue; }
         node.kids.push(one);
@@ -564,6 +596,7 @@
     }
     const after = pseudo(el, '::after', box, rootBox);
     if (after) node.kids.push(after);
+    raise(node);
     const ring = outlineOf(cs, node);
     if (ring) node.kids.push(ring);
     // A box that draws nothing and holds one thing of its own size is that thing
