@@ -220,3 +220,25 @@
 .ps-nav-rail--expanded .ps-nav-rail-label { position: relative; z-index: 1; }
 .ps-nav-rail--expanded .ps-nav-rail-badge { top: 50%; right: var(--ps-space-12); transform: translateY(-50%); }
 .ps-nav-rail--expanded .ps-nav-rail-footer { align-items: stretch; }
+
+/* ── In a compact shell ──
+   A 32px circle and a 16px icon for every item; the item is 40px, so there is no dead space between two of them. */
+.ps-app-shell--compact .ps-nav-rail { gap: var(--ps-space-16); padding: var(--ps-space-8); }
+.ps-app-shell--compact .ps-nav-rail .ps-nav-rail-head { padding-inline: 0; }
+.ps-app-shell--compact .ps-nav-rail-brand,
+.ps-app-shell--compact .ps-nav-rail-toggle {
+  width: var(--ps-icon-button-size);
+  height: var(--ps-icon-button-size);
+  border-radius: var(--ps-radius-round);
+}
+.ps-app-shell--compact .ps-nav-rail .ps-nav-rail-items { gap: 0; }
+.ps-app-shell--compact .ps-nav-rail-item { padding: var(--ps-space-4) 0; border-radius: var(--ps-radius-pill); }
+.ps-app-shell--compact .ps-nav-rail-indicator { width: var(--ps-icon-button-size-sm); height: var(--ps-icon-button-size-sm); }
+.ps-app-shell--compact .ps-nav-rail-indicator > svg { width: var(--ps-space-16); height: var(--ps-space-16); }
+.ps-app-shell--compact .ps-nav-rail-badge { right: calc(-1 * var(--ps-space-2)); }
+/* The items touch, so the focus ring stays inside its own: around the circle, not over the next one. */
+.ps-app-shell--compact .ps-nav-rail:not(.ps-nav-rail--expanded) .ps-nav-rail-item:focus-visible { outline-offset: calc(-1 * var(--ps-focus-ring-width)); }
+/* Expanded, the icons stay where the rail has them, and the labels start under the app's name. */
+.ps-app-shell--compact .ps-nav-rail--expanded .ps-nav-rail-item { gap: var(--ps-space-20); padding: 0 var(--ps-space-12); }
+.ps-app-shell--compact .ps-nav-rail--expanded .ps-nav-rail-indicator { width: auto; height: auto; }
+.ps-app-shell--compact .ps-nav-rail--expanded .ps-nav-rail-badge { right: var(--ps-space-12); }

@@ -65,3 +65,9 @@
 .ps-account-menu-head { display: flex; flex-direction: column; padding-bottom: var(--ps-space-2); }
 .ps-account-menu-head-name { font-size: var(--ps-font-size-md); font-weight: var(--ps-font-weight-bold); }
 .ps-account-menu-head-handle { color: var(--ps-text-2); font-size: var(--ps-font-size-xs); }
+
+/* ── In a compact shell: the avatar alone fills the drawer's width, so it is what answers to the pointer ── */
+.ps-app-shell--compact .ps-account-menu-trigger { gap: var(--ps-space-8); padding: 0; }
+.ps-app-shell--compact .ps-account-menu-avatar { transition: background var(--ps-transition); }
+.ps-app-shell--compact .ps-account-menu--compact .ps-account-menu-trigger:hover .ps-account-menu-avatar,
+.ps-app-shell--compact .ps-account-menu--compact .ps-account-menu-trigger.is-active .ps-account-menu-avatar { background: var(--ps-surface-4); }

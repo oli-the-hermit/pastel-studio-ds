@@ -19,6 +19,15 @@ describe('BrowseLayout', () => {
     expect(body.closest('.ps-browse--inside')).not.toBeNull();
   });
 
+  it('has no cards when bare, and stays a named section under its controls', () => {
+    render(<BrowseLayout bare label="Films" toolbar={<button>Sort</button>} aside={<button>Horror</button>} asideLabel="Filters"><p>Posters</p></BrowseLayout>);
+    const body = screen.getByRole('region', { name: 'Films' });
+    expect(body.tagName).toBe('SECTION');
+    expect(body.closest('.ps-card')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sort' }).closest('.ps-card')).toBeNull();
+    expect(screen.getByRole('complementary', { name: 'Filters' }).classList.contains('ps-card')).toBe(true);
+  });
+
   it('shows a named card before the content, which keeps its state as that opens and closes', () => {
     const layout = (aside?: React.ReactNode) => <BrowseLayout label="Films" toolbar={null} aside={aside} asideLabel="Filters"><input aria-label="Name" /></BrowseLayout>;
     const { rerender } = render(layout());
