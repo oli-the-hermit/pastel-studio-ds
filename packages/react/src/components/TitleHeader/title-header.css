@@ -63,7 +63,7 @@
     transparent
   );
 }
-/* A second column: the corner it stands in is faint too. */
+/* A second column: the side it stands in is faint too, as high as a column of a dozen names goes. */
 .ps-title-header--aside > .ps-title-header-backdrop {
   mask-image:
     linear-gradient(
@@ -74,7 +74,7 @@
       color-mix(in srgb, black 16%, transparent) 91%,
       transparent
     ),
-    radial-gradient(ellipse 34% 100% at 100% 100%, color-mix(in srgb, black 14%, transparent) 55%, color-mix(in srgb, black 52%, transparent) 78%, black 100%);
+    radial-gradient(ellipse 42% 135% at 100% 100%, color-mix(in srgb, black 14%, transparent) 55%, color-mix(in srgb, black 52%, transparent) 78%, black 100%);
   mask-composite: intersect;
 }
 .ps-title-header-backdrop > img {

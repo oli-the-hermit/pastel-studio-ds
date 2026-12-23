@@ -652,7 +652,7 @@ is a breaking change.
 - `MediaRow`: an item the row's end cuts off fades out there, over as much of it as shows; whole items never do.
   `--ps-media-row-fade` is how wide at most.
 - `TitleHeader`: `--ps-title-header-inset-start` on its class, the room to the left of the poster and the text: 0px lines them up with
-  what the page lists below.
+  what the page lists below. The backdrop is fainter behind a second column, higher up too, for a longer one.
 - `AlbumHeader`, `AlbumPage`: `tools`, a dock at the top right corner for what can be done about the album itself (find it
   online, edit), as a `TitleHeader` has; `toolsLabel` names it.
 - `BrowseLayout`: `bare`, without its two cards: the controls and the content stand on the page itself.
