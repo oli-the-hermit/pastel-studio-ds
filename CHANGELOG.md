@@ -645,3 +645,5 @@ is a breaking change.
 - `FilterToggle`: a look for `disabled`, for a value that would leave nothing.
 - `CategoryTile`: a category as a small colored picture with one large shape, its name and how much is in it.
 - Icons: `IconFilm`, `IconSeries`, `IconVideoTall`, `IconListPlay`.
+- `AlbumHeader`, `AlbumPage`: `tools`, a dock at the top right corner for what can be done about the album itself (find it
+  online, edit), as a `TitleHeader` has; `toolsLabel` names it.

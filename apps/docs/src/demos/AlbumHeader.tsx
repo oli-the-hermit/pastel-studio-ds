@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlbumHeader, IconPlaylistAdd } from '@pastel-studio/react';
+import { AlbumHeader, IconButton, IconPlaylistAdd, IconSearch, IconSettings } from '@pastel-studio/react';
 import { album, playlist } from '@pastel-studio/catalog/fixtures';
 import type { ComponentDemo } from './types';
 
@@ -39,6 +39,15 @@ export const demo: ComponentDemo = {
   variants: {
     Album: still({ onArtistClick: noop, onShare: noop }),
     Mosaic: still({ album: { id: 'autumn', title: 'Autumn evenings', artist: '', kind: 'Playlist', covers: playlist.map((t) => t.cover ?? ''), tracks: playlist } }),
+    'With tools': still({
+      toolsLabel: 'About this album',
+      tools: (
+        <>
+          <IconButton surface="overlay" label="Find it online"><IconSearch size={18} /></IconButton>
+          <IconButton surface="overlay" label="Edit"><IconSettings size={18} /></IconButton>
+        </>
+      ),
+    }),
     Narrow: <div className="docs-player-stage is-narrow"><AlbumHeader album={album} onPlayPause={noop} /></div>,
   },
   dos: [
