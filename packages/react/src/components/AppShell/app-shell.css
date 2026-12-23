@@ -46,12 +46,14 @@
 }
 .ps-app-shell-top { flex: none; background: var(--ps-bg); }
 .ps-app-shell-body { position: relative; display: flex; flex: 1; min-height: 0; }
+/* --ps-app-shell-over: the room over the page. What stays at the page's top while it scrolls reaches up over it. */
 .ps-app-shell-main {
+  --ps-app-shell-over: var(--ps-space-4);
   flex: 1;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--ps-space-4) var(--ps-grid-margin) var(--ps-grid-margin);
+  padding: var(--ps-app-shell-over) var(--ps-grid-margin) var(--ps-grid-margin);
 }
 .ps-app-shell-bottom { flex: none; padding: 0 var(--ps-grid-margin) var(--ps-grid-margin); background: var(--ps-bg); }
 
@@ -111,7 +113,7 @@
   --ps-nav-rail-item-height: var(--ps-icon-button-size);
 }
 .ps-app-shell--compact .ps-app-shell-nav { padding: var(--ps-space-8) 0 var(--ps-space-8) var(--ps-space-8); }
-.ps-app-shell--compact .ps-app-shell-main { padding-top: var(--ps-space-8); }
+.ps-app-shell--compact .ps-app-shell-main { --ps-app-shell-over: var(--ps-space-8); }
 .ps-app-shell--compact .ps-app-shell-aside { padding-top: var(--ps-space-8); }
 @container ps-app-shell (min-width: 1024px) and (max-width: 1919px) {
   .ps-app-shell--compact .ps-app-shell-frame { --ps-grid-margin: var(--ps-space-16); }

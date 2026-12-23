@@ -23,6 +23,11 @@ export interface BrowseLayoutProps extends Omit<React.HTMLAttributes<HTMLDivElem
   scroll?: 'page' | 'inside';
   /** The content card's padding: `md` 16px (default) for a grid, `none` for a list that brings its own. */
   padding?: 'md' | 'none';
+  /**
+   * No cards: the controls and the content stand on the page itself, as on a showcase, where the pictures are what
+   * stands out. The controls still stay at the top while the page scrolls. The aside stays a card.
+   */
+  bare?: boolean;
 }
 
 /** What scrolls an element: the nearest one over it that does. */
@@ -57,17 +62,18 @@ function useRoom(on: boolean) {
  * The same frame in every app, so a shelf of covers and a folder of files are looked through the same way.
  */
 export const BrowseLayout = forwardRef<HTMLDivElement, BrowseLayoutProps>(
-  ({ toolbar, children, label, aside, asideLabel, scroll = 'page', padding = 'md', className, ...rest }, ref) => {
+  ({ toolbar, children, label, aside, asideLabel, scroll = 'page', padding = 'md', bare = false, className, ...rest }, ref) => {
     const head = useRoom(!!aside && scroll === 'page');
-    const body = (
-      <Card as="section" padding="none" aria-label={label} className={cx('ps-browse-body', padding === 'none' && 'ps-browse-body--flush')}>
-        {children}
-      </Card>
+    const bodyClass = cx('ps-browse-body', padding === 'none' && 'ps-browse-body--flush');
+    const body = bare ? (
+      <section aria-label={label} className={bodyClass}>{children}</section>
+    ) : (
+      <Card as="section" padding="none" aria-label={label} className={bodyClass}>{children}</Card>
     );
     return (
-    <div ref={ref} className={cx('ps-browse', scroll === 'inside' && 'ps-browse--inside', className)} {...rest}>
+    <div ref={ref} className={cx('ps-browse', scroll === 'inside' && 'ps-browse--inside', bare && 'ps-browse--bare', className)} {...rest}>
       <div ref={head} className="ps-browse-head">
-        <Card padding="sm" className="ps-browse-toolbar">{toolbar}</Card>
+        {bare ? <div className="ps-browse-toolbar">{toolbar}</div> : <Card padding="sm" className="ps-browse-toolbar">{toolbar}</Card>}
       </div>
       {/* The same element with and without the aside, so the content keeps its state when it opens. */}
       <div className={cx('ps-browse-main', !!aside && 'ps-browse-main--aside')}>

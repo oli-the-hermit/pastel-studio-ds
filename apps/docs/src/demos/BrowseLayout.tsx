@@ -49,13 +49,13 @@ function Covers({ query = '' }: { query?: string }) {
   );
 }
 
-function Shelf({ scroll, height }: { scroll?: 'page' | 'inside'; height?: number }) {
+function Shelf({ scroll, height, bare }: { scroll?: 'page' | 'inside'; height?: number; bare?: boolean }) {
   const [view, setView] = useState<View>('albums');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(sorts[0]);
   return (
     <div className="docs-gallery-span" style={height ? { height, overflow: 'auto' } : undefined}>
-      <BrowseLayout label="Albums" scroll={scroll} toolbar={<Controls view={view} onView={setView} query={query} onQuery={setQuery} sort={sort} onSort={setSort} />}>
+      <BrowseLayout label="Albums" scroll={scroll} bare={bare} toolbar={<Controls view={view} onView={setView} query={query} onQuery={setQuery} sort={sort} onSort={setSort} />}>
         <Covers query={query} />
       </BrowseLayout>
     </div>
@@ -72,6 +72,7 @@ export const demo: ComponentDemo = {
   variants: {
     'A shelf': <Shelf />,
     'Scrolls inside': <Shelf scroll="inside" height={360} />,
+    'Without cards': <Shelf bare />,
     'Filters beside it': (
       <div className="docs-gallery-span">
         <BrowseLayout
