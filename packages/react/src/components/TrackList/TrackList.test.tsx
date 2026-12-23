@@ -90,6 +90,11 @@ describe('TrackList', () => {
     expect(screen.queryAllByRole('heading')).toHaveLength(0);
   });
 
+  it('adds a disc\'s own name to its heading, and only to that one', () => {
+    render(<TrackList tracks={[{ ...tracks[0], disc: 1 }, { ...tracks[1], disc: 2 }]} onPlay={noop} discNames={{ 2: 'Paris 1937' }} />);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Disc 1', 'Disc 2 · Paris 1937']);
+  });
+
   it('only lists an unavailable track with nothing to do to it: no menu and no heart', () => {
     const absent: Track = { ...tracks[1], unavailable: 'Not in your library' };
     render(<TrackList tracks={[tracks[0], absent]} onPlay={() => {}} onLikedChange={() => {}} rowActions={(t) => (t.unavailable ? [] : [{ key: 'queue', label: 'Add to queue', onSelect: () => {} }])} />);

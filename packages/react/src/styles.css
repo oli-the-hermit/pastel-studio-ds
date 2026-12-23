@@ -66,6 +66,7 @@
 @import url('./components/VolumeControl/volume-control.css') layer(ps.components);
 @import url('./components/PlayQueue/play-queue.css') layer(ps.components);
 @import url('./components/TrackList/track-list.css') layer(ps.components);
+@import url('./components/TrackCompare/track-compare.css') layer(ps.components);
 @import url('./components/MusicPlayer/music-player.css') layer(ps.components);
 @import url('./components/NowPlayingBar/now-playing-bar.css') layer(ps.components);
 @import url('./components/AlbumHeader/album-header.css') layer(ps.components);

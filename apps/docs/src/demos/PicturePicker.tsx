@@ -54,6 +54,7 @@ export const demo: ComponentDemo = {
     poster: span(<PicturePicker options={posters.slice(0, 4)} value="c" onChange={noop} ariaLabel="Poster" />),
     wide: span(<PicturePicker shape="wide" options={posters.slice(0, 3)} value="b" onChange={noop} ariaLabel="Backdrop" />),
     logo: span(<PicturePicker shape="logo" options={logos} value="light" onChange={noop} ariaLabel="Logo" />),
+    square: span(<PicturePicker shape="square" options={posters.slice(0, 4)} value="b" onChange={noop} ariaLabel="Cover" />),
     'With action': span(<PicturePicker shape="wide" options={posters.slice(0, 2)} value="now" onChange={noop} ariaLabel="Backdrop" action={{ label: 'Choose an image…', onClick: noop }} />),
   },
   dos: [

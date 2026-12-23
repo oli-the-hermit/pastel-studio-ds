@@ -645,6 +645,10 @@ is a breaking change.
 - `FilterToggle`: a look for `disabled`, for a value that would leave nothing.
 - `CategoryTile`: a category as a small colored picture with one large shape, its name and how much is in it.
 - Icons: `IconFilm`, `IconSeries`, `IconVideoTall`, `IconListPlay`.
+- `TrackCompare`: two albums' songs side by side, each beside the one it is, with what does not agree marked: to check whether
+  an album is the one it was taken for.
+- `TrackList`, `AlbumPage`: `discNames` (on an `Album` too), a disc's own name in its heading: "Disc 3 · Paris 1937".
+- `PicturePicker`: `shape="square"`, for an album's cover.
 - `AlbumHeader`, `AlbumPage`: `tools`, a dock at the top right corner for what can be done about the album itself (find it
   online, edit), as a `TitleHeader` has; `toolsLabel` names it.
 - `BrowseLayout`: `bare`, without its two cards: the controls and the content stand on the page itself.

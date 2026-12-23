@@ -1,6 +1,6 @@
 /* ── PicturePicker: pictures to choose one from ─────────────────
-   A grid that fills its width with tiles of one shape: a 2:3 poster, a 16:9 frame, or a 16:9 box
-   that holds a see-through logo whole. --ps-picture-picker-min is the narrowest tile.
+   A grid that fills its width with tiles of one shape: a 2:3 poster, a 16:9 frame, a 16:9 box
+   that holds a see-through logo whole, or a square cover. --ps-picture-picker-min is the narrowest tile.
    The radio group has no box of its own (display: contents), so the button after it, for a
    picture that isn't among them, is a cell of the same grid. */
 .ps-picture-picker {
@@ -13,6 +13,7 @@
 }
 .ps-picture-picker--wide,
 .ps-picture-picker--logo { --ps-picture-picker-min: 184px; --ps-picture-picker-ratio: 1.7778; }
+.ps-picture-picker--square { --ps-picture-picker-min: 144px; --ps-picture-picker-ratio: 1; }
 .ps-picture-picker-group { display: contents; }
 
 .ps-picture-option {

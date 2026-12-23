@@ -35,6 +35,8 @@ export interface TrackListProps extends Omit<React.HTMLAttributes<HTMLDivElement
   rowActions?: (track: Track) => MenuItem[];
   /** Columns beyond number, title and duration. `cover` shows each track's art (a playlist). */
   columns?: { cover?: boolean; album?: boolean; added?: boolean };
+  /** Discs with a name of their own, by number: "Disc 3 · Paris 1937". */
+  discNames?: Readonly<Record<number, string>>;
   /** Makes the rows reorderable (a playlist): move `sourceId` to where `targetId` is. */
   onReorder?: (sourceId: string, targetId: string) => void;
   /** Shows the row of column names. */
@@ -48,7 +50,7 @@ export interface TrackListProps extends Omit<React.HTMLAttributes<HTMLDivElement
  * A list of tracks: the number (a play button on hover, the bars while playing), title and artist,
  * an optional cover, album and date, a heart, the length and a ⋮ menu. Columns fold away as it narrows.
  * An album of several discs has a heading over each disc's tracks ("Disc 2"), and a track with no
- * number of its own is counted on its disc.
+ * number of its own is counted on its disc. `discNames` adds a disc's own name to its heading.
  * With more than 200 tracks it draws only the rows near the screen, as the page or the panel
  * around it scrolls, so a library of thousands of songs stays quick.
  */
@@ -65,6 +67,7 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
       onLikedChange,
       rowActions,
       columns = {},
+      discNames,
       onReorder,
       header = true,
       ariaLabel,
@@ -158,7 +161,7 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
             const listedOnly = !!unavailable && actions?.length === 0;
             const disc = headed && (i === 0 || (tracks[i - 1].disc ?? 1) !== (t.disc ?? 1)) && (
               <li key={`disc-${i}`} className="ps-track-list-disc" role="none">
-                <span role="heading" aria-level={3}>{labels.disc.replace('{disc}', String(t.disc ?? 1))}</span>
+                <span role="heading" aria-level={3}>{labels.disc.replace('{disc}', String(t.disc ?? 1))}{discNames?.[t.disc ?? 1] && <span className="ps-track-list-disc-name"> · {discNames[t.disc ?? 1]}</span>}</span>
               </li>
             );
             const row = (

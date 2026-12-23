@@ -29,6 +29,7 @@ export const AlbumPage = forwardRef<HTMLDivElement, AlbumPageProps>(
       <TrackList
         ariaLabel={album.title}
         tracks={album.tracks}
+        discNames={album.discNames}
         currentId={currentId}
         playing={isPlaying}
         onPlay={onPlayTrack}
