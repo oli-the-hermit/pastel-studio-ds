@@ -46,6 +46,13 @@ describe('AlbumHeader', () => {
     await user.click(screen.getByRole('button', { name: 'Remove from library' }));
     expect(onSavedChange).toHaveBeenCalledWith(false);
   });
+
+  it('has a named dock for what can be done about the album, only when given some', () => {
+    const { rerender, container } = render(<AlbumHeader album={album} onPlayPause={noop} />);
+    expect(container.querySelector('.ps-album-header-tools')).toBeNull();
+    rerender(<AlbumHeader album={album} onPlayPause={noop} toolsLabel="About this album" tools={<button type="button">Edit</button>} />);
+    expect(screen.getByRole('group', { name: 'About this album' }).textContent).toBe('Edit');
+  });
 });
 
 describe('AlbumDetails', () => {

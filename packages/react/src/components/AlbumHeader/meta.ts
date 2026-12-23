@@ -13,15 +13,17 @@ export const meta: ComponentMeta = {
   variants: [
     { name: 'Album', description: 'The kind, title, artist, year, number of songs and total length.' },
     { name: 'Mosaic', description: 'An album with `covers` and no `cover` (a playlist): the art is a mosaic of its first four distinct covers.' },
+    { name: 'With tools', description: '`tools` sit in a dock at the top right corner: what can be done about the album itself, as on a `TitleHeader`.' },
     { name: 'Narrow', description: 'Under 600px wide the art goes on top, at under half the width.' },
   ],
   keyboard: [
-    { keys: 'Tab', action: 'Moves through the artist link, play and the actions.' },
+    { keys: 'Tab', action: 'Moves through the artist link, play and the actions, then the tools.' },
   ],
   labels: ['album', 'ep', 'single', 'playlist', 'compilation', 'songOne', 'songOther', 'play', 'pause', 'shuffle', 'saveToLibrary', 'removeFromLibrary', 'download', 'share', 'moreActions'],
   aria: [
     'A `header`; the album title is the page\'s `h1`.',
     'The kind ("Album", "Playlist") and the song count come from the shared words, so they translate.',
+    'The dock of tools is a group, named by `toolsLabel`.',
   ],
-  related: ['AlbumPage', 'AlbumDetails', 'TrackList'],
+  related: ['AlbumPage', 'AlbumDetails', 'TrackList', 'TitleHeader'],
 };
