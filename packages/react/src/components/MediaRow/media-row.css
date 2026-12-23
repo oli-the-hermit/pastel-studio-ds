@@ -2,10 +2,15 @@
    No scrollbar shows: the arrows beside the heading, the keyboard, a touchpad or a finger move
    it, and it comes to rest on an item. --ps-media-row-ring-room is the room around the row where
    its items draw their focus rings (a TitleTile also grows a little with its ring), taken back by
-   a negative margin, so the items still line up with the heading. */
+   a negative margin, so the items still line up with the heading.
+   An item cut off at either end fades out to nothing there, over as much of it as shows (the
+   component measures it) and at most --ps-media-row-fade. */
 .ps-media-row {
   --ps-media-row-gap: var(--ps-space-16);
   --ps-media-row-ring-room: var(--ps-space-12);
+  --ps-media-row-fade: 200px;
+  --ps-media-row-cut-start: 0px;
+  --ps-media-row-cut-end: 0px;
   display: flex;
   flex-direction: column;
   gap: var(--ps-space-12);
@@ -44,6 +49,34 @@
   scrollbar-width: none;
 }
 .ps-media-row-list::-webkit-scrollbar { display: none; }
+/* The fade ends in line with the heading, not in the room for the rings; eased, so it has no edge of its own. */
+.ps-media-row-list.is-cut-start,
+.ps-media-row-list.is-cut-end {
+  --ps-media-row-fade-start: linear-gradient(black, black);
+  --ps-media-row-fade-end: linear-gradient(black, black);
+  mask-image: var(--ps-media-row-fade-start), var(--ps-media-row-fade-end);
+  mask-composite: intersect;
+}
+.ps-media-row-list.is-cut-start {
+  --ps-media-row-over: max(0px, min(var(--ps-media-row-fade), var(--ps-media-row-cut-start) - var(--ps-media-row-ring-room)));
+  --ps-media-row-fade-start: linear-gradient(
+    to right,
+    transparent var(--ps-media-row-ring-room),
+    color-mix(in srgb, black 20%, transparent) calc(var(--ps-media-row-ring-room) + var(--ps-media-row-over) * 0.3),
+    color-mix(in srgb, black 80%, transparent) calc(var(--ps-media-row-ring-room) + var(--ps-media-row-over) * 0.7),
+    black calc(var(--ps-media-row-ring-room) + var(--ps-media-row-over))
+  );
+}
+.ps-media-row-list.is-cut-end {
+  --ps-media-row-under: max(0px, min(var(--ps-media-row-fade), var(--ps-media-row-cut-end) - var(--ps-media-row-ring-room)));
+  --ps-media-row-fade-end: linear-gradient(
+    to left,
+    transparent var(--ps-media-row-ring-room),
+    color-mix(in srgb, black 20%, transparent) calc(var(--ps-media-row-ring-room) + var(--ps-media-row-under) * 0.3),
+    color-mix(in srgb, black 80%, transparent) calc(var(--ps-media-row-ring-room) + var(--ps-media-row-under) * 0.7),
+    black calc(var(--ps-media-row-ring-room) + var(--ps-media-row-under))
+  );
+}
 .ps-media-row-item { display: flex; flex: none; min-width: 0; scroll-snap-align: start; }
 
 @media (prefers-reduced-motion: reduce) {

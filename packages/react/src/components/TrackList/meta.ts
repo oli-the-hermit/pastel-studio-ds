@@ -11,7 +11,7 @@ export const meta: ComponentMeta = {
     { name: 'Liked', description: 'A liked track keeps its filled heart showing; the others show the heart on hover.' },
     { name: 'Long list', description: 'With more than 200 tracks only the rows near the screen are drawn, as the page or the panel around the list scrolls; the rest are stood for by empty space of their height. Nothing else changes: the focused row and a dragged row stay drawn, and rows can be played, liked and moved as before.' },
     { name: 'Unavailable', description: 'A track with `unavailable` (the reason, e.g. "Can\'t find this file") is dimmed and shows the reason where its artist was. It has no play button; a double click or Enter calls `onUnavailable` in place of `onPlay`. Its menu, its heart and reordering still work.' },
-    { name: 'Discs', description: 'Tracks of more than one `disc`: a heading ("Disc 2") over each disc\'s tracks, and a track with no `number` is counted on its own disc. A long list (more than 200 tracks) has no headings.' },
+    { name: 'Discs', description: 'Tracks of more than one `disc`: a heading ("Disc 2") over each disc\'s tracks, and a track with no `number` is counted on its own disc. `discNames` gives a disc its own name ("Disc 3 · Paris 1937"). A long list (more than 200 tracks) has no headings.' },
   ],
   variants: [
     { name: 'Album', description: 'Number, title, heart, length and menu.' },

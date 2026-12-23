@@ -3,8 +3,8 @@ import { IconCheck, IconFileImage } from '../../icons';
 import { cx } from '../../lib/cx';
 import { radioKeyTarget } from '../../lib/radioKeys';
 
-/** A 2:3 poster, a 16:9 frame, or a 16:9 box that holds a see-through logo whole. */
-export type PictureShape = 'poster' | 'wide' | 'logo';
+/** A 2:3 poster, a 16:9 frame, a 16:9 box that holds a see-through logo whole, or an album's square cover. */
+export type PictureShape = 'poster' | 'wide' | 'logo' | 'square';
 
 export interface PictureOption {
   value: string;

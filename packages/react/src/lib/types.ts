@@ -31,6 +31,8 @@ export interface Album {
   /** Covers to show as a mosaic when there is no `cover`: a playlist's first albums. */
   covers?: string[];
   tracks: Track[];
+  /** Discs with a name of their own, by number: a set's "Paris 1937". */
+  discNames?: Readonly<Record<number, string>>;
   description?: string;
   label?: string;
   releaseDate?: string;

@@ -47,6 +47,8 @@
   letter-spacing: var(--ps-tracking-caps);
   text-transform: uppercase;
 }
+/* A disc's own name keeps its letters as they are written. */
+.ps-track-list-disc-name { color: var(--ps-text-1); letter-spacing: normal; text-transform: none; }
 .ps-track-list-disc:first-child { padding-top: var(--ps-space-4); }
 
 .ps-track-list-row {

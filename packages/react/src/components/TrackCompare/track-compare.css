@@ -1,0 +1,65 @@
+/* ── TrackCompare: two albums' songs side by side ───────────────
+   Two halves of one width (number · title · length) and a mark at the row's end. The halves stand
+   one over the other when it is narrow (a container query: it follows its own width).
+   --ps-track-compare-mark is how wide the mark's column is, so both heads stand over their halves. */
+.ps-track-compare {
+  --ps-track-compare-mark: 136px;
+  min-width: 0;
+  container: ps-track-compare / inline-size;
+}
+.ps-track-compare-head,
+.ps-track-compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--ps-track-compare-mark);
+  column-gap: var(--ps-space-24);
+  align-items: center;
+  padding: 0 var(--ps-space-12);
+}
+.ps-track-compare-head { align-items: start; margin-bottom: var(--ps-space-16); }
+
+.ps-track-compare-side { display: flex; align-items: center; gap: var(--ps-space-16); min-width: 0; }
+.ps-track-compare-about { display: flex; flex-direction: column; gap: var(--ps-space-2); min-width: 0; color: var(--ps-text-2); font-size: var(--ps-font-size-sm); }
+.ps-track-compare-name { color: var(--ps-text-3); font-size: var(--ps-font-size-xs); font-weight: var(--ps-font-weight-bold); }
+.ps-track-compare-title { color: var(--ps-text-1); font-size: var(--ps-font-size-lg); font-weight: var(--ps-font-weight-semibold); line-height: var(--ps-leading-snug); }
+.ps-track-compare-title,
+.ps-track-compare-artist { overflow-wrap: anywhere; }
+
+.ps-track-compare-rows { display: flex; flex-direction: column; gap: var(--ps-space-2); list-style: none; }
+.ps-track-compare-row {
+  min-height: var(--ps-button-height);
+  padding-block: var(--ps-space-4);
+  border-radius: var(--ps-radius-md);
+  color: var(--ps-text-2);
+  font-size: var(--ps-font-size-sm);
+}
+.ps-track-compare-row.is-different,
+.ps-track-compare-row.is-alone { background: var(--ps-row-bg); }
+.ps-track-compare-disc {
+  padding: var(--ps-space-16) var(--ps-space-12) var(--ps-space-4);
+  color: var(--ps-text-2);
+  font-size: var(--ps-font-size-xs);
+  font-weight: var(--ps-font-weight-bold);
+}
+
+.ps-track-compare-half {
+  display: grid;
+  grid-template-columns: var(--ps-icon-button-size-xs) minmax(0, 1fr) auto;
+  column-gap: var(--ps-space-8);
+  align-items: baseline;
+  min-width: 0;
+}
+.ps-track-compare-number,
+.ps-track-compare-time { color: var(--ps-text-3); font-variant-numeric: tabular-nums; }
+.ps-track-compare-song { overflow: hidden; color: var(--ps-text-1); white-space: nowrap; text-overflow: ellipsis; }
+.ps-track-compare-half .is-off { color: var(--ps-warning); font-weight: var(--ps-font-weight-semibold); }
+.ps-track-compare-mark { color: var(--ps-text-2); font-size: var(--ps-font-size-xs); line-height: var(--ps-leading-snug); text-align: end; }
+.ps-track-compare-same { color: var(--ps-success); vertical-align: middle; }
+
+@container ps-track-compare (max-width: 640px) {
+  .ps-track-compare-head { grid-template-columns: minmax(0, 1fr); row-gap: var(--ps-space-12); }
+  .ps-track-compare-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--ps-space-2); }
+  .ps-track-compare-half { grid-column: 1; }
+  .ps-track-compare-half.is-empty { display: none; }
+  .ps-track-compare-mark { grid-row: 1 / span 2; grid-column: 2; max-width: var(--ps-track-compare-mark); }
+  .ps-track-compare-row.is-alone .ps-track-compare-mark { grid-row: 1; }
+}

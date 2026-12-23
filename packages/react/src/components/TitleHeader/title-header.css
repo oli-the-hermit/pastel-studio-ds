@@ -6,7 +6,8 @@
    the lower edge. A poster takes the header's whole height, set in from its edges.
    Its sizes grow with its own width, so a wide page is used and not left empty.
    On its class: --ps-title-header-min-height, --ps-title-header-inset (the room around the
-   poster and the text) and --ps-title-header-band (the room above the text that the picture has
+   poster and the text), --ps-title-header-inset-start (that room on the left alone: 0px lines them
+   up with the page's content) and --ps-title-header-band (the room above the text that the picture has
    to itself, without a poster) count only with a backdrop; --ps-title-header-measure is the
    text's longest line, --ps-title-header-aside the second column's width,
    --ps-title-header-poster the poster's width and --ps-title-header-radius
@@ -14,6 +15,7 @@
 .ps-title-header {
   --ps-title-header-min-height: clamp(440px, 25cqi, 680px);
   --ps-title-header-inset: clamp(var(--ps-space-24), 2cqi, var(--ps-space-48));
+  --ps-title-header-inset-start: var(--ps-title-header-inset);
   --ps-title-header-band: 120px;
   --ps-title-header-measure: clamp(540px, 40cqi, 1000px);
   --ps-title-header-aside: max(260px, 20%);
@@ -21,7 +23,7 @@
   --ps-title-header-radius: var(--ps-radius-3xl);
   --ps-title-header-gap: clamp(var(--ps-space-40), 3cqi, calc(var(--ps-space-40) * 2));
   /* How far from the left edge the picture stays clear: the text, and the poster when there is one. */
-  --ps-title-header-start: var(--ps-title-header-inset);
+  --ps-title-header-start: var(--ps-title-header-inset-start);
   --ps-title-header-clear: calc(var(--ps-title-header-start) + var(--ps-title-header-measure));
   position: relative;
   display: flex;
@@ -33,13 +35,14 @@
 .ps-title-header--poster {
   align-items: center;
   --ps-title-header-band: 0px;
-  --ps-title-header-start: calc(var(--ps-title-header-inset) + var(--ps-title-header-poster) + var(--ps-title-header-gap));
+  --ps-title-header-start: calc(var(--ps-title-header-inset-start) + var(--ps-title-header-poster) + var(--ps-title-header-gap));
 }
 /* The room around it is the body's: the header itself is what the sizes are measured on. */
 .ps-title-header.is-backdropped > .ps-title-header-body {
   box-sizing: border-box;
   min-height: var(--ps-title-header-min-height);
   padding: calc(var(--ps-title-header-band) + var(--ps-title-header-inset)) var(--ps-title-header-inset) var(--ps-title-header-inset);
+  padding-inline-start: var(--ps-title-header-inset-start);
 }
 
 /* The picture covers the header. Its own mask lets it show in the band above the text and past
@@ -60,7 +63,7 @@
     transparent
   );
 }
-/* A second column: the corner it stands in is faint too. */
+/* A second column: the side it stands in is faint too, as high as a column of a dozen names goes. */
 .ps-title-header--aside > .ps-title-header-backdrop {
   mask-image:
     linear-gradient(
@@ -71,7 +74,7 @@
       color-mix(in srgb, black 16%, transparent) 91%,
       transparent
     ),
-    radial-gradient(ellipse 34% 100% at 100% 100%, color-mix(in srgb, black 14%, transparent) 55%, color-mix(in srgb, black 52%, transparent) 78%, black 100%);
+    radial-gradient(ellipse 42% 135% at 100% 100%, color-mix(in srgb, black 14%, transparent) 55%, color-mix(in srgb, black 52%, transparent) 78%, black 100%);
   mask-composite: intersect;
 }
 .ps-title-header-backdrop > img {
@@ -231,7 +234,7 @@
     --ps-title-header-poster: 220px;
     --ps-title-header-gap: var(--ps-space-28);
     --ps-title-header-measure: 520px;
-    --ps-title-header-start: calc(var(--ps-title-header-inset) + var(--ps-title-header-poster) + var(--ps-title-header-gap));
+    --ps-title-header-start: calc(var(--ps-title-header-inset-start) + var(--ps-title-header-poster) + var(--ps-title-header-gap));
     --ps-title-header-clear: calc(var(--ps-title-header-start) + var(--ps-title-header-measure));
   }
   .ps-title-header-summary { font-size: var(--ps-font-size-md); }

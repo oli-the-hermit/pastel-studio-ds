@@ -51,6 +51,7 @@ export const demo: ComponentDemo = {
   Demo,
   states: {
     Scrolls: frame(<MediaRow title="Recently added" headingLevel={3}>{albums(12)}</MediaRow>),
+    'Cut off': frame(<MediaRow title="The last one fades out: there is more" headingLevel={3}>{episodes(8)}</MediaRow>),
     'At an end': frame(<MediaRow title="At the start: Previous is disabled" headingLevel={3}>{albums(12)}</MediaRow>),
     'Everything fits': frame(<MediaRow title="Two albums" headingLevel={3}>{albums(2)}</MediaRow>),
     'With See all': frame(<MediaRow title="Albums" headingLevel={3} onSeeAll={noop}>{albums(12)}</MediaRow>),

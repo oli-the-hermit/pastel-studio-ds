@@ -3,7 +3,7 @@ import type { ComponentMeta } from '../../meta';
 export const meta: ComponentMeta = {
   name: 'PicturePicker',
   group: 'Media',
-  summary: 'Pictures to choose one from (a title\'s poster, backdrop or logo): a radio group in a grid that fills its width.',
+  summary: 'Pictures to choose one from (a title\'s poster, backdrop or logo, an album\'s cover): a radio group in a grid that fills its width.',
   status: 'beta',
   states: [
     { name: 'Chosen', description: 'The chosen picture has an accent ring and a check at its top right.' },
@@ -16,6 +16,7 @@ export const meta: ComponentMeta = {
     { name: 'poster', description: 'The default: 2:3, for posters.' },
     { name: 'wide', description: '16:9, for backdrops and an episode\'s picture.' },
     { name: 'logo', description: '16:9 with the picture shown whole; `on` puts it on the light or the dark surface it reads on, in both themes.' },
+    { name: 'square', description: '1:1, for an album\'s cover.' },
     { name: 'With action', description: '`action` adds a tile after the pictures that is a button, not a choice: "Choose an image…".' },
   ],
   keyboard: [
