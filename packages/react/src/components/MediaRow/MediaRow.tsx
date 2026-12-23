@@ -33,8 +33,28 @@ const START: Edges = { fits: true, atStart: true, atEnd: true };
 const SLACK = 1;
 
 /**
+ * An item the row's edge cuts off fades out toward that edge, over as much of it as shows: how much that is goes to
+ * the style sheet. Items that are wholly in view are never faded.
+ */
+function fadeCut(list: HTMLElement) {
+  const cells = Array.from(list.children) as HTMLElement[];
+  const from = list.scrollLeft;
+  const to = from + list.clientWidth;
+  const right = (cell: HTMLElement) => cell.offsetLeft + cell.offsetWidth;
+  const cutBy = (edge: number) => cells.find((cell) => cell.offsetLeft < edge - SLACK && right(cell) > edge + SLACK);
+  const [first, last] = [cutBy(from), cutBy(to)];
+  const say = (side: 'start' | 'end', shows: number | undefined) => {
+    list.classList.toggle(`is-cut-${side}`, shows !== undefined);
+    if (shows === undefined) list.style.removeProperty(`--ps-media-row-cut-${side}`);
+    else list.style.setProperty(`--ps-media-row-cut-${side}`, `${Math.round(shows)}px`);
+  };
+  say('start', first && right(first) - from);
+  say('end', last && to - last.offsetLeft);
+}
+
+/**
  * A heading over one row of items that scrolls sideways, with Previous and Next beside the heading
- * to move a page at a time. One tab stop for the whole row: ← and → move between its items, Home
+ * to move a page at a time. An item that is cut off at either end fades out there. One tab stop for the whole row: ← and → move between its items, Home
  * and End jump to the ends, and the item that takes the focus scrolls into view. On a page with
  * `useSpatialFocus` the row is one stop for ↑ and ↓, which come to the item it was left on; its
  * "See all" and its arrows are out of their way.
@@ -61,6 +81,7 @@ export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
     const measure = useCallback(() => {
       const list = listRef.current;
       if (!list) return;
+      fadeCut(list);
       const max = list.scrollWidth - list.clientWidth;
       const next: Edges = { fits: max <= SLACK, atStart: list.scrollLeft <= SLACK, atEnd: list.scrollLeft >= max - SLACK };
       setEdges((now) => (now.fits === next.fits && now.atStart === next.atStart && now.atEnd === next.atEnd ? now : next));

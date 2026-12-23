@@ -7,6 +7,7 @@ export const meta: ComponentMeta = {
   status: 'beta',
   states: [
     { name: 'Scrolls', description: 'More items than fit: Previous and Next show beside the heading and scroll about one page; the row comes to rest on an item and shows no scrollbar.' },
+    { name: 'Cut off', description: 'An item the end of the row cuts off fades out toward that end; items wholly in view never do.' },
     { name: 'At an end', description: 'Previous is disabled at the start and Next at the end.' },
     { name: 'Everything fits', description: 'When every item is in view, the arrows are not shown.' },
     { name: 'With See all', description: '`onSeeAll` adds "See all" at the heading\'s end, for the page with everything.' },

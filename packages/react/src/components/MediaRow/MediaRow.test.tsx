@@ -47,6 +47,17 @@ describe('MediaRow', () => {
     expect(cells.map((cell) => cell.firstElementChild)).toEqual([item(1), item(2), item(3)]);
   });
 
+  it('fades an item its edge cuts off, over as much of it as shows, and none that is whole', () => {
+    render(<MediaRow title="Films">{tiles(6)}</MediaRow>);
+    // The third starts at 356: 44 of it show
+    const el = layOut(400);
+    const cut = (side: string) => (el.classList.contains(`is-cut-${side}`) ? el.style.getPropertyValue(`--ps-media-row-cut-${side}`) : null);
+    expect([cut('start'), cut('end')]).toEqual([null, '44px']);
+    // Scrolled to the end, the row cuts its fourth at the start (it ends at 692)
+    act(() => el.scrollTo({ left: 664 }));
+    expect([cut('start'), cut('end')]).toEqual(['28px', null]);
+  });
+
   it('takes the heading level it is given', () => {
     render(<MediaRow title="Recently added" headingLevel={3}>{tiles(1)}</MediaRow>);
     expect(screen.getByRole('heading', { level: 3, name: 'Recently added' })).toBeTruthy();
