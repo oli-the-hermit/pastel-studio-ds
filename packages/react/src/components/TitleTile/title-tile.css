@@ -34,6 +34,13 @@
 .ps-title-tile--wide { --ps-title-tile-ratio: 1.7778; }
 .ps-title-tile--tall { --ps-title-tile-ratio: 0.5625; }
 .ps-title-tile--round { --ps-title-tile-radius: var(--ps-radius-pill); align-items: center; text-align: center; }
+/* A cover (the user's design of 2026-12-23): rounder, close to its neighbours, its name larger and bold, the words
+   set in from the picture's edge by as much as its corner, less on a small tile. */
+.ps-title-tile--cover {
+  --ps-title-tile-radius: var(--ps-radius-xl);
+  --ps-title-tile-inset: clamp(var(--ps-space-4), 5%, var(--ps-space-12));
+}
+.ps-title-tile--cover:not(.ps-title-tile--inside) { gap: 0; }
 /* EpisodeCard draws the same picture, always 16:9. It gets the picture's knobs here, and is named
    beside the tile wherever the picture answers to the button around it. */
 .ps-episode-card { --ps-title-tile-ratio: 1.7778; --ps-title-tile-radius: var(--ps-radius-lg); --ps-title-tile-dim: 0.4; }
@@ -163,6 +170,25 @@
 .ps-title-tile-subtitle { max-width: 100%; overflow: hidden; line-height: var(--ps-leading-snug); white-space: nowrap; text-overflow: ellipsis; }
 .ps-title-tile-title { font-size: var(--ps-font-size-sm); font-weight: var(--ps-font-weight-semibold); }
 .ps-title-tile-subtitle { color: var(--ps-text-2); font-size: var(--ps-font-size-xs); }
+.ps-title-tile--cover .ps-title-tile-title { font-size: var(--ps-font-size-md); font-weight: var(--ps-font-weight-bold); }
+.ps-title-tile--cover .ps-title-tile-subtitle { font-weight: var(--ps-font-weight-medium); }
+.ps-title-tile--cover > :is(.ps-title-tile-title, .ps-title-tile-subtitle, .ps-title-tile-line) { padding-inline: var(--ps-title-tile-inset); }
+
+/* The quieter line with a short fact after it, in a pill: the line is cut off before the fact is. */
+.ps-title-tile-line { display: flex; align-items: center; gap: var(--ps-space-6); max-width: 100%; }
+.ps-title-tile-line > .ps-title-tile-subtitle { min-width: 0; }
+.ps-title-tile-tag {
+  flex: none;
+  padding: var(--ps-space-2) var(--ps-space-6);
+  margin-block: calc(var(--ps-space-2) * -1); /* the line is as high as one without a tag */
+  border-radius: var(--ps-radius-pill);
+  background: var(--ps-surface-2);
+  color: var(--ps-text-2);
+  font-size: calc(var(--ps-font-size-xs) * 0.9); /* a little under the line it follows, so the pill has air around it */
+  font-weight: var(--ps-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--ps-leading-snug);
+}
 
 /* ── Acting on a title from its tile ──────────────────────────────
    With an `action` or a `menu` the tile's button sits in a frame, and those are buttons of their
@@ -289,6 +315,7 @@
   gap: var(--ps-space-24) var(--ps-space-16);
   list-style: none;
 }
+.ps-title-grid--cover { column-gap: var(--ps-space-8); }
 /* A long name must not widen its column: it is cut off with an ellipsis instead. */
 .ps-title-grid-item { display: flex; min-width: 0; }
 .ps-title-grid-item > .ps-title-tile,

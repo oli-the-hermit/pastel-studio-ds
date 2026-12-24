@@ -7,6 +7,7 @@ export const meta: ComponentMeta = {
   status: 'beta',
   states: [
     { name: 'Picture', description: '`image` fills the shape, cropped to it, with the name and the subtitle under it, each on one line.' },
+    { name: 'With a tag', description: '`tag`, one short fact in a small pill after the quieter line: an album\'s year. The line is cut off before the tag is. An unavailable title leaves it out.' },
     { name: 'No picture', description: 'Without `image`, or when it fails to load, `icon` sits centred on a quiet surface, which steps up when hovered.' },
     { name: 'Mosaic', description: '`images` without `image`: four or more distinct pictures make a mosaic of the first four, two rows of two; fewer show the first alone. One that fails to load is left out, so there is never a hole.' },
     { name: 'In progress', description: '`progress` from 0 to 1: a thin bar along the picture\'s lower edge. Nothing shows for 0 or when it is left out.' },
@@ -20,12 +21,12 @@ export const meta: ComponentMeta = {
     { name: 'Selecting', description: '`selected` given as `true` or `false`: a check box at the top left corner of the picture, filled and with an accent ring on the picture when true. The tile is then a toggle; its click ticks it.' },
   ],
   variants: [
-    { name: 'cover', description: 'The default, 1:1: albums, playlists, songs.' },
+    { name: 'cover', description: 'The default, 1:1: albums, playlists, songs. Its name is larger and bold, the words are set in from the picture\'s edge, and in a grid the covers stand close together.' },
     { name: 'poster', description: '`shape="poster"`, 2:3: films and series.' },
     { name: 'wide', description: '`shape="wide"`, 16:9: episodes and videos. Its narrowest is 256px instead of 160px.' },
     { name: 'tall', description: '`shape="tall"`, 9:16: upright videos, the ones filmed on a phone. As narrow as a poster, and taller.' },
     { name: 'round', description: '`shape="round"`: a circle with centred text, for artists and people. It shows no progress.' },
-    { name: 'In a grid', description: 'TitleGrid lays tiles out in as many columns as fit, each at least as wide as its `shape`\'s narrowest, 16px apart and 24px between rows.' },
+    { name: 'In a grid', description: 'TitleGrid lays tiles out in as many columns as fit, each at least as wide as its `shape`\'s narrowest, 16px apart (covers 8px) and 24px between rows.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'On its own each tile is a button and a tab stop. In a TitleGrid the whole grid is one tab stop: Tab comes to the tile it was left on (the first, the first time) and goes on past the grid. With an `action` or a `menu`, to those first: they show once the focus is in the tile.' },

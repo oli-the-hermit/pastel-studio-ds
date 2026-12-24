@@ -12,7 +12,7 @@ describe('TitleTile', () => {
     render(<TitleTile title="Polar Nights" subtitle="Aurora Collective · 9 songs" />);
     expect(screen.getByRole('button', { name: 'Polar Nights Aurora Collective · 9 songs' })).toBe(tile());
     expect(tile().getAttribute('type')).toBe('button');
-    expect(tile().className).toBe('ps-title-tile');
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--cover');
     expect(screen.getByText('Polar Nights').className).toBe('ps-title-tile-title');
     expect(screen.getByText('Aurora Collective · 9 songs').className).toBe('ps-title-tile-subtitle');
     expect(tile().hasAttribute('title')).toBe(false);
@@ -50,9 +50,24 @@ describe('TitleTile', () => {
     expect(tile().querySelector('.ps-title-tile-subtitle')).toBeNull();
   });
 
+  it('puts a tag after the quieter line, part of the button\'s name', () => {
+    const { rerender } = render(<TitleTile title="Orchard" subtitle="Velvet Orchard" tag="2019" />);
+    const line = tile().querySelector('.ps-title-tile-line')!;
+    expect(Array.from(line.children, (el) => el.textContent)).toEqual(['Velvet Orchard', '2019']);
+    expect(screen.getByRole('button', { name: 'Orchard Velvet Orchard 2019' })).toBe(tile());
+    // With no quieter line it stands alone.
+    rerender(<TitleTile title="Orchard" tag="2019" />);
+    expect(screen.getByRole('button', { name: 'Orchard 2019' })).toBe(tile());
+    // The reason a title can't be played has the line to itself; a circle and a name inside the picture have none.
+    for (const more of [{ unavailable: "Can't find this file" }, { shape: 'round' }, { captions: 'inside' }] as const) {
+      rerender(<TitleTile title="Orchard" subtitle="Velvet Orchard" tag="2019" {...more} />);
+      expect(tile().querySelector('.ps-title-tile-tag')).toBeNull();
+    }
+  });
+
   it('turns its shape into a class', () => {
     const { rerender } = render(<TitleTile title="a" shape="cover" />);
-    expect(tile().className).toBe('ps-title-tile');
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--cover');
     for (const shape of ['poster', 'wide', 'tall', 'round'] as const) {
       rerender(<TitleTile title="a" shape={shape} />);
       expect(tile().className).toBe(`ps-title-tile ps-title-tile--${shape}`);
@@ -100,14 +115,14 @@ describe('TitleTile', () => {
 
     rerender(<TitleTile title="Heat" selected={false} />);
     expect(tile().getAttribute('aria-pressed')).toBe('false');
-    expect(tile().className).toBe('ps-title-tile is-selectable');
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--cover is-selectable');
     const box = tile().querySelector('.ps-title-tile-select')!;
     expect(box.getAttribute('aria-hidden')).toBe('true');
     expect(box.querySelector('svg')).toBeNull();
 
     rerender(<TitleTile title="Heat" selected />);
     expect(tile().getAttribute('aria-pressed')).toBe('true');
-    expect(tile().className).toBe('ps-title-tile is-selectable is-selected');
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--cover is-selectable is-selected');
     expect(tile().querySelector('.ps-title-tile-select svg')).toBeTruthy();
   });
 
@@ -176,7 +191,7 @@ describe('TitleTile', () => {
     const user = userEvent.setup();
     const { rerender } = render(<TitleTile title="Tidal" subtitle="Harbour Moss" image="cover.jpg" unavailable="Can't find this file" onClick={onClick} />);
     expect(screen.getByRole('button', { name: "Tidal Can't find this file" })).toBe(tile());
-    expect(tile().className).toBe('ps-title-tile is-unavailable');
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--cover is-unavailable');
     expect(screen.getByText("Can't find this file").className).toBe('ps-title-tile-subtitle');
     expect(screen.queryByText('Harbour Moss')).toBeNull();
     expect(picture().querySelector('.ps-title-tile-warning')?.getAttribute('aria-hidden')).toBe('true');
@@ -185,7 +200,7 @@ describe('TitleTile', () => {
     await user.click(tile());
     expect(onClick).toHaveBeenCalledTimes(1);
     rerender(<TitleTile title="Tidal" subtitle="Harbour Moss" image="cover.jpg" />);
-    expect(tile().className).toBe('ps-title-tile');
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--cover');
     expect(picture().querySelector('.ps-title-tile-warning')).toBeNull();
     expect(screen.getByText('Harbour Moss')).toBeTruthy();
   });
@@ -196,7 +211,7 @@ describe('TitleTile', () => {
     const user = userEvent.setup();
     render(<TitleTile ref={ref} title="a" className="mine" data-tile-id="a1" onClick={onClick} />);
     expect(ref.current).toBe(tile());
-    expect(tile().className).toBe('ps-title-tile mine');
+    expect(tile().className).toBe('ps-title-tile ps-title-tile--cover mine');
     expect(tile().dataset.tileId).toBe('a1');
     await user.click(tile());
     await user.keyboard('{Enter}');
@@ -272,7 +287,7 @@ describe('TitleGrid', () => {
       </TitleGrid>
     );
     const list = screen.getByRole('list', { name: 'Albums' });
-    expect(list.className).toBe('ps-title-grid');
+    expect(list.className).toBe('ps-title-grid ps-title-grid--cover');
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(2);
     expect(items.every((item) => item.parentElement === list && item.className === 'ps-title-grid-item')).toBe(true);
@@ -293,7 +308,10 @@ describe('TitleGrid', () => {
     const { rerender } = render(<TitleGrid ref={ref} shape="wide" className="mine" data-id="7" />);
     expect(ref.current?.className).toBe('ps-title-grid ps-title-grid--wide mine');
     expect(ref.current?.dataset.id).toBe('7');
-    for (const shape of ['cover', 'poster', 'round'] as const) {
+    // Covers stand closer together.
+    rerender(<TitleGrid ref={ref} />);
+    expect(ref.current?.className).toBe('ps-title-grid ps-title-grid--cover');
+    for (const shape of ['poster', 'round'] as const) {
       rerender(<TitleGrid ref={ref} shape={shape} />);
       expect(ref.current?.className).toBe('ps-title-grid');
     }

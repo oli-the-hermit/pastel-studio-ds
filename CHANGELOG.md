@@ -649,6 +649,8 @@ is a breaking change.
   an album is the one it was taken for.
 - `TrackList`, `AlbumPage`: `discNames` (on an `Album` too), a disc's own name in its heading: "Disc 3 · Paris 1937".
 - `PicturePicker`: `shape="square"`, for an album's cover.
+- `TitleTile`: a `cover` has rounder corners, a larger bold name, and its words set in from the picture's edge; in a
+  `TitleGrid` covers stand 8px apart. `tag` puts one short fact, an album's year, in a small pill after the quieter line.
 - `MediaRow`: an item the row's end cuts off fades out there, over as much of it as shows; whole items never do.
   `--ps-media-row-fade` is how wide at most.
 - `TitleHeader`: `--ps-title-header-inset-start` on its class, the room to the left of the poster and the text: 0px lines them up with
