@@ -13,6 +13,7 @@ export const meta: ComponentMeta = {
   variants: [
     { name: 'Sections', description: 'The default: the sections alone, each a word, or an icon and a word.' },
     { name: 'With a way back and tools', description: '`start` holds the way back (an IconButton) before the sections, `end` a few tools after them, at the far side.' },
+    { name: 'Icons only', description: '`iconOnly` draws the icons alone, for a phone; the words stay for screen readers. The page\'s title has to say which section is open.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves to the current section, and on to what is in `end`.' },

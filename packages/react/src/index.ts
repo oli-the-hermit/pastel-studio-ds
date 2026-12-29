@@ -116,6 +116,7 @@ export * from './components/WindowFrame';
 export * from './components/ColorSwatchGrid';
 export * from './components/AppearancePanel';
 export * from './components/AccountMenu';
+export * from './components/AccountPanel';
 export * from './components/Tabs';
 export * from './components/Checkbox';
 export * from './components/StatusChip';

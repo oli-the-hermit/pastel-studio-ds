@@ -16,6 +16,7 @@ export const meta: ComponentMeta = {
     { name: 'Expanded drawer', description: 'A NavRail with `variant="expanded"` widens the first column; the page gives way.' },
     { name: 'Without a drawer', description: 'No `nav`: the column is the whole window, with the sections in a SectionBar as its `topBar`. For a TV.' },
     { name: 'Compact', description: '`compact`: a 56px drawer and a 56px top bar, 8px from the window\'s edges, the page\'s title larger and lower, the tools quieter.' },
+    { name: 'Navigation at the bottom', description: '`navAt="bottom"` with a NavRail `variant="bar"`: the navigation runs under everything, in reach of a thumb. For a phone held upright.' },
   ],
   keyboard: [
     { keys: '← ↑ → ↓', action: 'With `useSpatialFocus` spread on the shell: the page is a region, walked to its top or bottom before a bar takes the focus.' },

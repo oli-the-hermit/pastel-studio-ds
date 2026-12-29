@@ -28,6 +28,7 @@
     "check:tokens": "node scripts/tokens/check.ts",
     "check:components": "node scripts/components/check.ts",
     "accents": "node scripts/accents/generate.ts",
+    "check:touch": "node scripts/touch/check.ts",
     "check:accents": "node scripts/accents/generate.ts --check",
     "figma:library": "node tools/figma-library/generate.ts",
     "check:figma-library": "node tools/figma-library/generate.ts --check",

@@ -37,6 +37,7 @@ export const demo: ComponentDemo = {
   variants: {
     Sections: <div className="docs-gallery-span"><SectionBar label="Main" items={items} activeKey="streaming" onSelect={noop} /></div>,
     'With a way back and tools': <div className="docs-gallery-span"><SectionBar label="Main" items={items} activeKey="streaming" onSelect={noop} start={back} end={tools} /></div>,
+    'Icons only': <div className="docs-gallery-span"><SectionBar label="Main" items={items.slice(0, 3)} activeKey="streaming" onSelect={noop} iconOnly /></div>,
   },
   dos: [
     'Use it as AppShell\'s `topBar` with no `nav`, on a screen worked with a remote or a gamepad: `data-ps-mode="tv"` on the root.',

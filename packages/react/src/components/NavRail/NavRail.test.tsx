@@ -94,4 +94,12 @@ describe('useDrawer', () => {
     expect(narrow.result.current).toMatchObject({ canExpand: false, expanded: false });
     vi.unstubAllGlobals();
   });
+
+  it('is a bar of icons over their words, with no mark, sections or footer', () => {
+    render(<NavRail label="Main" items={items} activeKey="home" onSelect={() => {}} brand={brand} footer={<span>SR</span>} sections={[{ key: 's', label: 'Drives', icon: <svg />, places: [] }]} variant="bar" />);
+    expect(screen.getByRole('navigation', { name: 'Main' }).className).toBe('ps-nav-rail ps-nav-rail--bar');
+    expect(screen.getAllByRole('button')).toHaveLength(items.length);
+    expect(screen.getByRole('button', { name: 'Home' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByText('SR')).toBeNull();
+  });
 });

@@ -15,6 +15,7 @@ import { Shape } from './pages/foundations/Shape';
 import { Elevation } from './pages/foundations/Elevation';
 import { Motion } from './pages/foundations/Motion';
 import { Iconography } from './pages/foundations/Iconography';
+import { Touch } from './pages/foundations/Touch';
 
 // The one list of documentation pages: the navigation, the routes, the previous/next links
 // and the overview cards all come from here. A new page is one entry; a component's page
@@ -64,6 +65,8 @@ export const PAGES: DocPage[] = [
     summary: 'Six durations and two curves: standard and emphasized.' },
   { path: '/foundations/iconography', title: 'Iconography', section: 'Foundations', component: Iconography,
     summary: 'The icon set: one grid, one stroke, drawn in the current text color.' },
+  { path: '/foundations/phone-and-tablet', title: 'Phone and tablet', section: 'Foundations', component: Touch,
+    summary: 'Touch mode: no button under 64px on any side, and which labels became icons.' },
   ...COMPONENT_PAGES,
 ];
 

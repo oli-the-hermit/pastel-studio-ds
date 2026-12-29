@@ -11,6 +11,8 @@
 }
 /* The window's buttons sit nearer the corner than the page margin. */
 .ps-top-bar--framed { padding-right: var(--ps-space-10); }
+/* The way back takes the page margin's place, so its icon stands near the edge. */
+.ps-top-bar-start { display: flex; flex: none; margin-inline: calc(var(--ps-space-12) * -1); }
 .ps-top-bar-title {
   overflow: hidden;
   font-size: var(--ps-font-size-xl);

@@ -1,0 +1,39 @@
+/* The phone and tablet design's own layout: what the app itself will hold, beside the design system's touch mode. */
+html,
+body,
+#root { height: 100%; }
+body { margin: 0; overflow: hidden; }
+.touch-app { position: relative; height: 100dvh; overflow: hidden; background: var(--ps-bg); }
+.touch-app .ps-app-shell-main { scrollbar-width: none; }
+
+.touch-page { display: flex; flex-direction: column; gap: var(--ps-space-20); }
+.touch-page > * { min-width: 0; }
+.touch-list { display: flex; flex-direction: column; gap: var(--ps-space-8); }
+
+/* The chips share the width of a phone, and keep their own on a tablet. */
+@media (width < 600px) {
+  .touch-chips :is(.ps-overflow-row, .ps-overflow-row-items, .ps-filter-chips-option) { flex: 1; }
+}
+
+.touch-search { display: flex; align-items: center; gap: var(--ps-space-4); height: var(--ps-topbar-height); padding-inline: var(--ps-space-4) var(--ps-grid-margin); }
+.touch-search > .ps-search-field { flex: 1; }
+
+/* An album on the page itself, with no card around it: a phone has no room to give away. */
+.touch-bare { padding: 0; background: none; }
+
+.touch-tools { display: flex; gap: var(--ps-space-4); }
+
+/* The player and a film cover everything. */
+.touch-cover { position: absolute; inset: 0; z-index: var(--ps-z-sticky); display: flex; flex-direction: column; background: var(--ps-bg); }
+.touch-video { background: var(--ps-media-backdrop); }
+.touch-video .ps-video-player { border-radius: 0; }
+.touch-player { flex: 1; min-height: 0; padding: 0 var(--ps-space-16) var(--ps-space-16); overflow-y: auto; scrollbar-width: none; }
+.touch-queue { padding-top: var(--ps-space-16); }
+@media (width < 600px) {
+  .touch-main-action { width: 100%; }
+  .touch-player .ps-music-player { background: none; }
+  .touch-player .ps-music-player-inner { gap: var(--ps-space-12); padding: 0; }
+  .touch-player .ps-music-player-head { display: none; }
+  /* The picture gives way first, so the controls stay in reach without scrolling. */
+  .touch-player .ps-music-player-art { justify-self: center; width: min(100%, max(var(--ps-space-40) * 4, 100dvh - var(--ps-touch-min) * 7.75)); }
+}

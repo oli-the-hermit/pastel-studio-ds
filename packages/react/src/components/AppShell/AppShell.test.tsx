@@ -77,4 +77,10 @@ describe('AppShellPage', () => {
     expect([...frame.children].map((c) => c.className)).toEqual(['ps-app-shell-column']);
     expect(screen.getByRole('main').getAttribute('data-ps-spatial')).toBe('region');
   });
+
+  it('puts the navigation under everything with navAt bottom', () => {
+    const { container } = render(<AppShell nav={nav} navAt="bottom" topBar={null}><p>Page</p></AppShell>);
+    const frame = container.querySelector('.ps-app-shell-frame')!;
+    expect([...frame.children].map((c) => c.className)).toEqual(['ps-app-shell-column', 'ps-app-shell-nav']);
+  });
 });

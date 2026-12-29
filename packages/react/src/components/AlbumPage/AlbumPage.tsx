@@ -11,6 +11,8 @@ export interface AlbumPageProps extends AlbumHeaderProps {
   /** The player is playing: the current row's bars move. */
   isPlaying?: boolean;
   onPlayTrack: (track: Track) => void;
+  /** What plays a row with a pointer: see `TrackList`. */
+  playOn?: TrackListProps['playOn'];
   /** A double click or Enter on a track with `unavailable`, in place of `onPlayTrack`. */
   onUnavailable?: (track: Track) => void;
   onPause?: () => void;
@@ -23,7 +25,7 @@ export interface AlbumPageProps extends AlbumHeaderProps {
 
 /** An album or playlist page on one card: the header, the track list and the details. */
 export const AlbumPage = forwardRef<HTMLDivElement, AlbumPageProps>(
-  ({ album, currentId, isPlaying, onPlayTrack, onUnavailable, onPause, likedIds, onTrackLikedChange, rowActions, playlist, className, ...header }, ref) => (
+  ({ album, currentId, isPlaying, onPlayTrack, playOn, onUnavailable, onPause, likedIds, onTrackLikedChange, rowActions, playlist, className, ...header }, ref) => (
     <div ref={ref} className={cx('ps-album-page', className)}>
       <AlbumHeader album={album} {...header} />
       <TrackList
@@ -33,6 +35,7 @@ export const AlbumPage = forwardRef<HTMLDivElement, AlbumPageProps>(
         currentId={currentId}
         playing={isPlaying}
         onPlay={onPlayTrack}
+        playOn={playOn}
         onUnavailable={onUnavailable}
         onPause={onPause}
         likedIds={likedIds}

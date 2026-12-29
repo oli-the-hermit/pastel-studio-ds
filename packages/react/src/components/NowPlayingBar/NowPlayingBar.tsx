@@ -42,6 +42,8 @@ export interface NowPlayingBarProps extends React.HTMLAttributes<HTMLElement> {
   onMiniPlayer?: () => void;
   /** Opens the full screen now-playing view. */
   onExpand?: () => void;
+  /** The cover and the title are one button that calls `onExpand`: the way into the player on a phone. The artist is then no button of its own. */
+  trackExpands?: boolean;
   labels?: LabelOverrides<NowPlayingWords>;
 }
 
@@ -73,6 +75,7 @@ export const NowPlayingBar = forwardRef<HTMLElement, NowPlayingBarProps>(
       soundSettings,
       onMiniPlayer,
       onExpand,
+      trackExpands = false,
       labels: ownLabels,
       className,
       ...rest
@@ -82,16 +85,28 @@ export const NowPlayingBar = forwardRef<HTMLElement, NowPlayingBarProps>(
     const labels = useLabels(ownLabels);
     const pct = media.duration ? (media.currentTime / media.duration) * 100 : 0;
     const timeOf = (v: number) => labels.timeOf.replace('{current}', formatTime(v)).replace('{total}', formatTime(media.duration));
+    const opens = trackExpands && !!onExpand;
+    const shown = (
+      <>
+        <CoverArt size="sm" src={track?.cover} />
+        {track ? (
+          <TrackInfo title={track.title} artist={track.artist} explicit={track.explicit} onArtistClick={opens ? undefined : onArtistClick} className="ps-now-playing-bar-info" />
+        ) : (
+          <span className="ps-now-playing-bar-empty">{labels.nothingPlaying}</span>
+        )}
+      </>
+    );
     return (
       <section ref={ref} className={cx('ps-now-playing-bar', className)} aria-label={labels.player} {...rest}>
         <div className="ps-now-playing-bar-inner">
           <div className="ps-now-playing-bar-hairline" aria-hidden="true"><div style={{ width: `${pct}%` }} /></div>
           <div className="ps-now-playing-bar-track">
-            <CoverArt size="sm" src={track?.cover} />
-            {track ? (
-              <TrackInfo title={track.title} artist={track.artist} explicit={track.explicit} onArtistClick={onArtistClick} className="ps-now-playing-bar-info" />
+            {track && opens ? (
+              <button type="button" className="ps-now-playing-bar-open" aria-label={`${labels.fullScreenPlayer}: ${track.title}, ${track.artist}`} onClick={onExpand}>
+                {shown}
+              </button>
             ) : (
-              <span className="ps-now-playing-bar-empty">{labels.nothingPlaying}</span>
+              shown
             )}
             {track && onLikedChange && <LikeButton liked={liked} onLikedChange={onLikedChange} className="ps-now-playing-bar-like" />}
           </div>

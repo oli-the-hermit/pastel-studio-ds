@@ -221,4 +221,13 @@ describe('MediaRow', () => {
     expect(ref.current?.className).toBe('ps-media-row mine');
     expect(ref.current?.dataset.id).toBe('7');
   });
+
+  it('can show See all as an arrow that keeps its name', () => {
+    const onSeeAll = vi.fn();
+    render(<MediaRow title="Films" onSeeAll={onSeeAll} seeAllAs="icon">{tiles(2)}</MediaRow>);
+    const all = screen.getByRole('button', { name: 'See all' });
+    expect(all.textContent).toBe('');
+    fireEvent.click(all);
+    expect(onSeeAll).toHaveBeenCalledTimes(1);
+  });
 });

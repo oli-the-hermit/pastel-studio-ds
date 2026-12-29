@@ -96,6 +96,7 @@
 @import url('./components/ColorSwatchGrid/color-swatch-grid.css') layer(ps.components);
 @import url('./components/AppearancePanel/appearance-panel.css') layer(ps.components);
 @import url('./components/AccountMenu/account-menu.css') layer(ps.components);
+@import url('./components/AccountPanel/account-panel.css') layer(ps.components);
 @import url('./components/Tabs/tabs.css') layer(ps.components);
 @import url('./components/Checkbox/checkbox.css') layer(ps.components);
 @import url('./components/StatusChip/status-chip.css') layer(ps.components);
@@ -126,6 +127,9 @@
 @import url('./components/FactList/fact-list.css') layer(ps.components);
 @import url('./components/Notice/notice.css') layer(ps.components);
 @import url('./components/ShortcutList/shortcut-list.css') layer(ps.components);
+
+/* A phone or a tablet: what the mode's tokens can't say */
+@import url('./foundation/touch.css') layer(ps.components);
 
 /* Utilities (last: they beat components) */
 @import url('./foundation/utilities.css') layer(ps.utilities);

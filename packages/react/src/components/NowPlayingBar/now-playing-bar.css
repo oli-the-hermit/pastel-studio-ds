@@ -15,6 +15,17 @@
   padding: var(--ps-space-10) var(--ps-space-16) var(--ps-space-10) var(--ps-space-10);
 }
 .ps-now-playing-bar-track { display: flex; align-items: center; gap: var(--ps-space-12); min-width: 0; }
+/* The cover and the title as one button, filling what the controls leave. */
+.ps-now-playing-bar-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--ps-space-12);
+  min-width: 0;
+  min-height: var(--ps-cover-size-sm);
+  border-radius: var(--ps-radius-lg);
+  text-align: start;
+}
 .ps-now-playing-bar-info { flex: 0 1 auto; min-width: 0; }
 .ps-now-playing-bar-empty { color: var(--ps-text-3); font-size: var(--ps-font-size-sm); }
 .ps-now-playing-bar-center { display: flex; flex-direction: column; align-items: center; gap: var(--ps-space-2); min-width: 0; }

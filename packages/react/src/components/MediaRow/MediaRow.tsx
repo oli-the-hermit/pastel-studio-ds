@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { IconChevronLeft, IconChevronRight } from '../../icons';
+import { IconChevronLeft, IconChevronRight, IconForward } from '../../icons';
 import { useLabels, type LabelOverrides } from '../../labels';
 import { cellItem as itemOf } from '../../lib/cellItem';
 import { cx } from '../../lib/cx';
@@ -11,6 +11,8 @@ export interface MediaRowProps extends Omit<React.HTMLAttributes<HTMLElement>, '
   title: string;
   /** Shows "See all" at the heading's end, for the page with everything the row is a part of. */
   onSeeAll?: () => void;
+  /** See all as its words (default), or as an arrow at the heading's end, for a phone. */
+  seeAllAs?: 'text' | 'icon';
   /** The heading's level on the page (default 2). */
   headingLevel?: 2 | 3 | 4;
   /**
@@ -60,7 +62,7 @@ function fadeCut(list: HTMLElement) {
  * "See all" and its arrows are out of their way.
  */
 export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
-  ({ title, onSeeAll, headingLevel = 2, labels: ownLabels, className, children, ...rest }, ref) => {
+  ({ title, onSeeAll, seeAllAs = 'text', headingLevel = 2, labels: ownLabels, className, children, ...rest }, ref) => {
     const labels = useLabels(ownLabels);
     const id = useId();
     const titleId = `${id}-title`;
@@ -161,7 +163,12 @@ export const MediaRow = forwardRef<HTMLElement, MediaRowProps>(
       <section ref={ref} className={cx('ps-media-row', className)} role="region" aria-labelledby={titleId} data-ps-intent-scope="" {...rest}>
         <div className="ps-media-row-header" data-ps-spatial="skip">
           <Heading className="ps-media-row-title" id={titleId}>{title}</Heading>
-          {onSeeAll && (
+          {onSeeAll && seeAllAs === 'icon' && (
+            <IconButton label={labels.seeAll} surface={0} aria-describedby={titleId} data-ps-intent="options" onClick={onSeeAll}>
+              <IconForward size={20} />
+            </IconButton>
+          )}
+          {onSeeAll && seeAllAs === 'text' && (
             <TextButton className="ps-media-row-see-all" aria-describedby={titleId} data-ps-intent="options" onClick={onSeeAll}>{labels.seeAll}</TextButton>
           )}
           {!edges.fits && (

@@ -6,7 +6,7 @@ import type { ComponentDemo } from './types';
 
 const noop = () => {};
 
-function Bar({ empty = false }: { empty?: boolean }) {
+function Bar({ empty = false, trackExpands = false }: { empty?: boolean; trackExpands?: boolean }) {
   const [index, setIndex] = useState(1);
   const [liked, setLiked] = useState(true);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -25,6 +25,7 @@ function Bar({ empty = false }: { empty?: boolean }) {
       onLyricsToggle={noop}
       onMiniPlayer={noop}
       onExpand={noop}
+      trackExpands={trackExpands}
     />
   );
 }
@@ -42,6 +43,7 @@ export const demo: ComponentDemo = {
   variants: {
     Medium: <div className="docs-page-patch"><div className="docs-player-stage is-bar"><Bar /></div></div>,
     Narrow: <div className="docs-page-patch"><div className="docs-player-stage is-narrow"><Bar /></div></div>,
+    'Track opens the player': <div className="docs-page-patch"><div className="docs-player-stage is-narrow"><Bar trackExpands /></div></div>,
   },
   dos: [
     'Keep it along the bottom of every screen of a music app, so playback is always in reach.',

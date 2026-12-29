@@ -664,3 +664,14 @@ is a breaking change.
   larger title stands on its lower edge, quieter tools, and the window's buttons as circles on a panel in the corner, whose round end the first one follows.
 - Tokens: `--ps-surface-low`, half a step between the background and surface 1 (`--ps-row-bg` is it now, with the
   same color as before), and `--ps-font-size-page`, 24px.
+- A mode for a phone and a tablet: `data-ps-mode="touch"` on the document's root. No button, field or row is drawn under
+  `--ps-touch-min`, 64px, on any side: about 10.6mm on a phone of 154 CSS pixels to the inch, and 10mm up to 162. Icons
+  grow with their buttons (`--ps-touch-icon`, 28px). Track rows fold to number, title and menu, a `NowPlayingBar` to the
+  track, play and next, and the volume leaves to the device's own keys. Without the mode nothing changes size.
+- For that mode: `NavRail` `variant="bar"` with `AppShell` `navAt="bottom"`, the pages along the foot of a phone;
+  `SectionBar` `iconOnly`; `NowPlayingBar` `trackExpands`, the cover and the title open the player; `TrackList` and
+  `AlbumPage` `playOn="click"`, one tap plays a row; `MediaRow` `seeAllAs="icon"`; `TopBar` `start`, a way back.
+- `AccountPanel` (new): the profile in a phone's top bar. Its avatar opens a panel that slides down from the bar, on the
+  page's three columns: the badge and the name in the first, the other buttons in the two that are left.
+- Documentation: "Phone and tablet" shows the rule, which labels became icons and the screens, worked with a finger
+  (`touch.html`). `npm run check:touch` measures every button of them at five sizes.

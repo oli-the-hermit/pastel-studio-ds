@@ -17,6 +17,7 @@ export const meta: ComponentMeta = {
     { name: 'Album', description: 'Number, title, heart, length and menu.' },
     { name: 'Playlist', description: '`columns` with `cover`, `album` and `added`, and `onReorder` to drag rows. The date, then the album, fold away as the list narrows.' },
     { name: 'No header', description: '`header={false}` for a short list.' },
+    { name: 'Plays with a tap', description: '`playOn="click"`: one press anywhere on a row plays it, for a finger. The number keeps its place, with no play button on hover.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves between rows and their tools.' },
