@@ -79,7 +79,7 @@ export function Touch() {
 
       <Section title="What moved">
         <ul className="docs-list">
-          <li>Profile, appearance, settings and help are behind the avatar.</li>
+          <li>Appearance, settings, help and switching profile are behind the avatar, in a panel on the page's three columns.</li>
           <li>On a phone a track's heart is in the player, and its length shows there too.</li>
           <li>The bar of what plays keeps the track, play and next. Its cover and title open the player, which has the rest.</li>
           <li>Volume is left to the device's own keys.</li>

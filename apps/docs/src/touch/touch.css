@@ -18,17 +18,6 @@ body { margin: 0; overflow: hidden; }
 .touch-search { display: flex; align-items: center; gap: var(--ps-space-4); height: var(--ps-topbar-height); padding-inline: var(--ps-space-4) var(--ps-grid-margin); }
 .touch-search > .ps-search-field { flex: 1; }
 
-.touch-avatar {
-  display: grid;
-  place-items: center;
-  width: var(--ps-avatar-size);
-  height: var(--ps-avatar-size);
-  border-radius: var(--ps-radius-round);
-  color: var(--ps-text-1);
-  font-weight: var(--ps-font-weight-heavy);
-}
-.touch-avatar > span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; background: var(--ps-surface-3); }
-
 /* An album on the page itself, with no card around it: a phone has no room to give away. */
 .touch-bare { padding: 0; background: none; }
 

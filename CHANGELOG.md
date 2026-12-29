@@ -671,5 +671,7 @@ is a breaking change.
 - For that mode: `NavRail` `variant="bar"` with `AppShell` `navAt="bottom"`, the pages along the foot of a phone;
   `SectionBar` `iconOnly`; `NowPlayingBar` `trackExpands`, the cover and the title open the player; `TrackList` and
   `AlbumPage` `playOn="click"`, one tap plays a row; `MediaRow` `seeAllAs="icon"`; `TopBar` `start`, a way back.
+- `AccountPanel` (new): the profile in a phone's top bar. Its avatar opens a panel that slides down from the bar, on the
+  page's three columns: the badge and the name in the first, the other buttons in the two that are left.
 - Documentation: "Phone and tablet" shows the rule, which labels became icons and the screens, worked with a finger
   (`touch.html`). `npm run check:touch` measures every button of them at five sizes.

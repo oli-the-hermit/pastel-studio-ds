@@ -1,0 +1,63 @@
+/* ── AccountPanel: the profile in a phone's top bar ──────────────
+   The panel stands 8px from the screen's edges and pads itself by 8px, so its three columns, 8px apart, are the
+   ones of a page with a 16px margin: a row of three chips under it lines up with its buttons. */
+.ps-account-panel-trigger { display: block; border-radius: var(--ps-radius-round); }
+.ps-account-panel-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ps-avatar-size);
+  height: var(--ps-avatar-size);
+  overflow: hidden;
+  border-radius: var(--ps-radius-round);
+  background: var(--ps-surface-3);
+  color: var(--ps-text-1);
+  font-weight: var(--ps-font-weight-heavy);
+  transition: background var(--ps-transition), color var(--ps-transition);
+}
+.ps-account-panel-picture { width: 100%; height: 100%; object-fit: cover; }
+.ps-account-panel-trigger:hover .ps-account-panel-avatar { background: var(--ps-surface-4); }
+
+.ps-account-panel-sheet {
+  --ps-popover-radius: var(--ps-radius-3xl);
+  --ps-popover-bg: var(--ps-surface-2);
+  width: min(100vw - var(--ps-space-16), 480px);
+}
+.ps-account-panel-sheet:not(.is-measuring, .is-leaving, .is-above) { animation: ps-account-panel-in var(--ps-dur-3) var(--ps-ease-emphasized); }
+.ps-account-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ps-space-8);
+  padding: var(--ps-space-8);
+}
+.ps-account-panel-badge,
+.ps-account-panel-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ps-space-4);
+  min-width: 0;
+  min-height: calc(var(--ps-space-32) * 2);
+  border-radius: var(--ps-radius-2xl);
+  background: var(--ps-surface-3);
+  color: var(--ps-text-1);
+  font-size: var(--ps-font-size-sm);
+  font-weight: var(--ps-font-weight-semibold);
+  line-height: var(--ps-leading-snug);
+  text-align: center;
+  transition: background var(--ps-transition);
+}
+.ps-account-panel-badge { grid-row: span 2; gap: var(--ps-space-8); background: transparent; }
+.ps-account-panel-badge .ps-account-panel-avatar { background: var(--ps-accent); color: var(--ps-on-accent); }
+.ps-account-panel-badge:hover,
+.ps-account-panel-item:hover { background: var(--ps-surface-4); }
+.ps-account-panel-item > svg { width: var(--ps-space-24); height: var(--ps-space-24); color: var(--ps-text-2); }
+.ps-account-panel-name { max-width: 100%; overflow: hidden; font-size: var(--ps-font-size-md); font-weight: var(--ps-font-weight-bold); white-space: nowrap; text-overflow: ellipsis; }
+.ps-account-panel-handle { color: var(--ps-text-2); font-size: var(--ps-font-size-xs); }
+
+/* Out from under the bar: it is uncovered from its top edge down, as it slides. Below zero, so its shadow is not cut. */
+@keyframes ps-account-panel-in {
+  from { clip-path: inset(0 0 100%); transform: translateY(calc(-1 * var(--ps-space-24))); }
+  to { clip-path: inset(0 calc(-1 * var(--ps-space-32)) calc(-1 * var(--ps-space-48))); transform: none; }
+}

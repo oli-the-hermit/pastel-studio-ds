@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AlbumPage, AppShell, AppShellPage, buildMediaSettings, Button, FilterChips, HeroBanner, IconBack, IconBookmark, IconButton, IconCheck, IconChevronDown, IconClock,
+  AccountPanel, AlbumPage, AppShell, AppShellPage, buildMediaSettings, Button, FilterChips, HeroBanner, IconBack, IconBookmark, IconButton, IconCheck, IconChevronDown, IconClock,
   IconFileVideo, IconFilm, IconHome, IconInfo, IconLayers, IconListPlay, IconMonitor, IconMusic, IconPlay, IconPlaylistAdd, IconQueue, IconReset, IconSearch, IconSeries,
-  IconSettings, IconSkip, IconSort, IconTag, IconUser, IconVideoTall, IconHelp, IconLogOut, IconPalette, ListRow, MediaRow, Menu, MusicPlayer, NavRail, NowPlayingBar,
+  IconSettings, IconSkip, IconSort, IconTag, IconVideoTall, IconHelp, IconLogOut, IconPalette, ListRow, MediaRow, Menu, MusicPlayer, NavRail, NowPlayingBar,
   PlayerControl, SearchField, SectionBar, speedChoices, TitleGrid, TitleHeader, TitleTile, TopBar, TrackList, useLabels, VideoPlayer, iconButtonClass,
-  type Album, type MenuItem, type RepeatMode, type Track,
+  type AccountPanelItem, type Album, type MenuItem, type RepeatMode, type Track,
 } from '@pastel-studio/react';
 import { SimulatedVideo } from '../sim/SimulatedVideo';
 import { useSimulatedPlayback } from '../sim/useSimulatedPlayback';
@@ -42,8 +42,7 @@ const queueItems: MenuItem[] = [
   { key: 'queue', label: 'Add to the queue', icon: <IconQueue />, onSelect: noop },
   { key: 'playlist', label: 'Add to a playlist', icon: <IconPlaylistAdd />, onSelect: noop },
 ];
-const accountItems: MenuItem[] = [
-  { key: 'profile', label: 'Profile', icon: <IconUser />, onSelect: noop },
+const accountItems: AccountPanelItem[] = [
   { key: 'appearance', label: 'Appearance', icon: <IconPalette />, onSelect: noop },
   { key: 'settings', label: 'Settings', icon: <IconSettings />, onSelect: noop },
   { key: 'help', label: 'Help', icon: <IconHelp />, onSelect: noop },
@@ -121,7 +120,7 @@ export function TouchApp({ start }: { start: string }) {
   const matches = (text: string) => !search || text.toLowerCase().includes(search.toLowerCase());
   const shownAlbums = albums.filter((a) => matches(`${a.title} ${a.artist}`)).sort((a, b) => (sort === 'az' ? a.title.localeCompare(b.title) : (b.year ?? 0) - (a.year ?? 0)));
 
-  const account = <Menu ariaLabel="Player 1: profile and settings" items={accountItems} align="end" triggerClassName="touch-avatar" trigger={<span aria-hidden="true">P1</span>} />;
+  const account = <AccountPanel profile={{ name: 'Player 1' }} onProfile={noop} items={accountItems} />;
   const title = opened ? (opened.kind === 'album' ? 'Album' : opened.kind === 'series' ? 'Series' : 'Film')
     : place === 'streaming' && section !== 'home' ? SECTIONS.find((s) => s.key === section)!.label : PLACES.find((p) => p.key === place)!.label;
 

@@ -76,9 +76,15 @@ try {
       if (OUT) await page.screenshot({ path: path.join(OUT, `${screen}-${size.name}.png`), animations: 'disabled' });
       // One menu for each size: its rows are buttons too.
       if (screen === 'music') {
-        await page.getByRole('button', { name: 'Player 1: profile and settings' }).tap();
-        await page.locator('.ps-menu').waitFor();
+        await page.getByRole('button', { name: 'Player 1' }).tap();
+        await page.locator('.ps-account-panel-sheet:not(.is-measuring)').waitFor();
         const inMenu = await page.evaluate(measure);
+        // On a phone held upright the panel stands on the page's three columns: those of Songs, Albums and Artists.
+        if (size.width < 600) {
+          const lefts = (selector: string) => page.locator(selector).evaluateAll((all) => all.map((el) => { const r = el.getBoundingClientRect(); return `${Math.round(r.left)} to ${Math.round(r.right)}`; }));
+          const [chips, columns] = [await lefts('.touch-chips .ps-filter-chips-option'), (await lefts('.ps-account-panel-grid > button')).slice(0, 3)];
+          if (chips.join() !== columns.join()) inMenu.problems.push(`the account panel's columns (${columns.join(', ')}) are not the page's (${chips.join(', ')})`);
+        }
         found.count += inMenu.count;
         found.problems.push(...inMenu.problems);
         if (OUT) await page.screenshot({ path: path.join(OUT, `menu-${size.name}.png`), animations: 'disabled' });
