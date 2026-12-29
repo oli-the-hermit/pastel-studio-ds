@@ -118,6 +118,15 @@ export const demo: ComponentDemo = {
         />
       ),
     }),
+    'Navigation at the bottom': (
+      <div className="docs-gallery-span">
+        <ScaledStage width={384} height={700}>
+          <AppShell compact navAt="bottom" nav={<NavRail label="Main" items={items} activeKey="library" onSelect={noop} variant="bar" />} topBar={topBar('Library')}>
+            <AppShellPage active>{cards}</AppShellPage>
+          </AppShell>
+        </ScaledStage>
+      </div>
+    ),
   },
   dos: [
     'Give it the whole window (or a frame with a height); put cards and lists inside the page, not around the shell.',

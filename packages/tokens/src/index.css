@@ -11,7 +11,7 @@
      themes/*.css      semantic roles per theme (tier 2); themes override these only
      aliases.css       roles derived from roles, re-resolved inside nested themes
      scales.css        type, space, shape, size, motion, layers
-     modes.css         the scales at another distance: data-ps-mode="tv" on the root
+     modes.css         the scales at another distance: data-ps-mode="tv" or "touch" on the root
    Component tokens (tier 3) live with each component in @pastel-studio/react.
  ═══════════════════════════════════════════════════════════ */
 @layer ps.tokens, ps.reset, ps.base, ps.components, ps.utilities;

@@ -22,6 +22,8 @@ export interface TrackListProps extends Omit<React.HTMLAttributes<HTMLDivElement
   playing?: boolean;
   /** Plays a track: a double click, Enter, or the play button on its number. */
   onPlay: (track: Track) => void;
+  /** What plays a row with a pointer: a `doubleClick` (default), or a `click` anywhere on it, for a finger. */
+  playOn?: 'doubleClick' | 'click';
   /**
    * A double click or Enter on a track with `unavailable`, in place of `onPlay`: the way to fix it,
    * e.g. a page to find the file. Such a row has no play button.
@@ -61,6 +63,7 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
       currentId,
       playing = false,
       onPlay,
+      playOn = 'doubleClick',
       onUnavailable,
       onPause,
       likedIds,
@@ -116,6 +119,7 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
         className={cx(
           'ps-track-list',
           columns.album && 'ps-track-list--album',
+          playOn === 'click' && 'ps-track-list--click',
           columns.added && 'ps-track-list--added',
           onReorder && 'ps-track-list--reorderable',
           className
@@ -181,7 +185,12 @@ export const TrackList = forwardRef<HTMLDivElement, TrackListProps>(
                 aria-setsize={rows.windowed ? tracks.length : undefined}
                 aria-current={current ? 'true' : undefined}
                 aria-label={`${t.title}, ${t.artist}, ${formatTime(t.duration)}${unavailable ? `, ${unavailable}` : ''}`}
-                onDoubleClick={activate}
+                onDoubleClick={playOn === 'doubleClick' ? activate : undefined}
+                // Not from the row's own tools, nor from its menu, which is drawn elsewhere but is the row's in React.
+                onClick={playOn === 'click' ? (e) => {
+                  const target = e.target as HTMLElement;
+                  if (e.currentTarget.contains(target) && !target.closest('button, a')) activate();
+                } : undefined}
                 {...drag}
                 onKeyDown={(e) => {
                   drag?.onKeyDown(e);

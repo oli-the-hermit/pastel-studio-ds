@@ -105,4 +105,11 @@ describe('SectionBar', () => {
     expect(ref.current).toBe(screen.getByTestId('bar'));
     expect(ref.current!.className).toBe('ps-section-bar mine');
   });
+
+  it('keeps the words for a screen reader when only the icons are drawn', () => {
+    render(<Bar iconOnly />);
+    expect(section('Streaming').querySelector('.ps-section-bar-label')!.className).toContain('ps-visually-hidden');
+    // An item without an icon keeps its word on screen.
+    expect(section('Music').querySelector('.ps-section-bar-label')!.className).not.toContain('ps-visually-hidden');
+  });
 });

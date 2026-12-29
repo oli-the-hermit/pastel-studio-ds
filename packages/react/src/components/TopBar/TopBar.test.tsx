@@ -50,4 +50,9 @@ describe('TopBar', () => {
     expect(ref.current?.getAttribute('data-tour')).toBe('bar');
     expect(ref.current?.classList.contains('mine')).toBe(true);
   });
+
+  it('puts the way back before the title', () => {
+    const { container } = render(<TopBar start={<button>Back</button>} title="Album" />);
+    expect(container.querySelector('.ps-top-bar')!.firstElementChild!.className).toBe('ps-top-bar-start');
+  });
 });

@@ -7,6 +7,12 @@
    rem follows --ps-font-size-root, so the mark belongs on the root
    element and nowhere else.
 
+   `data-ps-mode="touch"` is for a phone or a tablet, worked with a
+   finger: no button is drawn smaller than --ps-touch-min on any side.
+   A finger needs 10 mm; the 64px are that or more on a screen of up to
+   162 CSS pixels an inch, which most phones and tablets stay under.
+   What a token can't say of it is in @pastel-studio/react, touch.css.
+
    Only scales change here; colors stay the theme's. The values a mode
    changes that no other stylesheet names are declared first, with what
    they are at a desk.
@@ -20,6 +26,8 @@
   --ps-section-bar-height:    56px;    /* a section of the section bar */
   --ps-keyboard-key:          48px;    /* a key of the on-screen keyboard */
   --ps-keyboard-width:        720px;   /* the on-screen keyboard at its widest */
+  --ps-touch-min:             0px;     /* the smallest side of a button: a mouse needs no minimum of its own */
+  --ps-touch-icon:            20px;    /* the icon of an icon-only button in touch mode */
 }
 
 :root[data-ps-mode='tv'] {
@@ -75,4 +83,64 @@
   --ps-tooltip-max-width:     320px;
   --ps-aside-width:           400px;
   --ps-play-queue-width:      400px;
+}
+
+:root[data-ps-mode='touch'] {
+  --ps-touch-min:             64px;
+  --ps-touch-icon:            28px;
+
+  /* ── Type: a little larger, held nearer ── */
+  --ps-font-size-root:        16px;
+
+  /* ── Every button and field: the minimum ── */
+  --ps-field-height:          var(--ps-touch-min);
+  --ps-row-height:            var(--ps-touch-min);
+  --ps-button-height-lg:      var(--ps-touch-min);
+  --ps-button-height:         var(--ps-touch-min);
+  --ps-button-height-sm:      var(--ps-touch-min);
+  --ps-button-height-xs:      var(--ps-touch-min);
+  --ps-tour-button-height:    var(--ps-touch-min);
+  --ps-icon-button-size:      var(--ps-touch-min);
+  --ps-icon-button-size-sm:   var(--ps-touch-min);
+  --ps-icon-button-size-xs:   var(--ps-touch-min);
+  --ps-section-bar-height:    var(--ps-touch-min);
+  --ps-nav-rail-item-width:   var(--ps-touch-min);
+  --ps-nav-rail-item-height:  var(--ps-touch-min);
+  --ps-avatar-size:           var(--ps-touch-min);
+  --ps-swatch-size:           var(--ps-touch-min);
+  --ps-switch-width:          var(--ps-touch-min);
+  --ps-switch-width-sm:       var(--ps-touch-min);
+  --ps-switch-height:         40px;    /* the row around it is what is pressed */
+  --ps-switch-height-sm:      40px;
+  --ps-switch-knob:           32px;
+  --ps-switch-knob-sm:        32px;
+  --ps-checkbox-size:         28px;    /* the same: its row is pressed */
+  --ps-checkbox-mark-size:    20px;
+
+  /* ── The player ── */
+  --ps-player-control-size:            var(--ps-touch-min);
+  --ps-player-control-size-ghost:      var(--ps-touch-min);
+  --ps-player-control-size-primary:    72px;
+  --ps-player-control-size-sm:         var(--ps-touch-min);
+  --ps-player-control-size-sm-primary: var(--ps-touch-min);
+  --ps-slider-hit:            var(--ps-touch-min);
+  --ps-slider-height:         8px;
+  --ps-slider-height-sm:      8px;
+  --ps-slider-knob:           28px;
+  --ps-slider-knob-sm:        28px;
+
+  /* ── What only shows ── */
+  --ps-chip-height:           30px;
+  --ps-status-chip-height:    var(--ps-touch-min);
+  --ps-track-row-height:      72px;
+  --ps-cover-size-xs:         48px;
+
+  /* ── Tiles: two covers across a phone, four across a tablet held upright ── */
+  --ps-title-tile-width:      150px;
+  --ps-title-tile-width-wide: 240px;
+
+  /* ── Layout ── */
+  --ps-topbar-height:         72px;
+  --ps-drawer-rail:           80px;
+  --ps-menu-max-width:        320px;
 }

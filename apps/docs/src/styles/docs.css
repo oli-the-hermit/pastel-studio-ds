@@ -212,6 +212,14 @@
   .docs-example.is-flush { padding: 0; overflow: hidden; }
   .docs-example.is-flush .docs-table-wrap { margin: 0; }
 
+  /* ── Phone and tablet: screens in frames of a device's size ── */
+  .docs-touch-frames { display: flex; gap: var(--ps-space-24); margin-top: var(--ps-space-16); padding-bottom: var(--ps-space-16); overflow-x: auto; }
+  .docs-touch-frame { flex: none; margin: 0; color: var(--ps-text-2); font-size: var(--ps-font-size-sm); }
+  .docs-touch-frame > iframe { display: block; margin-bottom: var(--ps-space-8); border: var(--ps-space-8) solid var(--ps-surface-3); border-radius: var(--ps-radius-3xl); background: var(--ps-bg); box-sizing: content-box; }
+  .docs-touch-size { display: flex; align-items: center; gap: var(--ps-space-16); }
+  .docs-touch-size > p { margin: 0; }
+  .docs-touch-box { display: grid; flex: none; place-items: center; width: calc(var(--ps-space-32) * 2); height: calc(var(--ps-space-32) * 2); background: var(--ps-accent); color: var(--ps-on-accent); font-size: var(--ps-font-size-sm); font-weight: var(--ps-font-weight-bold); }
+
   /* ── Tables ────────────────────────────────────────────── */
   .docs-table-wrap { margin: var(--ps-space-16) 0; overflow-x: auto; }
   .docs-table { width: 100%; border-collapse: collapse; font-size: var(--ps-font-size-sm); }

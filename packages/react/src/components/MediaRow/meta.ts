@@ -15,6 +15,7 @@ export const meta: ComponentMeta = {
   variants: [
     { name: 'Covers', description: 'Square TitleTiles: albums and playlists.' },
     { name: 'Wide tiles', description: '`shape="wide"` TitleTiles: episodes and videos, with their progress.' },
+    { name: 'See all as an arrow', description: '`seeAllAs="icon"`: an arrow in place of the words, for a phone. A screen reader still says "See all".' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves to See all, to the arrows, then into the row at one item, and out again.' },

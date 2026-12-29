@@ -29,6 +29,9 @@
 /* Without a drawer the column is the whole window. */
 .ps-app-shell-frame--bare { grid-template-columns: minmax(0, 1fr); }
 
+/* The navigation under everything, on a phone: closer to the edges, clear of the system's own bar. */
+.ps-app-shell-frame--stacked { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+
 /* The page margin is the cell's padding, so the cell can keep the background in a transparent shell. */
 .ps-app-shell-nav {
   display: flex;
@@ -97,6 +100,11 @@
 /* Toasts in the shell's overlays start under the top bar, so they never cover its tools. */
 .ps-app-shell .ps-toast-region { --ps-toast-region-top: calc(var(--ps-topbar-height) + var(--ps-space-4)); }
 
+.ps-app-shell-frame--stacked > .ps-app-shell-nav {
+  padding: 0 var(--ps-space-8) max(var(--ps-space-8), env(safe-area-inset-bottom));
+}
+.ps-app-shell-frame--stacked .ps-app-shell-bottom { padding: 0 var(--ps-space-8) var(--ps-space-8); }
+
 /* ── Pages ── */
 .ps-app-shell-page { display: none; }
 .ps-app-shell-page.is-active { display: block; animation: ps-app-shell-page-in var(--ps-dur-3) var(--ps-ease-emphasized); }
@@ -112,7 +120,7 @@
   --ps-nav-rail-item-width: var(--ps-icon-button-size);
   --ps-nav-rail-item-height: var(--ps-icon-button-size);
 }
-.ps-app-shell--compact .ps-app-shell-nav { padding: var(--ps-space-8) 0 var(--ps-space-8) var(--ps-space-8); }
+.ps-app-shell--compact .ps-app-shell-frame:not(.ps-app-shell-frame--stacked) > .ps-app-shell-nav { padding: var(--ps-space-8) 0 var(--ps-space-8) var(--ps-space-8); }
 .ps-app-shell--compact .ps-app-shell-main { --ps-app-shell-over: var(--ps-space-8); }
 .ps-app-shell--compact .ps-app-shell-aside { padding-top: var(--ps-space-8); }
 @container ps-app-shell (min-width: 1024px) and (max-width: 1919px) {

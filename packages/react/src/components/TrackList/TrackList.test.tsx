@@ -183,4 +183,15 @@ describe('TrackList', () => {
     render(<TrackList tracks={tracks} onPlay={noop} />);
     expect(screen.queryByRole('status')).toBeNull();
   });
+
+  it('plays a row with one press when asked to, but not from its own tools', async () => {
+    const onPlay = vi.fn();
+    const user = userEvent.setup();
+    render(<TrackList tracks={tracks} onPlay={onPlay} onLikedChange={noop} playOn="click" />);
+    await user.click(screen.getByText('Low Tide Radio'));
+    expect(onPlay).toHaveBeenCalledTimes(1);
+    expect(onPlay.mock.calls[0][0]).toBe(tracks[1]);
+    await user.click(within(rows()[2]).getByRole('button', { name: /like/i }));
+    expect(onPlay).toHaveBeenCalledTimes(1);
+  });
 });

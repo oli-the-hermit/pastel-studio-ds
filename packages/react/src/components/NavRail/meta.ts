@@ -15,6 +15,7 @@ export const meta: ComponentMeta = {
   variants: [
     { name: 'rail', description: 'Icons only, each with a tooltip; the labels stay for screen readers.' },
     { name: 'expanded', description: 'Labels beside the icons, the app\'s name after its mark at the top. From 1024px wide (`useDrawer` decides).' },
+    { name: 'bar', description: 'The pages alone along the foot of a phone held upright, each icon over its word: a finger has no tooltip. No mark, sections or footer; they go to the top bar.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves through the mark, the items, the sections and the footer.' },

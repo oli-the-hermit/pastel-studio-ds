@@ -87,7 +87,7 @@
 .ps-nav-rail-indicator > svg { position: relative; z-index: 1; }
 .ps-nav-rail-label { line-height: var(--ps-leading-tight); }
 /* The rail shows icons only; the labels stay for screen readers and each icon has a tooltip. */
-.ps-nav-rail:not(.ps-nav-rail--expanded) .ps-nav-rail-label {
+.ps-nav-rail:not(.ps-nav-rail--expanded, .ps-nav-rail--bar) .ps-nav-rail-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -242,3 +242,24 @@
 .ps-app-shell--compact .ps-nav-rail--expanded .ps-nav-rail-item { gap: var(--ps-space-20); padding: 0 var(--ps-space-12); }
 .ps-app-shell--compact .ps-nav-rail--expanded .ps-nav-rail-indicator { width: auto; height: auto; }
 .ps-app-shell--compact .ps-nav-rail--expanded .ps-nav-rail-badge { right: var(--ps-space-12); }
+
+/* ── Bar: the pages along the foot of a phone, each icon over its word ──
+   The whole cell is the button, so its pill is as wide as the bar allows. */
+.ps-nav-rail--bar { flex-direction: row; width: 100%; padding: var(--ps-space-4); overflow: visible; }
+.ps-nav-rail--bar .ps-nav-rail-items { flex: 1; flex-direction: row; gap: var(--ps-space-4); margin: 0; }
+.ps-nav-rail--bar .ps-nav-rail-item {
+  position: relative;
+  flex: 1 1 0;
+  justify-content: center;
+  gap: var(--ps-space-4);
+  min-width: var(--ps-nav-rail-item-width);
+  height: var(--ps-nav-rail-item-height);
+  padding: 0;
+  border-radius: var(--ps-radius-2xl);
+}
+.ps-nav-rail--bar .ps-nav-rail-indicator { position: static; width: auto; height: auto; }
+.ps-nav-rail--bar .ps-nav-rail-item:hover .ps-nav-rail-indicator { background: none; }
+.ps-nav-rail--bar .ps-nav-rail-label { position: relative; z-index: 1; }
+.ps-nav-rail--bar .ps-nav-rail-item.is-active { color: var(--ps-on-accent); }
+.ps-nav-rail--bar .ps-nav-rail-pill { border-radius: var(--ps-radius-2xl); }
+.ps-nav-rail--bar .ps-nav-rail-badge { right: calc(50% - var(--ps-space-28)); top: var(--ps-space-4); }

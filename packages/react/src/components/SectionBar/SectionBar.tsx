@@ -15,6 +15,11 @@ export interface SectionBarProps extends Omit<React.HTMLAttributes<HTMLElement>,
   activeKey: string;
   /** A section was chosen (Enter, a click), by its key. Moving along the bar chooses nothing. */
   onSelect: (key: string) => void;
+  /**
+   * Only the icons are drawn, each as wide as it is high, for a phone: the words stay for screen readers. Every item
+   * then needs an `icon`, and the page's title has to say which section is open.
+   */
+  iconOnly?: boolean;
   /** Before the sections: the way back (an IconButton). */
   start?: React.ReactNode;
   /** After the sections: a few tools. */
@@ -27,7 +32,7 @@ export interface SectionBarProps extends Omit<React.HTMLAttributes<HTMLElement>,
  * for the arrows of a page (`useSpatialFocus`): the focus arrives on the current one, ← and → walk
  * along them, and Enter opens the one it is on. `start` and `end` are stops of their own beside them.
  */
-export const SectionBar = forwardRef<HTMLElement, SectionBarProps>(({ label, items, activeKey, onSelect, start, end, className, ...rest }, ref) => {
+export const SectionBar = forwardRef<HTMLElement, SectionBarProps>(({ label, items, activeKey, onSelect, iconOnly = false, start, end, className, ...rest }, ref) => {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = items.findIndex((item) => item.key === activeKey);
   const tabStop = current >= 0 ? current : 0;
@@ -42,7 +47,7 @@ export const SectionBar = forwardRef<HTMLElement, SectionBarProps>(({ label, ite
   };
 
   return (
-    <nav ref={ref} className={cx('ps-section-bar', className)} aria-label={label} {...rest}>
+    <nav ref={ref} className={cx('ps-section-bar', iconOnly && 'ps-section-bar--icons', className)} aria-label={label} {...rest}>
       {start && <div className="ps-section-bar-start">{start}</div>}
       <div className="ps-section-bar-items" data-ps-spatial="group">
         <OverflowRow>
@@ -61,7 +66,7 @@ export const SectionBar = forwardRef<HTMLElement, SectionBarProps>(({ label, ite
                 onKeyDown={(e) => onKeyDown(e, i)}
               >
                 {item.icon && <span className="ps-section-bar-icon" aria-hidden="true">{item.icon}</span>}
-                <span className="ps-section-bar-label">{item.label}</span>
+                <span className={cx('ps-section-bar-label', iconOnly && !!item.icon && 'ps-visually-hidden')}>{item.label}</span>
               </button>
             );
           })}

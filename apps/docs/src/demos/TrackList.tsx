@@ -66,6 +66,7 @@ export const demo: ComponentDemo = {
     Album: still({ tracks: album.tracks }),
     Playlist: still({ tracks: playlist, columns: { cover: true, album: true, added: true }, onReorder: noop }),
     'No header': still({ header: false }),
+    'Plays with a tap': still({ playOn: 'click', currentId: 't2' }),
   },
   dos: [
     'Use the album layout for an album and add columns for a playlist, where tracks come from many places.',

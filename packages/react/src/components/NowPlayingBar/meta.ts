@@ -12,6 +12,7 @@ export const meta: ComponentMeta = {
   variants: [
     { name: 'Medium', description: 'Under 900px (as on this page) the side tools and the seek go, and a thin progress line runs across the top. Wider, everything shows.' },
     { name: 'Narrow', description: 'Under 520px only play stays in the middle, and the heart and volume go.' },
+    { name: 'Track opens the player', description: '`trackExpands` makes the cover and the title one button that calls `onExpand`: the way into the player on a phone.' },
   ],
   keyboard: [
     { keys: 'Tab', action: 'Moves through the heart, the transport, the seek bar and the tools.' },

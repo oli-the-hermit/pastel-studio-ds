@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Chip, IconBell, IconButton, IconFilm, IconHelp, IconMiniPlayer, IconSeries, IconSoundOff, IconSoundOn, SegmentedControl, TopBar, WindowControls } from '@pastel-studio/react';
+import { Chip, IconBack, IconBell, IconButton, IconFilm, IconHelp, IconMiniPlayer, IconSeries, IconSoundOff, IconSoundOn, SegmentedControl, TopBar, WindowControls } from '@pastel-studio/react';
 import type { ComponentDemo } from './types';
 
 const noop = () => {};
@@ -53,6 +53,7 @@ export const demo: ComponentDemo = {
   variants: {
     'Status at the end': <div className="docs-gallery-span docs-topbar-stage"><TopBar title="Library" status={status} statusAlign="end" tools={tools} /></div>,
     'Parts in the title\'s place': <div className="docs-gallery-span docs-topbar-stage"><TopBar title="Streaming" titleHidden status={parts} tools={tools} /></div>,
+    'With a way back': <div className="docs-gallery-span docs-topbar-stage"><TopBar start={<IconButton label="Back"><IconBack size={19} /></IconButton>} title="Album" tools={tools} /></div>,
   },
   dos: [
     'Put the page\'s title in it and nothing else that names the page: it is the page\'s `h1`.',

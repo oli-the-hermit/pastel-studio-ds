@@ -49,8 +49,11 @@ export interface NavRailProps extends Omit<React.HTMLAttributes<HTMLElement>, 'o
   activeKey: string;
   /** A page or a section's place was chosen, by its key. */
   onSelect: (key: string) => void;
-  /** `rail` icons with tooltips; `expanded` labels beside the icons. */
-  variant?: 'rail' | 'expanded';
+  /**
+   * `rail` icons with tooltips; `expanded` labels beside the icons; `bar` the pages alone along the foot of a phone,
+   * each icon over its word (there is no tooltip under a finger): no mark, sections or footer.
+   */
+  variant?: 'rail' | 'expanded' | 'bar';
   /** The app's mark at the top, followed by its name when expanded. Leave it out when the app
    *  carries its mark somewhere else, such as an app bar. */
   brand?: { mark: React.ReactNode; name: string };
@@ -82,6 +85,7 @@ export const NavRail = forwardRef<HTMLElement, NavRailProps>(({
 }, ref) => {
   const labels = useLabels(ownLabels);
   const expanded = variant === 'expanded';
+  const bar = variant === 'bar';
   const toggleLabel = expanded ? labels.collapseMenu : labels.expandMenu;
   const [open, setOpen] = useControllable<ReadonlySet<string> | typeof ALL_OPEN>(openSections, ALL_OPEN, (v) => v !== ALL_OPEN && onOpenSectionsChange?.(new Set(v)));
   const isOpen = (key: string) => open === ALL_OPEN || open.has(key);
@@ -91,13 +95,13 @@ export const NavRail = forwardRef<HTMLElement, NavRailProps>(({
     else now.add(key);
     setOpen(now);
   };
-  const hasSections = !!sections?.length;
+  const hasSections = !bar && !!sections?.length;
 
   return (
-    <nav ref={ref} className={cx('ps-nav-rail', expanded && 'ps-nav-rail--expanded', hasSections && 'ps-nav-rail--sections', className)} aria-label={label} {...rest}>
+    <nav ref={ref} className={cx('ps-nav-rail', expanded && 'ps-nav-rail--expanded', bar && 'ps-nav-rail--bar', hasSections && 'ps-nav-rail--sections', className)} aria-label={label} {...rest}>
       {/* The mark, then the app's name when expanded, lined up like the items below. The mark is
           the expand and collapse button when there is one. */}
-      {(brand || onToggle) && (
+      {!bar && (brand || onToggle) && (
         <div className="ps-nav-rail-head">
           {brand && onToggle && (
             <Tooltip label={toggleLabel}>
@@ -123,7 +127,7 @@ export const NavRail = forwardRef<HTMLElement, NavRailProps>(({
           const active = item.key === activeKey;
           return (
             // As a rail only its icon shows, so its name is a tooltip there.
-            <Tooltip key={item.key} label={item.label} disabled={expanded}>
+            <Tooltip key={item.key} label={item.label} disabled={expanded || bar}>
               <button
                 type="button"
                 className={cx('ps-nav-rail-item', active && 'is-active')}
@@ -205,7 +209,7 @@ export const NavRail = forwardRef<HTMLElement, NavRailProps>(({
         </div>
       )}
 
-      <div className="ps-nav-rail-footer">{typeof footer === 'function' ? footer({ expanded }) : footer}</div>
+      {!bar && <div className="ps-nav-rail-footer">{typeof footer === 'function' ? footer({ expanded }) : footer}</div>}
       {children}
     </nav>
   );

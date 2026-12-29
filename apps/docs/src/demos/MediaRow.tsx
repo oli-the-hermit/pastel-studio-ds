@@ -59,6 +59,7 @@ export const demo: ComponentDemo = {
   variants: {
     Covers: frame(<MediaRow title="Jump back in" headingLevel={3}>{albums(8)}</MediaRow>),
     'Wide tiles': frame(<MediaRow title="Continue watching" headingLevel={3} onSeeAll={noop}>{episodes(8)}</MediaRow>),
+    'See all as an arrow': frame(<MediaRow title="Albums" headingLevel={3} onSeeAll={noop} seeAllAs="icon">{albums(8)}</MediaRow>),
   },
   dos: [
     'Use it for one shelf of a home page: a handful to a few dozen items of the same kind and shape.',

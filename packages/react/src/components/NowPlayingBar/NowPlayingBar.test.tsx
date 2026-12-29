@@ -50,4 +50,12 @@ describe('NowPlayingBar', () => {
     await user.click(expand);
     expect(onExpand).toHaveBeenCalledTimes(1);
   });
+
+  it('opens the player from the cover and the title with trackExpands', async () => {
+    const onExpand = vi.fn();
+    render(<NowPlayingBar media={media()} track={track} trackExpands onExpand={onExpand} onArtistClick={() => {}} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Full screen player: Low Tide Radio, Glass Harbor' }));
+    expect(onExpand).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Glass Harbor' })).toBeNull();
+  });
 });

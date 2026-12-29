@@ -1,0 +1,89 @@
+/* ═══════════════════════════════════════════════════════════
+   Touch mode: a phone or a tablet, worked with a finger
+   (`data-ps-mode="touch"` on the root)
+
+   The sizes are tokens (@pastel-studio/tokens, modes.css): no button is
+   drawn under --ps-touch-min on any side. Here is only what a token
+   can't say: buttons whose size came from their text, icons that would
+   be lost in a larger button, and what waited for a pointer to hover.
+   Loaded after the components, in their layer.
+ ═══════════════════════════════════════════════════════════ */
+
+/* ── Buttons whose size came from their words ── */
+:root[data-ps-mode='touch'] :is(
+  .ps-button, .ps-text-button, .ps-filter-chips-option, .ps-tabs-tab, .ps-segmented-control-option,
+  .ps-overflow-row-arrow, .ps-now-playing-bar-open, .ps-album-header-artist, .ps-track-info-link, .ps-media-time.is-toggle
+) { min-width: var(--ps-touch-min); min-height: var(--ps-touch-min); }
+:root[data-ps-mode='touch'] :is(.ps-text-button, .ps-media-time.is-toggle, button.ps-album-header-artist) { display: inline-flex; align-items: center; justify-content: center; }
+:root[data-ps-mode='touch'] .ps-filter-chips-option { justify-content: center; border-radius: var(--ps-radius-2xl); font-size: var(--ps-font-size-md); }
+:root[data-ps-mode='touch'] .ps-icon-button--xs { border-radius: var(--ps-radius-pill); }
+
+/* ── Icons grow with their button ── */
+:root[data-ps-mode='touch'] :is(.ps-icon-button, .ps-player-control:not(.ps-player-control--primary), .ps-section-bar-icon) > svg { width: var(--ps-touch-icon); height: var(--ps-touch-icon); }
+:root[data-ps-mode='touch'] .ps-player-control--primary > svg { width: calc(var(--ps-touch-icon) + var(--ps-space-4)); height: calc(var(--ps-touch-icon) + var(--ps-space-4)); }
+:root[data-ps-mode='touch'] .ps-nav-rail-indicator > svg { width: calc(var(--ps-touch-icon) - var(--ps-space-4)); height: calc(var(--ps-touch-icon) - var(--ps-space-4)); }
+:root[data-ps-mode='touch'] .ps-menu-item-icon { width: var(--ps-space-24); }
+:root[data-ps-mode='touch'] .ps-menu-item-icon > svg { width: var(--ps-space-22); height: var(--ps-space-22); }
+:root[data-ps-mode='touch'] .ps-menu-item { font-size: var(--ps-font-size-lg); gap: var(--ps-space-14); }
+
+/* ── The frame: a compact shell keeps its tools at the full size ── */
+:root[data-ps-mode='touch'] .ps-app-shell--compact { --ps-topbar-height: 72px; --ps-drawer-rail: 80px; }
+:root[data-ps-mode='touch'] .ps-app-shell--compact .ps-top-bar-title { margin-top: 0; }
+:root[data-ps-mode='touch'] .ps-app-shell--compact .ps-top-bar-tools { gap: 0; }
+:root[data-ps-mode='touch'] .ps-app-shell--compact .ps-top-bar-tools .ps-icon-button > svg { width: var(--ps-touch-icon); height: var(--ps-touch-icon); }
+:root[data-ps-mode='touch'] .ps-app-shell--compact .ps-top-bar-tools .ps-icon-button:not(:hover, .is-active) { color: var(--ps-text-2); }
+:root[data-ps-mode='touch'] .ps-app-shell--compact .ps-nav-rail-brand { width: var(--ps-touch-min); height: var(--ps-touch-min); }
+:root[data-ps-mode='touch'] .ps-account-menu-trigger { padding: 0; }
+
+/* ── A row of tiles: the finger scrolls it, so its arrows go ── */
+:root[data-ps-mode='touch'] .ps-media-row-arrows { display: none; }
+
+/* ── A track: the row is the button, the length and the heart leave their room to the title ── */
+:root[data-ps-mode='touch'] .ps-track-list-row .ps-track-list-more > * { visibility: visible; }
+:root[data-ps-mode='touch'] .ps-track-list--click .ps-track-list-num-play { display: none; }
+:root[data-ps-mode='touch'] .ps-track-list--click .ps-track-list-row:is(:hover, :focus-within) .ps-track-list-num-text { visibility: visible; }
+@container ps-track-list (max-width: 520px) {
+  :root[data-ps-mode='touch'] .ps-track-list :is(.ps-track-list-head, .ps-track-list-row) {
+    grid-template-columns: var(--ps-space-24) minmax(0, 1fr) var(--ps-touch-min);
+    padding: 0 0 0 var(--ps-space-8);
+  }
+  :root[data-ps-mode='touch'] .ps-track-list :is(.ps-track-list-like, .ps-track-list-duration) { display: none; }
+}
+
+/* ── The bar of what plays: the way into the player, play and next ── */
+@container ps-now-playing-bar (max-width: 520px) {
+  :root[data-ps-mode='touch'] .ps-now-playing-bar-inner { grid-template-columns: minmax(0, 1fr) auto; gap: var(--ps-space-4); padding: var(--ps-space-4) var(--ps-space-4) var(--ps-space-4) var(--ps-space-8); }
+  :root[data-ps-mode='touch'] .ps-now-playing-bar-tools { display: none; }
+  :root[data-ps-mode='touch'] .ps-now-playing-bar-center .ps-transport-controls { gap: 0; padding: 0; }
+  :root[data-ps-mode='touch'] .ps-now-playing-bar-center .ps-transport-controls-play + .ps-player-control { display: grid; }
+}
+
+/* ── The players: a phone and a tablet have their own volume keys ── */
+:root[data-ps-mode='touch'] :is(.ps-music-player, .ps-media-controls, .ps-now-playing-bar) .ps-volume-control { display: none; }
+:root[data-ps-mode='touch'] .ps-music-player-spacer { display: none; }
+:root[data-ps-mode='touch'] .ps-music-player-foot { justify-content: space-between; margin: 0; }
+:root[data-ps-mode='touch'] .ps-music-player-transport { padding: 0; }
+:root[data-ps-mode='touch'] .ps-music-player-times .ps-media-time.is-toggle { align-items: flex-start; justify-content: flex-end; }
+@container ps-media-controls (max-width: 440px) {
+  /* Upright: back, play and forward stay; the next one waits for the end or for the phone to be turned. */
+  :root[data-ps-mode='touch'] .ps-media-controls--movie .ps-transport-controls > .ps-player-control:not(:last-child),
+  :root[data-ps-mode='touch'] .ps-media-controls--movie .ps-transport-controls > .ps-transport-controls-play + .ps-player-control { display: grid; }
+  :root[data-ps-mode='touch'] .ps-media-controls--movie .ps-transport-controls { gap: 0; }
+  :root[data-ps-mode='touch'] .ps-media-controls .ps-media-controls-optional { display: none; }
+  :root[data-ps-mode='touch'] .ps-media-controls-bar { gap: 0; }
+}
+/* The dock comes nearer to the edges, so five buttons fit side by side on the narrowest phone. */
+:root[data-ps-mode='touch'] .ps-video-player--overlay .ps-video-player-controls { right: var(--ps-space-4); left: var(--ps-space-4); }
+:root[data-ps-mode='touch'] .ps-video-player--overlay .ps-media-controls--overlay { padding-inline: var(--ps-space-4); }
+/* On its side a phone is too low for a play button in the middle as well: the dock's is enough, and the captions stay readable. */
+@media (height < 480px) {
+  :root[data-ps-mode='touch'] .ps-video-player--overlay .ps-video-surface-center { display: none; }
+}
+
+/* ── A banner: its buttons on one line with its arrows; the dots only show ── */
+:root[data-ps-mode='touch'] .ps-hero-banner-dots { pointer-events: none; }
+@container ps-hero-banner (max-width: 640px) {
+  :root[data-ps-mode='touch'] .ps-hero-banner-slide { --ps-hero-banner-pad: var(--ps-space-20); padding-bottom: var(--ps-space-20); }
+  :root[data-ps-mode='touch'] .ps-hero-banner-controls { right: var(--ps-space-20); bottom: var(--ps-space-20); gap: 0; padding: 0; }
+  :root[data-ps-mode='touch'] .ps-hero-banner-dots { display: none; }
+}

@@ -74,6 +74,7 @@ export const demo: ComponentDemo = {
   variants: {
     rail: stage(<NavRail label="Main" items={items} activeKey="files" onSelect={noop} brand={brand} footer={account} />),
     expanded: stage(<NavRail label="Main" items={items} activeKey="files" onSelect={noop} brand={brand} onToggle={noop} variant="expanded" footer={account} />),
+    bar: <div className="docs-gallery-span"><NavRail label="Main" items={items.slice(0, 4)} activeKey="library" onSelect={noop} variant="bar" /></div>,
   },
   dos: [
     'Keep it to the app\'s main places: three to seven.',

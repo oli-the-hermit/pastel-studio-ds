@@ -36,3 +36,8 @@
 .ps-section-bar-item:hover { background: var(--ps-surface-2); color: var(--ps-text-1); }
 .ps-section-bar-item.is-active { background: var(--ps-accent); color: var(--ps-on-accent); }
 .ps-section-bar-icon { display: grid; flex: none; place-items: center; }
+
+/* Icons alone share the bar's width; each is at least as wide as it is high. */
+.ps-section-bar--icons { padding: 0; }
+.ps-section-bar--icons :is(.ps-section-bar-items, .ps-overflow-row, .ps-overflow-row-items) { flex: 1; }
+.ps-section-bar--icons .ps-section-bar-item { position: relative; flex: 1 0 auto; justify-content: center; min-width: var(--ps-section-bar-height); padding: 0; }

@@ -7,6 +7,8 @@ export interface AppShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>
    * Left out, the column takes the whole window: for a TV, where the sections are a SectionBar in `topBar`.
    */
   nav?: React.ReactNode;
+  /** Where the navigation stands: `side` (default), or `bottom`, under everything, for a phone held upright (NavRail `variant="bar"`). */
+  navAt?: 'side' | 'bottom';
   /** The bar above the page, beside the drawer (TopBar, a SectionBar, or any bar of the app's own). */
   topBar: React.ReactNode;
   /** The page, usually a few `AppShellPage`s. It scrolls on its own, under the top bar. */
@@ -40,13 +42,14 @@ export interface AppShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>
  * region: the arrows walk it to its top or bottom before a bar takes the focus.
  */
 export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(({
-  nav, topBar, children, overlays, corner, bottomBar, aside, asideOpen = false, surface = 'solid', compact = false, className, ...rest
+  nav, navAt = 'side', topBar, children, overlays, corner, bottomBar, aside, asideOpen = false, surface = 'solid', compact = false, className, ...rest
 }, ref) => {
   const hasNav = nav !== undefined && nav !== null && nav !== false;
+  const atBottom = hasNav && navAt === 'bottom';
   return (
   <div ref={ref} className={cx('ps-app-shell', compact && 'ps-app-shell--compact', className)} data-surface={surface} {...rest}>
-    <div className={cx('ps-app-shell-frame', !hasNav && 'ps-app-shell-frame--bare')}>
-      {hasNav && <div className="ps-app-shell-nav">{nav}</div>}
+    <div className={cx('ps-app-shell-frame', !hasNav && 'ps-app-shell-frame--bare', atBottom && 'ps-app-shell-frame--stacked')}>
+      {hasNav && !atBottom && <div className="ps-app-shell-nav">{nav}</div>}
       <div className="ps-app-shell-column">
         <div className="ps-app-shell-top">{topBar}</div>
         <div className="ps-app-shell-body">
@@ -55,6 +58,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(({
         </div>
         {bottomBar && <div className="ps-app-shell-bottom">{bottomBar}</div>}
       </div>
+      {atBottom && <div className="ps-app-shell-nav">{nav}</div>}
     </div>
     {corner && <div className="ps-app-shell-corner">{corner}</div>}
     {overlays}
